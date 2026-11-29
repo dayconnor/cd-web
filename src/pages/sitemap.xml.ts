@@ -7,6 +7,9 @@ export async function GET() {
     { loc: site.url, lastmod: projects[0] && isoDay(projects[0].data.date) },
     { loc: `${site.url}/contact` },
     ...projects.map((p) => ({ loc: `${site.url}/projects/${p.id}`, lastmod: isoDay(p.data.date) })),
+    ...projects
+      .filter((p) => p.data.dashboard?.startsWith("/"))
+      .map((p) => ({ loc: `${site.url}${p.data.dashboard}`, lastmod: isoDay(p.data.date) })),
   ];
   const body = urls
     .map((u) => `<url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}</url>`)

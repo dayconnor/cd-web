@@ -31,7 +31,7 @@ export const getStaticPaths = (async () => {
 interface Props { entry: Project; newer?: Project; older?: Project }
 const { entry, newer, older } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, label, summary, date, tools, repo } = entry.data;
+const { title, label, summary, date, tools, repo, dashboard, streamlit } = entry.data;
 const sections = headings.filter((h) => h.depth === 2);
 const repoName = repo.replace(/^https?:\/\/github\.com\//, "");
 const live = summary.startsWith("In progress");
@@ -73,6 +73,8 @@ const article = {
         <li>{readingMinutes(entry.body)} min read</li>
         <li>{tools.join(" / ").toLowerCase()}</li>
         <li><a href={repo} class="ext" target="_blank" rel="noopener">{repoName}</a></li>
+        {dashboard && <li><a href={dashboard}>interactive dashboard</a></li>}
+        {streamlit && <li><a href={streamlit} class="ext" target="_blank" rel="noopener">streamlit app</a></li>}
       </ul>
     </header>
 

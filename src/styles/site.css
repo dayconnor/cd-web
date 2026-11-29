@@ -954,17 +954,17 @@ main:has(> .sheet) {
   50%, 74.9% { opacity: 1; }
 }
 
-/* Watching: hovering any link resets the doze timer and the cat looks over
-   toward the page. */
-body:has(a:hover) .cat :is(.f-open, .f-blink, .f-sleep, .zzz, .t-d, .t-r, .t-u, .t-l) {
+/* Watching: hovering any link or interactive control resets the doze timer
+   and the cat looks over toward the page. */
+body:has(:is(a, button, summary):hover) .cat :is(.f-open, .f-blink, .f-sleep, .zzz, .t-d, .t-r, .t-u, .t-l) {
   animation: none;
 }
 
-body:has(a:hover) .cat .f-open {
+body:has(:is(a, button, summary):hover) .cat .f-open {
   opacity: 0;
 }
 
-body:has(a:hover) .cat .f-look {
+body:has(:is(a, button, summary):hover) .cat .f-look {
   opacity: 1;
 }
 

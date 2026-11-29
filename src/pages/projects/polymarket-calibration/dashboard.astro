@@ -1,0 +1,1017 @@
+---
+import "../../../styles/site.css";
+import Base from "../../../layouts/Base.astro";
+import { loadPolymarketDashboardData } from "../../../lib/polymarket-dashboard";
+
+const data = loadPolymarketDashboardData();
+
+const ovRq1D1e = data.rq1_tests.find((r) => r.horizon === "1d" && r.format === "event")!;
+const ovRq1H1t = data.rq1_tests.find((r) => r.horizon === "1h" && r.format === "template")!;
+const ovH2a = data.rq2_tests.find((r) => r.test === "H2a")!;
+const ovH2b = data.rq2_tests.find((r) => r.test === "H2b")!;
+const ovRq3 = data.rq3_tests[0];
+const ovW5 = data.rq2_price_bands_subject.find(
+  (r) => r.subject === "weather" && r.band === "5.1-10c",
+)!;
+
+const REPO = "https://github.com/dayconnor/polymarket-analysis";
+const STREAMLIT = "https://polymarket-analysis-cd.streamlit.app/";
+
+const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
+---
+
+<Base
+  title="Polymarket Calibration Dashboard"
+  tabTitle="polymarket calibration · dashboard"
+  description="Interactive dashboard of Polymarket calibration, longshot bias, and smart-money results across 1.27 billion on-chain trades."
+  ogImage="/og/polymarket-calibration.png"
+  current="projects"
+  photo="hillside"
+>
+  <div class="dash-page">
+    <header class="dash-head">
+      <div class="dash-head__words">
+        <p class="kicker">
+          <a href="/#projects">projects</a> /
+          <a href="/projects/polymarket-calibration">polymarket calibration</a> / dashboard
+        </p>
+        <h1>Polymarket Calibration</h1>
+        <p class="dek">
+          Interactive explorer reading the exact committed result tables from notebooks 01–03 and
+          <code>sql/04_dashboard</code>.
+        </p>
+      </div>
+      <ul class="facts dash-facts">
+        <li><a href="/projects/polymarket-calibration">← back to write-up</a></li>
+        <li><a href={STREAMLIT} class="ext" target="_blank" rel="noopener">streamlit version</a></li>
+        <li><a href={REPO} class="ext" target="_blank" rel="noopener">dayconnor/polymarket-analysis</a></li>
+        <li><a href={`${REPO}/blob/main/docs/hypotheses.md`} class="ext" target="_blank" rel="noopener">pre-registration (2026-10-21)</a></li>
+      </ul>
+    </header>
+
+    <section class="dash-body">
+      <div class="dash-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" role="tab" data-tab="overview" aria-selected="true" class="is-active">
+          Overview
+        </button>
+        <button type="button" role="tab" data-tab="rq1" aria-selected="false">
+          RQ1 Crypto vs. non-crypto
+        </button>
+        <button type="button" role="tab" data-tab="rq2" aria-selected="false">
+          RQ2 Longshots
+        </button>
+        <button type="button" role="tab" data-tab="rq3" aria-selected="false">
+          RQ3 Smart money
+        </button>
+        <button type="button" role="tab" data-tab="method" aria-selected="false">
+          Method
+        </button>
+      </div>
+
+      <!-- ==================================================== OVERVIEW -->
+      <div class="dash-panel" data-panel="overview" role="tabpanel">
+        <div class="dash-kpis dash-kpis--4">
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">on-chain fills scanned</span>
+            <span class="dash-kpi__val">1.27 B</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">resolved binary markets</span>
+            <span class="dash-kpi__val">2,205,956</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">primary 1-day snapshots</span>
+            <span class="dash-kpi__val">{ovRq3.n.toLocaleString("en-US")}</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">hypotheses pre-registered</span>
+            <span class="dash-kpi__val">2026-10-21</span>
+          </div>
+        </div>
+
+        <div class="dash-findings">
+          <h2>Key findings</h2>
+
+          <p>
+            <strong>RQ1. Crypto vs. non-crypto calibration: supported in 2 of 5 estimable cells, both fragile.</strong>
+            One day out, crypto <em>event</em> markets are under-confident relative to non-crypto
+            (slope {ovRq1D1e.slope_crypto!.toFixed(2)} vs. {ovRq1D1e.slope_noncrypto!.toFixed(2)}).
+            The gap shrinks to a non-significant +0.13 once early-closing markets are dropped, and
+            in deadline markets the early close is itself caused by the outcome. One hour out,
+            non-crypto <em>template</em> markets are under-confident (slope{" "}
+            {ovRq1H1t.slope_noncrypto!.toFixed(2)} vs. {ovRq1H1t.slope_crypto!.toFixed(2)}). That
+            gap disappears under 5-minute VWAP pricing.
+          </p>
+          <blockquote class="dash-trader">
+            <strong>What it means for traders:</strong> neither difference is a tradable edge. The
+            1-day effect depends on a close time no one can know in advance, and the 1-hour effect
+            only exists at last-trade prices. Outside those two results, calibration slopes run
+            from 0.93 to 1.10 (1 is perfect), so a Polymarket price can be read as a probability in
+            every category.
+          </blockquote>
+
+          <p>
+            <strong>RQ2. Longshot bias: H2a supported, H2b not.</strong> Longshots below 10¢ are
+            overpriced by {(Math.abs(ovH2a.estimate) * 100).toFixed(2)}¢ on average, about 10% of
+            their price. The bias sits in auto-generated ladders, mostly weather; event-market
+            longshots are calibrated. It does not shrink with liquidity. An exploratory check
+            (<code>02c</code>) shows that the sign flip under the registered $10,000 lifetime-volume
+            floor (5.2) is post-snapshot collider bias: under a pre-snapshot liquidity floor,
+            longshots stay overpriced (−0.16¢ at $1k, −0.19¢ at $10k).
+          </p>
+          <blockquote class="dash-trader">
+            <strong>What it means for traders:</strong> "cheap outcomes are overpriced" does not
+            hold for event markets, politics and sports included. Weather ladders are the exception:
+            at 5–10¢, selling a strike was worth about {(Math.abs(ovW5.bias) * 100).toFixed(1)}¢ per
+            contract at the last trade price. That edge likely does not survive real quotes, since a
+            cent or two of spread absorbs it and the bias fades under 5-minute VWAP pricing.
+          </blockquote>
+
+          <p>
+            <strong>RQ3. Smart money: real but small.</strong> Net buying by wallets with strong
+            past records predicts outcomes beyond the price (β ={" "}
+            {ovRq3.coef >= 0 ? `+${ovRq3.coef.toFixed(3)}` : ovRq3.coef.toFixed(3)}, p ={" "}
+            {ovRq3.p_value.toFixed(5)}). Moving the registered CLOB-USD signal from 0 to +1 shifts
+            win probability by {(ovRq3.ame_0_to_1 * 100).toFixed(2)} pp, with information in heavy{" "}
+            <em>selling</em> only. An exploratory check (<code>03b</code>) weighting trades by
+            economic capital at risk (invariant to buy-YES vs. split+sell-NO) nearly doubles the
+            slope (β = +0.070, +0.91 pp) and makes it two-sided.
+          </p>
+          <blockquote class="dash-trader">
+            <strong>What it means for traders:</strong> copying wallets with strong track records
+            adds less than a percentage point to the price over a 7-day window before a 1-day
+            snapshot, before any spread or fee, and is not established where smart volume is large
+            enough to follow ($1,000+). Faster signals were not tested.
+          </blockquote>
+
+          <p class="dash-summary-line">
+            Every departure from calibration that survives the pre-registered tests is confined to
+            particular market formats or price measures, and weakens under at least one registered
+            robustness check.
+          </p>
+        </div>
+
+        <div class="dash-section">
+          <h2>How calibrated is the whole market?</h2>
+          <div class="dash-grid dash-grid--1-2">
+            <div>
+              <div class="dash-control">
+                <span class="dash-control__label">Horizon before resolution</span>
+                <div class="dash-seg" role="group" aria-label="Horizon before resolution">
+                  <button type="button" data-ov-h="1w" aria-pressed="false">1 week</button>
+                  <button type="button" data-ov-h="1d" aria-pressed="true" class="is-active">1 day</button>
+                  <button type="button" data-ov-h="1h" aria-pressed="false">1 hour</button>
+                </div>
+              </div>
+              <p class="dash-caption">
+                All primary snapshots at this horizon, pooled over subjects, split by format.{" "}
+                <em>Event</em> markets are one-off questions; <em>template</em> markets are
+                auto-generated series (crypto Up/Down, weather ladders). Points on the diagonal mean
+                a price of <em>p</em> wins <em>p</em> of the time. No CIs in this pooled view; see
+                the RQ tabs.
+              </p>
+            </div>
+            <div>
+              <div id="ov-cal-chart"></div>
+              <details class="dash-details">
+                <summary>Show data</summary>
+                <div id="ov-cal-table" class="dash-details-body"></div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================== RQ1 -->
+      <div class="dash-panel" data-panel="rq1" role="tabpanel" hidden>
+        <p class="dash-lead">
+          <strong>Test.</strong> Within each horizon × format cell, does the calibration slope
+          (logistic regression of the outcome on logit(price)) differ between crypto and non-crypto?
+          Slope &gt; 1: prices too timid. Slope &lt; 1: prices overconfident. Holm-corrected,
+          cluster-robust SEs.
+        </p>
+
+        <div class="dash-controls">
+          <div class="dash-control">
+            <span class="dash-control__label">Horizon</span>
+            <div class="dash-seg" role="group" aria-label="Horizon">
+              <button type="button" data-rq1-h="1w" aria-pressed="false">1 week</button>
+              <button type="button" data-rq1-h="1d" aria-pressed="true" class="is-active">1 day</button>
+              <button type="button" data-rq1-h="1h" aria-pressed="false">1 hour</button>
+            </div>
+          </div>
+          <div class="dash-control">
+            <span class="dash-control__label">Format</span>
+            <div class="dash-seg" role="group" aria-label="Format">
+              <button type="button" data-rq1-f="event" aria-pressed="true" class="is-active">event</button>
+              <button type="button" data-rq1-f="template" aria-pressed="false">template</button>
+            </div>
+          </div>
+          <div class="dash-control">
+            <span class="dash-control__label">View</span>
+            <div class="dash-seg" role="group" aria-label="View">
+              <button type="button" data-rq1-v="registered" aria-pressed="true" class="is-active">
+                Crypto vs. non-crypto (registered)
+              </button>
+              <button type="button" data-rq1-v="subject" aria-pressed="false">
+                By subject (descriptive)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid dash-grid--3-2">
+          <div>
+            <div id="rq1-sym-wrap" class="dash-inline-opt">
+              <label class="dash-check">
+                <input type="checkbox" id="rq1-sym" />
+                <span>Symmetrize (use each market as both <em>p</em> and 1 − <em>p</em>)</span>
+              </label>
+            </div>
+            <div id="rq1-subj-wrap" class="dash-inline-opt" hidden>
+              <span class="dash-control__label">Subjects</span>
+              <div class="dash-chips" role="group" aria-label="Subjects">
+                <button type="button" data-rq1-subj="crypto" class="is-active" aria-pressed="true">crypto</button>
+                <button type="button" data-rq1-subj="sports" class="is-active" aria-pressed="true">sports</button>
+                <button type="button" data-rq1-subj="politics" class="is-active" aria-pressed="true">politics</button>
+                <button type="button" data-rq1-subj="weather" class="is-active" aria-pressed="true">weather</button>
+                <button type="button" data-rq1-subj="other" class="is-active" aria-pressed="true">other</button>
+              </div>
+            </div>
+            <div id="rq1-cal-chart"></div>
+            <details class="dash-details">
+              <summary>Show data</summary>
+              <div id="rq1-cal-table" class="dash-details-body"></div>
+            </details>
+            <p id="rq1-cal-caption" class="dash-caption"></p>
+          </div>
+
+          <div>
+            <h3 id="rq1-cell-title" class="dash-col-title">1 day, event markets</h3>
+            <div id="rq1-right-body"></div>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <h3>Scores by subject</h3>
+          <div id="rq1-desc-table"></div>
+          <p class="dash-caption">
+            Brier and log loss: lower is better; they mix calibration with how decisive prices are,
+            so compare within a horizon. CITL: positive means token1 wins more often than priced;
+            its sign is arbitrary for about two-thirds of markets.
+          </p>
+        </div>
+      </div>
+
+      <!-- ==================================================== RQ2 -->
+      <div class="dash-panel" data-panel="rq2" role="tabpanel" hidden>
+        <p class="dash-lead">
+          <strong>Test.</strong> Are longshots (the cheaper side, priced below 10¢, one day out)
+          overpriced (H2a), and does the bias shrink in more liquid markets (H2b)?
+        </p>
+
+        <div class="dash-kpis dash-kpis--4">
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">H2a mean (won − price)</span>
+            <span class="dash-kpi__val">{(ovH2a.estimate * 100).toFixed(2)}¢</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">H2a Holm p</span>
+            <span class="dash-kpi__val">{ovH2a.p_holm.toFixed(5)}</span>
+            <span class="dash-badge dash-badge--sig">supported</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">H2b liquidity slope</span>
+            <span class="dash-kpi__val">{ovH2b.estimate.toFixed(5)}</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">H2b Holm p</span>
+            <span class="dash-kpi__val">{ovH2b.p_holm.toFixed(3)}</span>
+            <span class="dash-badge">not supported</span>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <h3>Where the bias sits: price bands (exploratory)</h3>
+          <div class="dash-controls">
+            <div class="dash-control">
+              <span class="dash-control__label">Split by</span>
+              <div class="dash-seg" role="group" aria-label="Split by">
+                <button type="button" data-rq2-split="format" aria-pressed="true" class="is-active">format</button>
+                <button type="button" data-rq2-split="subject" aria-pressed="false">subject</button>
+              </div>
+            </div>
+            <div class="dash-control">
+              <span class="dash-control__label">Measure</span>
+              <div class="dash-seg" role="group" aria-label="Measure">
+                <button type="button" data-rq2-m="pct" aria-pressed="true" class="is-active">% of price</button>
+                <button type="button" data-rq2-m="cents" aria-pressed="false">cents</button>
+              </div>
+            </div>
+          </div>
+          <div id="rq2-bands-chart"></div>
+          <details class="dash-details">
+            <summary>Show data</summary>
+            <div id="rq2-bands-table" class="dash-details-body"></div>
+          </details>
+          <p class="dash-caption">
+            Negative = overpriced. CR1 cluster-robust 95% CIs. Hollow markers: no wins in the cell,
+            so no CI. Cells with under 30 clusters are omitted. Event longshots are calibrated above
+            the 0.1¢ tick; template ladders, mostly weather, are not.
+          </p>
+        </div>
+
+        <div class="dash-grid dash-grid--2 dash-section">
+          <div>
+            <h3>By liquidity quintile (H2b)</h3>
+            <div id="rq2-liq-chart"></div>
+            <details class="dash-details">
+              <summary>Show data</summary>
+              <div id="rq2-liq-table" class="dash-details-body"></div>
+            </details>
+            <p class="dash-caption">
+              Not monotone: the thinnest quintile shows no bias, so the bias does not shrink with
+              liquidity.
+            </p>
+          </div>
+          <div>
+            <h3>Robustness checks (H2a)</h3>
+            <div id="rq2-sens-chart"></div>
+            <details class="dash-details">
+              <summary>Show data</summary>
+              <div id="rq2-sens-table" class="dash-details-body"></div>
+            </details>
+            <p class="dash-caption">
+              A $10,000 lifetime volume floor (5.2) flips the sign, but an exploratory check (02c)
+              shows this is post-snapshot collider bias: filtering on pre-snapshot liquidity &gt;=
+              $10k keeps H2a negative (−0.19¢). 5-minute VWAP (5.3) covers 0. The 2023 estimate
+              rests on 308 snapshots.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================== RQ3 -->
+      <div class="dash-panel" data-panel="rq3" role="tabpanel" hidden>
+        <p class="dash-lead">
+          <strong>Test.</strong> Does net buying by wallets with strong <em>prior</em> track records
+          (computed only from markets already resolved at the time) predict outcomes beyond the
+          price? Model: <code>outcome ~ logit(price) + signal</code>, 1-day snapshots. The signal
+          runs from −1 (smart wallets all selling) to +1 (all buying).
+        </p>
+
+        <div class="dash-kpis dash-kpis--4">
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">signal coefficient</span>
+            <span class="dash-kpi__val">+{ovRq3.coef.toFixed(3)}</span>
+            <span class="dash-kpi__sub">
+              95% CI {ovRq3.ci_low.toFixed(3)} to {ovRq3.ci_high.toFixed(3)}
+            </span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">p-value</span>
+            <span class="dash-kpi__val">{ovRq3.p_value.toFixed(5)}</span>
+            <span class="dash-badge dash-badge--sig">supported</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">signal 0 → +1</span>
+            <span class="dash-kpi__val">+{(ovRq3.ame_0_to_1 * 100).toFixed(2)} pp</span>
+            <span class="dash-kpi__sub">win probability</span>
+          </div>
+          <div class="dash-kpi">
+            <span class="dash-kpi__label">markets</span>
+            <span class="dash-kpi__val">{ovRq3.n.toLocaleString("en-US")}</span>
+            <span class="dash-kpi__sub">{ovRq3.clusters.toLocaleString("en-US")} clusters</span>
+          </div>
+        </div>
+
+        <div class="dash-grid dash-grid--2 dash-section">
+          <div>
+            <h3>Outcome vs. price by signal bin (descriptive)</h3>
+            <div id="rq3-bins-chart"></div>
+            <details class="dash-details">
+              <summary>Show data</summary>
+              <div id="rq3-bins-table" class="dash-details-body"></div>
+            </details>
+            <p class="dash-caption">
+              Heavy smart selling marks markets that win less often than priced (−0.93¢). Heavy
+              smart buying, the largest bin, carries nothing. The effect is one-sided.
+            </p>
+          </div>
+          <div>
+            <h3>Secondary tests, refits and robustness checks</h3>
+            <div id="rq3-sens-chart"></div>
+            <details class="dash-details">
+              <summary>Show data</summary>
+              <div id="rq3-sens-table" class="dash-details-body"></div>
+            </details>
+            <p class="dash-caption">
+              Stable across refits, but the CI covers 0 with at least $1,000 of smart volume (A4)
+              and under VWAP pricing (5.3). 2023 (577 markets, CI ±0.5) is omitted from the chart
+              for scale; it is in the data table. An exploratory risk-capital denominator check
+              (03b) raises β to +0.070 [+0.053, +0.086] and makes the bins two-sided.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================== METHOD -->
+      <div class="dash-panel" data-panel="method" role="tabpanel" hidden>
+        <div class="dash-method">
+          <h2>Design</h2>
+          <ul>
+            <li>
+              <strong>Unit of analysis:</strong> the market. Each resolved binary market contributes
+              one price per horizon (1 week, 1 day, 1 hour before resolution): the last trade of at
+              least $1 before that point, found with per-group <code>arg_max</code> over 1.08 B
+              trades (spot-checked against window functions).
+            </li>
+            <li>
+              <strong>Primary population:</strong> snapshots within a staleness cap, in markets with
+              at least $1,000 of volume.
+            </li>
+            <li>
+              <strong>Resolution time:</strong> Gamma API <code>closedTime</code>, checked against
+              on-chain resolution events for 470 markets (payouts agree in every one).
+            </li>
+            <li>
+              <strong>Categories:</strong> no usable category field exists, so a rule-based
+              classifier assigns subject (crypto, sports, politics, weather, other) and format
+              (event, template). It was frozen before validation against 400 hand-labeled markets:
+              crypto precision 1.000, recall 0.994.
+            </li>
+            <li>
+              <strong>Inference:</strong> cluster-robust standard errors (clusters = event or
+              template series); Holm correction across the RQ1 cells and across the two RQ2 tests.
+              RQ3 has one confirmatory test.
+            </li>
+          </ul>
+
+          <h2>Pre-registration</h2>
+          <p>
+            The hypotheses, tests and robustness checks were committed on 2026-10-21, before any
+            price was compared with any outcome. Later estimation choices were logged as dated
+            deviations (D1–D9) before the results they affect existed, with one exception (D8 Part
+            A), which is marked as such. Notebooks 02 and 03 run planted controls on simulated
+            outcomes behind a switch before reading the real ones.
+          </p>
+
+          <h2>Stack &amp; links</h2>
+          <p>
+            DuckDB over Hugging Face Parquet (45.8 GB of trades, queried in place), numbered SQL
+            files for staging, intermediate and mart layers, <code>statsmodels</code> for
+            estimation, and committed aggregate CSVs powering both this page and the hosted
+            Streamlit app.
+          </p>
+          <ul>
+            <li><a href="/projects/polymarket-calibration">Project write-up</a></li>
+            <li><a href={REPO} target="_blank" rel="noopener">GitHub repository (dayconnor/polymarket-analysis)</a></li>
+            <li><a href={STREAMLIT} target="_blank" rel="noopener">Hosted Streamlit dashboard</a></li>
+            <li><a href={`${REPO}/blob/main/docs/hypotheses.md`} target="_blank" rel="noopener">Pre-registration (docs/hypotheses.md)</a></li>
+            <li><a href={`${REPO}/blob/main/docs/data_profile.md`} target="_blank" rel="noopener">Data profile (docs/data_profile.md)</a></li>
+          </ul>
+          <p class="dash-caption">
+            Charts and tables read only CSVs committed in the repository, written by notebooks 01–03
+            and <code>sql/04_dashboard</code>. Data: SII-WANGZJ/Polymarket_data, trades through
+            2026-10-04.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script id="polymarket-dashboard-data" type="application/json" is:inline set:html={serialized} />
+  <script>
+    import "../../../scripts/polymarket-dashboard";
+  </script>
+</Base>
+
+<style>
+  .dash-page {
+    position: relative;
+  }
+
+  .dash-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.5rem 3rem;
+    padding: clamp(2.5rem, 8vh, 4.5rem) var(--pad-x) 2.5rem;
+  }
+
+  .dash-head__words {
+    max-width: 44rem;
+  }
+
+  .dash-head h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    font-style: italic;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .dash-facts {
+    margin-bottom: 0;
+  }
+
+  .dash-body {
+    position: relative;
+    padding: 2rem var(--pad-x) 4.5rem;
+    max-width: calc(1220px + var(--pad-x) * 2);
+  }
+
+  .dash-body::before {
+    content: "";
+    position: absolute;
+    top: -10svh;
+    bottom: -16svh;
+    left: 0;
+    width: 100vw;
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--veil) 10svh,
+      var(--veil) calc(100% - 16svh),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .dash-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    border-bottom: 1px solid var(--rule-strong);
+    margin-bottom: 2rem;
+  }
+
+  .dash-tabs button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0.65rem 0.9rem;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .dash-tabs button:hover {
+    color: var(--ink);
+  }
+
+  .dash-tabs button.is-active {
+    color: var(--ink);
+    border-bottom-color: var(--lamp);
+  }
+
+  .dash-panel[hidden] {
+    display: none;
+  }
+
+  .dash-lead {
+    max-width: 56rem;
+    margin: 0 0 1.6rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+
+  .dash-panel h2 {
+    margin: 2.2rem 0 1rem;
+    font-size: 1.55rem;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .dash-panel h3,
+  .dash-col-title {
+    margin: 0 0 0.85rem;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .dash-section {
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .dash-findings {
+    max-width: 56rem;
+    margin-top: 1.75rem;
+  }
+
+  .dash-findings p {
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    line-height: 1.68;
+    color: var(--ink-3);
+  }
+
+  .dash-findings strong,
+  .dash-lead strong,
+  .dash-method strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .dash-trader {
+    margin: 0 0 1.4rem;
+    padding: 0.7rem 1rem;
+    border-left: 2px solid var(--rule-strong);
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .dash-summary-line {
+    font-style: italic;
+    color: var(--ink-2);
+  }
+
+  .dash-panel code {
+    padding: 0.1em 0.36em;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    font-family: var(--mono);
+    font-size: 0.8em;
+    color: var(--ink);
+  }
+
+  .dash-method {
+    max-width: 48rem;
+  }
+
+  .dash-method p,
+  .dash-method li {
+    color: var(--ink-3);
+    font-size: 1.06rem;
+    line-height: 1.68;
+  }
+
+  .dash-method ul {
+    padding-left: 1.25rem;
+    margin: 0 0 1.4rem;
+  }
+
+  .dash-method li {
+    margin-bottom: 0.55rem;
+  }
+
+  .dash-method ul > li::marker {
+    content: "–  ";
+    color: var(--faint);
+    font-family: var(--mono);
+  }
+
+  /* Controls */
+  .dash-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
+    margin-bottom: 1.5rem;
+    align-items: flex-end;
+  }
+
+  .dash-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .dash-control__label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-transform: lowercase;
+  }
+
+  .dash-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .dash-seg button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--rule);
+    padding: 0.42rem 0.78rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .dash-seg button:last-child {
+    border-right: 0;
+  }
+
+  .dash-seg button:hover {
+    color: var(--ink);
+  }
+
+  .dash-seg button.is-active {
+    background: rgba(230, 235, 240, 0.12);
+    color: var(--ink);
+  }
+
+  .dash-inline-opt {
+    margin-bottom: 0.9rem;
+  }
+
+  .dash-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+
+  .dash-check input {
+    accent-color: #338ced;
+  }
+
+  .dash-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+
+  .dash-chips button {
+    appearance: none;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .dash-chips button.is-active {
+    background: rgba(230, 235, 240, 0.12);
+    border-color: rgba(230, 235, 240, 0.45);
+    color: var(--ink);
+  }
+
+  .dash-chips button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Grids */
+  .dash-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .dash-grid--1-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+  }
+
+  .dash-grid--3-2 {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .dash-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-caption {
+    margin: 0.75rem 0 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Dynamic / shared elements rendered by both Astro & client JS */
+  :global(.dash-kpis) {
+    display: grid;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+
+  :global(.dash-kpis--4) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  :global(.dash-kpis--3) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :global(.dash-kpi) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  :global(.dash-kpi__label) {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  :global(.dash-kpi__val) {
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.dash-kpi__sub) {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--faint);
+  }
+
+  :global(.dash-badge) {
+    align-self: flex-start;
+    margin-top: 0.1rem;
+    padding: 0.12rem 0.45rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  :global(.dash-badge--sig) {
+    border-color: rgba(0, 168, 136, 0.55);
+    background: rgba(0, 168, 136, 0.14);
+    color: #5eead4;
+  }
+
+  :global(.dash-meta) {
+    margin: 0 0 1.2rem;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  :global(.dash-subhead) {
+    margin: 0 0 0.5rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  :global(.dash-callout) {
+    padding: 0.9rem 1.05rem;
+    border-radius: 6px;
+    border: 1px solid rgba(210, 142, 5, 0.45);
+    background: rgba(210, 142, 5, 0.1);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  :global(.dash-chart-host) {
+    position: relative;
+    padding: 0.85rem 0.9rem 0.6rem;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: rgba(11, 14, 19, 0.62);
+  }
+
+  :global(.dash-legend) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  :global(.dash-legend-item) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  :global(.dash-legend-line) {
+    display: inline-block;
+    width: 14px;
+    height: 0;
+    border-top: 1.5px dashed rgba(214, 222, 231, 0.45);
+  }
+
+  :global(.dash-svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  :global(.dash-svg--cal) {
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  :global(.dash-hit) {
+    cursor: crosshair;
+  }
+
+  :global(.dash-hit:focus) {
+    outline: none;
+  }
+
+  :global(.dash-tip) {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    padding: 0.5rem 0.68rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 5px;
+    background: rgba(11, 14, 19, 0.95);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  :global(.dash-details) {
+    margin-top: 0.6rem;
+  }
+
+  :global(.dash-details summary) {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    list-style-position: inside;
+  }
+
+  :global(.dash-details summary:hover) {
+    color: var(--ink);
+  }
+
+  :global(.dash-table-wrap) {
+    margin: 0.75rem 0 0;
+    max-height: 320px;
+    overflow: auto;
+  }
+
+  @media (max-width: 960px) {
+    .dash-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dash-facts {
+      text-align: left;
+    }
+
+    .dash-grid--1-2,
+    .dash-grid--3-2,
+    .dash-grid--2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :global(.dash-kpis--4) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    :global(.dash-kpis--4),
+    :global(.dash-kpis--3) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

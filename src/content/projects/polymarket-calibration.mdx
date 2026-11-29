@@ -2,128 +2,306 @@
 title: "Are Polymarket prices calibrated? Testing against 1.27 billion on-chain trades"
 label: "polymarket calibration"
 photo: "hillside"
-date: 2026-10-19
-summary: "In progress. Testing whether Polymarket prices match how often events actually happen, and whether that differs between crypto, politics, sports and other markets, using 1.27 billion on-chain trades."
-tools: ["Python","DuckDB","SQL","Pandas","NumPy"]
+date: 2026-11-27
+summary: "A pre-registered analysis of 1.27 billion on-chain Polymarket trades testing calibration, longshot bias, and smart-money wallets. Prices are broadly calibrated, and every significant departure narrows or fades under robustness checks."
+tools: ["Python","DuckDB","SQL","Pandas","NumPy","statsmodels","Streamlit"]
 repo: https://github.com/dayconnor/polymarket-analysis
+dashboard: /projects/polymarket-calibration/dashboard
+streamlit: https://polymarket-analysis-cd.streamlit.app/
 ---
 
-## What I'm doing
+In this project, I wanted to test whether Polymarket prices actually behave like calibrated
+probabilities, as well as looking at common claims and trading strategies regarding
+prediction markets. Prediction markets have taken the world by storm these past couple of years,
+the most popular being Polymarket and Kalshi. They are often times used to try and predict
+common outcomes of major events like elections to smaller, more meme-related, events like the
+length of a Mr. Beast YouTube video. Some people speculate that events related to cryptocurrency 
+are priced worse than events related to politics or sports, which is what I wanted to test, along
+with longshot bias and copy-trading "smart money" wallets.
 
-If a Polymarket contract trades at 70 cents, the market is saying the event
-has roughly a 70% chance of happening. I want to know if that's true in
-practice. Across every resolved yes/no market, do the 70-cent outcomes
-actually happen about 70% of the time? I'm also curious whether crypto
-markets are priced any better or worse than politics, sports and the rest.
+Using 1.27 billion on-chain trades across roughly 4 million markets, I wanted
+to see if any of the claims actually held up. As an important note, this analysis
+does not simulate any live trading strategies or look into past order books for bid-ask 
+spreads and fees. Instead, I am testing the claims from the standpoint of the trader, in which, 
+I am taking resolved yes/no markets at fixed horizons before they close and checking whether 
+the price matches how often the events actually happen.
 
-For each resolved market I take the last trade price a week, a day and an
-hour before it closes. The data is a public dump of 1,266,885,846 on-chain
-trades across about 4 million markets. That's around 46 GB, so instead of
-downloading it I have DuckDB query it in place.
+**TLDR: Polymarket prices are mostly calibrated.** 
+Every departure from calibration that survived my pre-registered tests is confined to
+specific market formats or price measures, and each one weakens or reverses
+under at least one robustness check.
 
-Right now I'm finishing the pipeline and checking that the data can be
-trusted, so no price has been compared with an outcome yet and there are no
-calibration results on this page.
+## Pre-registering the plan
 
-## Writing the plan down first
+Before starting the analysis, I wrote down some research questions, statistical tests, and
+the robustness checks. All of those were committed to [`docs/hypotheses.md`](https://github.com/dayconnor/polymarket-analysis/blob/main/docs/hypotheses.md)
+on October 21st. Estimation choices that were made after this commit were logged as 
+dated deviations (D1-D9) before the results existed. The only exception is in D8 Part A, which
+drops a cell from the RQ1 Holm family and is reported alongside another robustness check.
+The RQ2 and RQ3 notebooks run planted controls on simulated outcomes behind a switch before 
+touching the real outcomes, making sure that the inference code catches real effects and not just noise.
 
-Before I computed a single snapshot price, I wrote down the questions, the
-tests and the thresholds and committed them to the repo on October 21. Any
-change since then gets logged with a date and a reason before the result it
-affects exists. There are five so far. One discloses a profiling query I
-shouldn't have run, and the rest tighten a definition or add a check.
+The three pre-registered questions:
 
-The three questions:
+1. **Crypto vs. everything else (RQ1, primary).** If you fit a logistic
+   calibration curve of `token1_won` on logit(price), a perfectly calibrated
+   market has a slope of 1. Below 1 means prices are overconfident and above 1
+   means they're too timid. I tested whether crypto markets have a different
+   calibration slope than non-crypto markets at 1 week, 1 day, and 1 hour
+   before close, separately for auto-generated template series and one-off
+   event markets. A total of six interaction tests with Holm–Bonferroni corrections at
+   family-wise α = 0.05 with cluster-robust standard errors.
+2. **Longshot bias (RQ2).** One day before close, are low-probability outcomes
+   priced under 10¢ overpriced on average (H2a), and does that bias shrink in
+   more liquid markets (H2b)? Holm-corrected across the two tests.
+3. **Smart money (RQ3).** Does net buying over the prior 7 days by wallets with
+   strong past track records predict outcomes beyond what the 1-day price
+   already says? Each wallet's track record is computed strictly from markets
+   that had already resolved at the snapshot date, so there is no look-ahead.
 
-1. **Crypto vs. everything else (the main one).** If you fit a curve of how
-   often things happened against what the price said, a perfectly calibrated
-   market has a slope of 1. Below 1 means prices are too extreme, and above 1
-   means they're too timid. I test whether crypto markets have a different
-   slope than non-crypto markets at each horizon, separately for
-   auto-generated template markets and one-off event markets. That's six
-   tests, corrected for multiple comparisons.
-2. **Longshots.** Are outcomes priced under 10 cents overpriced, and does that
-   bias shrink in more liquid markets?
-3. **Wallets.** Does net buying by wallets with strong track records predict
-   the outcome beyond what the price already says? A wallet's track record
-   only counts markets that had already resolved at the time of the snapshot,
-   so it can't see the future.
+## Building and checking the data
 
-## Cleaning up the markets
+The trade data comes from
+[`SII-WANGZJ/Polymarket_data`](https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data),
+pinned to the October 5, 2026 release (trades through October 4, 2026). That
+is 1,266,885,846 on-chain CLOB fills (45.8 GB) and 4,049,900 markets of
+metadata. Instead of downloading the full dump, DuckDB queries the Parquet
+files in place over `hf://`, reading only the columns and row groups each step
+needs.
 
-To know whether a market resolved, who won, and when it closed, I use
-Polymarket's own API. I asked it about 2,223,448 closed yes/no markets and
-kept 2,205,956. Most of the 17,492 I dropped were voided markets that paid out
-50/50 (12,929), along with 2,758 that were disputed at some point and 1,039
-that never finalized.
+Before running any tests, I built out a staging and validation pipeline to make
+sure the underlying numbers could be trusted:
 
-On the trade side I ran four checks over all 1.27 billion trades: the price
-is between 0 and 1, every trade has a side, every trade belongs to a known
-market, and no trade appears twice. There were zero failures.
-
-## Taking the snapshots
-
-The kept markets have 1,077,447,561 trades between them, which comes to
-6.8 GB once extracted. From those I built 1,925,812 snapshots, one per market
-and horizon. A snapshot is the last trade of at least $1 before the horizon,
-and it has to be recent: within the hour for the 1-hour snapshot, within the
-day for 1 day, and within the week for 1 week. The main analysis also requires
-at least $1,000 in volume, which leaves 78,156 markets at 1 week, 351,535 at
-1 day and 371,676 at 1 hour. The 1-week count is much smaller because a lot of
-markets, like the hourly crypto up/down ones, don't exist a week before they
-close.
-
-To check the SQL, I recomputed the snapshots for 2,000 random markets a
-different way, and every row matched.
-
-## Sorting markets by subject
-
-Comparing crypto with everything else means every market needs a label. I
-wrote rules over each market's text that assign a subject (crypto, politics,
-sports, weather or other) and a format (template or event), and froze them
-before checking how well they worked. Then I drew 400 markets, 80 from each
-predicted subject, and labeled them by hand.
-
-The labels were drafted by the AI assistant that helped me write the rules,
-and I reviewed them and changed 3. Since the labeler and the rules share the
-same reading of edge cases, the scores are probably a bit optimistic, and I
-logged that before running the evaluation.
+- **Trade quality checks:** Across all 1.27 billion fills, four checks: price
+  in [0, 1], every trade has a mapped side, every trade joins a known market,
+  and no duplicate `(block_number, log_index)` keys. Each came back with zero
+  failures.
+- **Cleaning the markets:** To get resolution status, payouts, and closing
+  times, I pulled 2,223,448 closed binary markets from Polymarket's Gamma API
+  and kept 2,205,956. The 17,492 dropped markets were mostly voided 50/50 payouts
+  (12,929), disputed markets (2,758), and markets that never finalized (1,039).
+  The kept markets account for 1,077,447,561 trades (6.8 GB once extracted).
+- **Taking fixed-horizon snapshots:** From those trades I built 1,925,812
+  snapshots, with one per market and horizon, taking the last trade of at least
+  $1 before the horizon within a staleness cap. The primary population also
+  requires at least $1,000 in volume, leaving **78,156** markets at 1 week,
+  **351,535** at 1 day, and **371,676** at 1 hour. Recomputing snapshots for
+  2,000 random markets with an independent window-function query matched every
+  row.
+- **Checking outcomes directly on Polygon:** Every Polymarket market settles
+  through Polygon's Conditional Tokens contract, so I pulled on-chain payouts,
+  token slots, and resolution block times for 470 markets (200 random plus 30
+  per subject-by-format cell). All 200 random markets, and all 470 overall, 
+  agreed with Gamma on both payout and `token1` mapping. Gamma's `closedTime`
+  matched the on-chain resolution block time exactly in 97.5% of random
+  markets, was within 60 seconds in 99%, and was never more than 6 seconds
+  late. Those snapshots carry no look-ahead from resolution timing.
+- **Sorting markets by subject and format:** Polymarket has no clean historical
+  category column, so I froze rule-based text classifiers for subject (crypto,
+  sports, politics, weather, other) and format (template vs. event) before
+  checking their accuracy on 400 stratified markets. The validation labels were
+  drafted using Claude Opus 5.5 and helped write the rules. Everything was manually 
+  reviewed by me, in which 3 rows were changed. Agreement is likely biased slightly upward,
+  which was logged ahead of the evaluation.
 
 | Metric | Result | Needed |
 |---|---|---|
 | Crypto precision | 1.000 (80/80) | 0.95 |
 | Crypto recall | 0.994 | 0.95 |
 | Format accuracy | 0.987 | 0.95 |
+| Subject accuracy (descriptive) | 0.982 | — |
 
-All three passed. The recall number is less certain than it looks, since it
-rests on a single crypto market that the rules missed. The weak spot is the
-catch-all "other" subject at 0.825 accuracy, which is where politics and
-sports questions without a matching keyword end up. That doesn't touch the
-crypto vs. non-crypto split the main question depends on.
+The weak spot is the fallback "other" subject at 0.825 accuracy, where politics
+and sports questions without a matching keyword end up, which doesn't touch the
+crypto vs. non-crypto split that RQ1 tests.
 
-## Checking the outcomes on-chain
+- **Wallet histories for RQ3:** For the smart-money question, I extracted all
+  1.27 billion fills with maker, taker, and trade direction attached (18.1 GB,
+  zero contract or formatting violations), transformed them into 290 million
+  wallet-market positions across 3,192,129 wallets. The top 0.1% of wallets (3,193)
+  contained at least 83,099 fills and held about 53.2% of legs. These were filtered out 
+  on the premise of those wallets being connected to trading bots. The daily as-of 
+  track records were built strictly from markets that were already resolved.
+- **Cluster-robust inference:** Markets inside the same event or auto-generated
+  series aren't independent, so every test clusters standard errors at the
+  event or template-series level.
 
-Every Polymarket market settles through a smart contract on the Polygon
-blockchain, so the API's answer about who won can be checked against the chain
-directly. I pulled the final payout and resolution time for 470 markets: 200
-at random, plus 30 from each subject and format combination so that small
-groups like politics didn't get skipped by chance. The rule I set in advance
-was that if fewer than 99% of the random markets agreed, I'd stop and rethink
-the outcome data. All 200 agreed, and none of the 470 disagreed. The check
-also confirmed which token is which in all 470 markets, which matters because
-every snapshot prices the same side.
+## Crypto vs. everything else (RQ1)
 
-The API's closing time matched the on-chain resolution time exactly in 97.5%
-of the random markets and was within a minute in 99%. It was never more than
-6 seconds late. That's the part that matters, since a late closing time would
-let the "1 hour before" snapshot include trades made after the answer was
-already known.
+Under the registered rule, **two of the five estimable cells** show a
+significant crypto × logit(p) interaction after Holm correction. Outside those
+two cells, calibration slopes run from 0.93 to 1.10 for both crypto and
+non-crypto, being close to 1 across the board.
 
-## What's next
+| Horizon | Format | Slope, non-crypto | Slope, crypto | Interaction [95% CI] | Holm p |
+|---|---|---|---|---|---|
+| 1 week | template | 0.975 | 0.927 | −0.048 [−0.210, 0.114] | 0.559 |
+| 1 week | event | 0.964 | 1.105 | +0.141 [0.003, 0.279] | 0.135 |
+| 1 day | template | 1.083 | 1.023 | −0.060 [−0.119, −0.000] | 0.135 |
+| 1 day | event | 0.980 | 1.369 | **+0.388 [0.210, 0.567]** | **0.0001** |
+| 1 hour | template | 1.304 | 1.103 | **−0.202 [−0.293, −0.110]** | **0.0001** |
+| 1 hour | event | — | — | not estimable | — |
 
-The last piece of data is in place for the wallet question: every one of the
-1.27 billion trades with both wallets attached, 18.1 GB in all, which passed
-its checks with zero failures. Next I build each wallet's track record from
-the markets that had already resolved at each snapshot, and then the
-notebooks that actually run the tests. I'll post the results here once
-they're run, whichever way they come out.
+![Calibration curves by horizon and format for crypto vs. non-crypto markets](../../assets/projects/polymarket-calibration/rq1_curves.png)
+
+Looking closer at the registered sensitivities, neither of the two significant
+cells looks like a clean, tradable mispricing:
+
+- **1-day event markets depend on early closes.** Crypto event markets look
+  under-confident relative to non-crypto one day out (slope 1.37 vs. 0.98,
+  interaction +0.388 [0.210, 0.567], Holm p = 0.0001). The catch is that 66% of
+  the crypto markets in this cell closed before their `end_date`. Drop early
+  closes and the interaction falls to +0.13 [−0.07, 0.32]. An exploratory
+  follow-up (`01b`) shows that, in deadline markets ("will BTC reach $X by
+  Friday?"), an early close happens *because* the target was hit, so "one day
+  before close" actually means "one day before the event." Consistent with that, 
+  early-closing crypto markets resolve more often than priced (calibration-in-the-large +0.58) 
+  while on-time ones resolve less often (−0.80).
+- **1-hour template markets disappear under VWAP pricing.** One hour out,
+  non-crypto template markets look under-confident relative to crypto (slope
+  1.30 vs. 1.10, interaction −0.202 [−0.293, −0.110], Holm p = 0.0001). Swap
+  last-trade prices for a 5-minute volume-weighted average price (VWAP) and the
+  gap vanishes (−0.03 [−0.17, 0.11]), even though it holds across the other
+  sensitivities.
+- **1-hour event markets are not estimable.** The logistic fit does not
+  converge because 97.6% of the 869 crypto snapshots in that cell are already
+  pinned at ≤1¢ or ≥99¢. This is considered a non-estimate rather than a null because 
+  counting it as a sixth Holm test at p = 1 leaves the exact same two cells significant.
+- **Token orientation.** Which side is `token1` is arbitrary for roughly
+  two-thirds of markets, so raw intercept signs don't carry much meaning. The
+  symmetrized calibration curves are available in the repo and interactive
+  dashboard for more info.
+
+## Longshots and liquidity (RQ2)
+
+Across 141,440 one-day longshots (the cheaper side, priced under 10¢, across
+10,870 clusters), **H2a is supported and H2b is not.** Longshots are overpriced
+by **0.23¢ on average** (−0.00232 [−0.00338, −0.00125], Holm p = 0.00004),
+about 10% of their 2.2¢ mean price. The bias does not shrink in deeper markets, with
+the H2b liquidity coefficient being −0.00034 [−0.00072, 0.00004] (p = 0.078),
+pointing the opposite way from the prediction. The liquidity quintiles
+aren't monotone, where the thinnest quintile actually shows no bias.
+
+![1-day longshot win rate against mean price by price band and format](../../assets/projects/polymarket-calibration/rq2_price_bands.png)
+
+Digging into where the bias actually sits makes the result much narrower than just saying
+"Polymarket longshots are overpriced":
+
+- **Event markets are calibrated and weather ladders drive the bias.** Event
+  longshots, politics and sports included, average +0.0001 [−0.0021, 0.0024]
+  and sit right on the diagonal in every price band above the 0.1¢ minimum tick
+  (`02b`). Template longshots average −0.0036 [−0.0046, −0.0025], overpriced by
+  14–24% from 0.6¢ up. Weather temperature ladders carry most of it (roughly
+  21–23% overpriced per band). At 5–10¢, weather strikes traded at 7.3¢ and won
+  5.8% of the time, worth about 1.5¢ per contract [1.0, 2.1] across 79 series
+  at the last-trade price. Even there, a cent or two of bid-ask spread would
+  likely absorb it, and the overall H2a bias loses significance under 5-minute
+  VWAP pricing.
+- **Weighting snapshots vs. clusters flips the sign.** H2a weights each
+  snapshot equally (fixed before any RQ2 outcome was computed). Weighting each
+  cluster equally gives +0.0028 [+0.0002, +0.0053] (p = 0.031) because 95% of
+  clusters are event markets. The average longshot *snapshot* is overpriced and
+  the average longshot *series* is not.
+- **The $10,000 lifetime-volume floor is collider bias.** Under the registered
+  $10,000 lifetime-volume sensitivity (5.2), H2a flipped positive to +0.0043
+  [0.0020, 0.0067] and H2b dropped to −0.00244. An exploratory follow-up
+  (`02c`) showed that among longshots with under $10,000 of pre-snapshot
+  liquidity, 44.1% of winners cross $10,000 in lifetime volume *after* the
+  snapshot compared to 27.5% of losers (median post-snapshot volume $7,197 vs.
+  $3,487). Filtering on *pre-snapshot* liquidity instead removes the reversal
+  (−0.16¢ at $1k, −0.19¢ at $10k) and turns H2b into a clean null (+0.00024 and
+  +0.00009, CIs covering 0).
+
+## Smart money (RQ3)
+
+In `token1_won ~ logit(p) + signal` over the 351,535 primary 1-day markets
+(17,291 clusters), net buying by top-decile prior wallets predicts outcomes
+beyond the price (**β = +0.038 [0.020, 0.056], p = 0.00006**). The signal runs
+from −1 (smart wallets all selling) to +1 (all buying) over the 7 days leading
+into the snapshot. It is 1.8 times the minimum detectable effect (0.021 from
+the planted control, which had 96.5% null coverage, 93.5% planted coverage, and
+a 3.5% false positive rate), and stays virtually identical across maker legs
+only (+0.036), taker legs only (+0.036), bots excluded (+0.036),
+format-adjusted slopes (+0.040), price-bin controls (+0.039), event clustering,
+and dropping early closes (+0.036).
+
+The drawback is magnitude. Moving the registered signal from 0 to +1 shifts the
+win probability by just **0.49 percentage points** at the market's own price
+(about 0.4 points for a typical market with smart volume, where median |signal|
+is 0.76).
+
+![Mean of won minus price in cents by smart-money signal bin](../../assets/projects/polymarket-calibration/rq3_signal_bins.png)
+
+Four limits qualify the result:
+
+- **One-sided under CLOB USD, two-sided under capital at risk (`03b`).** Under
+  the registered CLOB-USD signal, heavy smart selling ([−1, −0.5)) marks
+  markets that win 0.93¢ less often than priced [−1.26, −0.59] and mild buying
+  ([0, 0.5)) is +0.53¢ [0.19, 0.87], while heavy smart buying ([0.5, 1],
+  103,491 markets) is −0.04¢ [−0.27, 0.19]. An exploratory check (`03b`) found
+  that on Polymarket's conditional token framework, buying 1 token1 at *p* and
+  splitting+selling 1 token2 at *1 − p* have identical P&L and capital at risk
+  (*p*), but CLOB `usd_amount` logs *p* for the buy and *1 − p* for the sell.
+  Recomputing track records and signal weights with economic capital at risk
+  (83.4% overlap with the CLOB-USD top decile) nearly doubles the slope to
+  **β = +0.070 [+0.053, +0.086]** (+0.91 pp) and makes both tails line up
+  (−0.91¢ on heavy selling, +1.21¢ on mild buying, +0.35¢ on heavy buying), but is
+  still less than a cent before spreads and fees. Share-notional weighting
+  stays close to the registered result (+0.035).
+- **Not established where smart volume is large enough to follow.** 27.5% of
+  markets with smart volume have a signal of exactly ±1, which can reflect just
+  a few dollars. Restricting to markets with at least $1,000 in smart volume
+  (43,373 markets) gives +0.028 [−0.015, 0.072], with the CI covering 0.
+- **Disappears under 5-minute VWAP pricing.** Sensitivity 5.3 gives −0.003
+  [−0.044, 0.037], though only 49,703 primary markets (14%) have a 5-minute
+  VWAP window, so that mixes the price measure with the more active subsample.
+- **Concentrated in 2026 and thinner markets.** Splitting by year, 2026 (77% of
+  markets) gives +0.038 [0.019, 0.058] and 2025 gives +0.027 [−0.012, 0.066].
+  With no volume floor the slope is +0.053, compared to +0.026 [0.004, 0.048]
+  at a $10,000 floor, which is consistent with informed wallets mattering most in thin
+  markets.
+
+## What to take away
+
+Initially, I wanted to treat the claims around Polymarket and prediction markets as 
+something that can be tested at scale. After going through the 1.27 billion trades, 
+the main takeaway is that Polymarket prices are surprisingly well-behaved.
+
+Almost every statistically significant departure that showed up turned out to
+have a catch after digging more into how the markets actually work. The 1-day crypto event
+gap relies on the deadline markets closing early since their price target was already hit.
+Obviously, nobody is going to know exactly when or even if this will happen a day ahead of time.
+The 1-hour template gap belongs to the last-trade prices and disappears under a 5-minute VWAP.
+Even the longshot bias is not found in politics or sports event markets, despite both event types
+carrying some type of real threat for insider trading. The longshot bias is mostly found in 
+thin weather ladders, where something as little as a cent or two in the spread would likely
+eat the snapshot edge. For smart money, wallets with strong prior track records actually do
+carry real information, even more so when weighted by capital at risk rather than raw CLOB 
+notional. But over a 7-day window, it was less than a percentage point. Since I used the volume threshold
+of $1,000, the prices already absorbed most of what those wallets know.
+
+Unfortunately since this is a snapshot-based study, there are some limits as to what can be achieved.
+This project does not look at testing live order-book liquidity, executable quotes, or faster
+wallet signals over minutes or individual trades. Checking whether sharper edges exist at
+sub-hour horizons with full order-book snapshots would be a natural next step,
+though it needs different data than on-chain fills alone.
+
+For those who look at Polymarket prices as forecasts for events, practically, they are.
+For those trying to find systematic edges in last-trade prices or week-long wallet flows, most
+of the obvious ones are either smaller than the spread itself or artifacts of the overall market
+structure.
+
+## Dashboard and full analysis
+
+You can explore every calibration curve, subject breakdown, price band,
+liquidity quintile, and robustness check in the
+[interactive dashboard](/projects/polymarket-calibration/dashboard), 
+or open the hosted
+[Streamlit dashboard](https://polymarket-analysis-cd.streamlit.app/). Both read
+only the committed result CSVs exported by the notebooks.
+
+The full DuckDB SQL pipeline, notebooks (including the exploratory checks
+`01b`, `02b`, `02c`, and `03b`), pre-registration
+([`docs/hypotheses.md`](https://github.com/dayconnor/polymarket-analysis/blob/main/docs/hypotheses.md)),
+data profile, and validation labels are on GitHub at
+[polymarket-analysis](https://github.com/dayconnor/polymarket-analysis).

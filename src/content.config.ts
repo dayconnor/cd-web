@@ -15,6 +15,8 @@ const projects = defineCollection({
     summary: z.string(),
     tools: z.array(z.string()),
     repo: z.string(),
+    dashboard: z.string().optional(),
+    streamlit: z.string().optional(),
     draft: z.boolean().optional(),
   }),
 });
