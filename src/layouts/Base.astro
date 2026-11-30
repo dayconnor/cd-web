@@ -1,30 +1,29 @@
 ---
-// Pages import their own stylesheet: site.css for the current design,
-// global.css for the old scene kept at /scene. So each page inlines only
-// the rules it uses.
+// Shared page shell: Hellenistic Golden-Ratio design (site.css) for the live site,
+// and the legacy /scene reference (global.css) when `hero` is true.
 import { Font } from "astro:assets";
 import Night from "../components/Night.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import Backdrop from "../components/Backdrop.astro";
 import Topbar from "../components/Topbar.astro";
 import Colophon from "../components/Colophon.astro";
+import BgGeometry from "../components/BgGeometry.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import Cat from "../components/Cat.astro";
 import Analytics from "../components/Analytics.astro";
 import { site } from "../site";
 
 interface Props {
-  title?: string;          // page part of the tab title; omitted on home
-  tabTitle?: string;       // replaces the whole tab title (write-ups use their label)
+  title?: string;
+  tabTitle?: string;
   description?: string;
-  ogImage?: string;        // path under /og/
+  ogImage?: string;
   type?: "website" | "article";
   current?: "home" | "projects" | "contact";
   jsonLd?: object;
-  photo?: string;          // photograph behind the page (see lib/photos.ts)
-  bare?: boolean;          // the page draws everything itself (home)
-  hero?: boolean;          // old design: full-screen SVG scene (/scene only)
-  night?: boolean;         // old design: lamp-and-wires scene behind the header
+  bare?: boolean;          // homepage draws its own header/footer
+  hero?: boolean;          // legacy /scene reference only
+  night?: boolean;         // legacy /scene reference only
   noindex?: boolean;
   published?: Date;
 }
@@ -38,7 +37,6 @@ const {
   current,
   jsonLd,
   published,
-  photo,
   hero = false,
   bare = false,
   night = !hero,
@@ -49,9 +47,6 @@ const fullTitle = tabTitle ?? (title ? `connor day / ${title}` : "connor day");
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", site.url).href;
 const image = new URL(ogImage, site.url).href;
 
-// Speculation Rules: Chrome and Edge fully prerender a same-site page once the
-// pointer rests on its link (or it's tapped), so the click itself is instant.
-// It's a JSON hint for the browser, not script, and other browsers ignore it.
 const speculation = JSON.stringify({
   prerender: [
     {
@@ -71,7 +66,7 @@ const ld = jsonLd
   : null;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={hero ? undefined : "stone"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -79,10 +74,23 @@ const ld = jsonLd
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#080a0d" />
+    <meta name="color-scheme" content={hero ? "dark" : "light dark"} />
+    <meta name="theme-color" content={hero ? "#080a0d" : "#f6efe0"} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+
+    {!hero && (
+      <script is:inline>
+        try {
+          var t = localStorage.getItem("cd-theme");
+          if (t === "stone" || t === "dusk") {
+            document.documentElement.dataset.theme = t;
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.content = t === "stone" ? "#f6efe0" : "#15100c";
+          }
+        } catch (e) {}
+      </script>
+    )}
 
     <Font cssVariable="--font-inter" preload={hero ? [{ weight: 400, style: "normal" }] : false} />
     <Font
@@ -109,11 +117,7 @@ const ld = jsonLd
   </head>
   <body>
     <a class="skip" href="#main">skip to content</a>
-    {bare ? (
-      <main id="main">
-        <slot />
-      </main>
-    ) : hero ? (
+    {hero ? (
       <>
         {night && <Night />}
         <Header current={current} overlay />
@@ -122,18 +126,31 @@ const ld = jsonLd
           <slot />
         </main>
         <Footer />
+        <Cat />
+      </>
+    ) : bare ? (
+      <>
+        <canvas class="glaze" id="glaze" aria-hidden="true"></canvas>
+        <BgGeometry variant="home" />
+        <main id="main">
+          <slot />
+        </main>
+        <ThemeToggle />
+        <script>import "../scripts/glaze";</script>
       </>
     ) : (
       <>
-        {photo && <Backdrop name={photo} fixed />}
+        <canvas class="glaze" id="glaze" aria-hidden="true"></canvas>
+        <BgGeometry variant="page" />
         <Topbar current={current} />
         <main id="main">
           <slot />
         </main>
         <Colophon />
+        <ThemeToggle />
+        <script>import "../scripts/glaze";</script>
       </>
     )}
-    <Cat />
     <Analytics />
   </body>
 </html>

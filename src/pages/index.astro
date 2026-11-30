@@ -1,44 +1,103 @@
 ---
-// The homepage is one screen: a softened photograph, the bio in the top left,
-// and the work in the bottom right, balanced across the open middle.
-// Hovering or focusing a project crossfades the photograph to that project's
-// own and fades its description in above the list. All of that is CSS; the
-// only script is the faint snowfall in front of the photo.
+// Homepage: Hellenistic Golden-Ratio architecture (phi = 1.618).
+// - Type scale: 1 : 1.618 (project titles) : 2.618 (name)
+// - Grid division: 1fr (38.2%) : 1.618fr (61.8%)
+// - Golden Rectangle sunset seascape window with toggleable phi overlay
+// - Projects with small antique-gold mathematical emblems and uniform typography
+// - Personal section with seamless infinite-looping painting gallery + lightbox
 import "../styles/site.css";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import Backdrop from "../components/Backdrop.astro";
-import { getProjects, projectPhoto } from "../lib/projects";
-import { getPhoto } from "../lib/photos";
+import Colophon from "../components/Colophon.astro";
+import ProjectGlyph from "../components/ProjectGlyph.astro";
+import { getProjects } from "../lib/projects";
 import { site } from "../site";
 
+import sunset1877 from "../assets/paintings/aivazovsky-sunset-1877.jpg";
+import sunsetYalta from "../assets/paintings/sunset-sea.jpg";
+import vernetSunset from "../assets/paintings/vernet-sunset.jpg";
+import lorrainSeaport from "../assets/paintings/lorrain-seaport.jpg";
+
+import sphinx from "../assets/paintings/sphinx.jpg";
+import consummation from "../assets/paintings/consummation.jpg";
+import daryal from "../assets/paintings/daryal.jpg";
+import wanderer from "../assets/paintings/wanderer.jpg";
+import gladiator from "../assets/paintings/gladiator.jpg";
+
 const projects = await getProjects();
-const base = getPhoto("road");
+
+const shortTitles: Record<string, string> = {
+  "polymarket-calibration": "Polymarket Calibration",
+  "garment-search": "Garment Search",
+  bioenergetics: "NHANES Bioenergetics",
+  "power-outages": "Power Outages",
+};
+
+type GlyphKind = "polymarket-calibration" | "garment-search" | "bioenergetics" | "power-outages";
+
+const glyphKinds: Record<string, GlyphKind> = {
+  "polymarket-calibration": "polymarket-calibration",
+  "garment-search": "garment-search",
+  bioenergetics: "bioenergetics",
+  "power-outages": "power-outages",
+};
 
 const work = projects.map((p) => {
   const live = p.data.summary.startsWith("In progress");
+  const shortTitle =
+    shortTitles[p.id] ??
+    p.data.label.replace(/\b\w/g, (c) => c.toUpperCase());
   return {
     id: p.id,
     href: `/projects/${p.id}`,
-    label: p.data.label,
+    shortTitle,
+    question: p.data.title,
     year: p.data.date.getUTCFullYear(),
     live,
-    desc: p.data.summary.replace(/^In progress\.\s*/, ""),
-    photo: projectPhoto(p),
+    repo: p.data.repo,
+    dashboard: p.data.dashboard,
+    glyph: glyphKinds[p.id] ?? "polymarket-calibration",
   };
 });
 
-const shots = work.flatMap((w) => {
-  const photo = w.photo ? getPhoto(w.photo) : undefined;
-  return photo ? [{ id: w.id, image: photo.image, focus: photo.info?.focus }] : [];
-});
+const sunsetOptions = [
+  {
+    img: sunset1877,
+    artist: "Ivan Aivazovsky",
+    title: "Sunset at Sea",
+    year: "1877",
+    pos: "center 56%",
+  },
+  {
+    img: sunsetYalta,
+    artist: "Ivan Aivazovsky",
+    title: "Sunset over Yalta",
+    year: "1861",
+    pos: "center 64%",
+  },
+  {
+    img: vernetSunset,
+    artist: "Claude-Joseph Vernet",
+    title: "Seaport, Sunset",
+    year: "1749",
+    pos: "center 52%",
+  },
+  {
+    img: lorrainSeaport,
+    artist: "Claude Lorrain",
+    title: "Seaport at Sunset",
+    year: "1639",
+    pos: "center 58%",
+  },
+];
 
-// One rule per project: while its title is hovered or focused, its photograph
-// shows. Written out here because CSS can't compare two attribute values.
-const crossfade = shots
-  .map((s) => `.nocturne:has([data-p="${s.id}"]:is(:hover,:focus-within)) .shot[data-for="${s.id}"]{opacity:1;transform:none}`)
-  .join("");
-
-const credit = base?.info?.credit ? base.info : undefined;
+const paintings = [
+  { img: sphinx, title: "Bonaparte Before the Sphinx", artist: "Jean-Léon Gérôme", year: "1886" },
+  { img: daryal, title: "The Daryal Gorge", artist: "Ivan Aivazovsky", year: "1862" },
+  { img: consummation, title: "The Course of Empire: Consummation", artist: "Thomas Cole", year: "1836" },
+  { img: wanderer, title: "Wanderer Above the Sea of Fog", artist: "Caspar David Friedrich", year: "1818" },
+  { img: gladiator, title: "Dying Gladiator", artist: "Fyodor Bronnikov", year: "1856" },
+];
 
 const person = {
   "@type": "Person",
@@ -48,307 +107,790 @@ const person = {
   affiliation: { "@type": "CollegeOrUniversity", name: "University of California, San Diego" },
   sameAs: [site.github, site.linkedin],
 };
-
 ---
+
 <Base jsonLd={person} bare>
-  <div class="nocturne">
-    <Backdrop name="road" extras={shots} />
-    <canvas class="snow" data-atmo aria-hidden="true"></canvas>
+  <!-- 1. INTRODUCTION -->
+  <header class="opening">
+    <div class="col">
+      <div class="phi-split">
+        <div class="intro-id">
+          <h1>connor day</h1>
+          <nav class="links" aria-label="Links">
+            <a href={`mailto:${site.email}`}>email</a>
+            <a href={site.github} target="_blank" rel="noopener">github</a>
+            <a href={site.cv} target="_blank" rel="noopener">cv</a>
+            <a href="/contact">contact</a>
+          </nav>
+        </div>
 
-    <header class="intro">
-      <h1 class="name">connor day</h1>
-      <p class="bio">
-        data science student at uc san diego, focused on statistical analysis and machine learning.
-        projects inspired by personal interests, from biology to on-chain.
-      </p>
-    </header>
+        <div class="intro-text">
+          <p>
+            I study data science at UC San Diego, focused on statistical analysis
+            and machine learning.
+          </p>
+          <p>
+            Most of my <a href="#projects">work</a> starts from personal curiosity, from 
+            biology to on-chain.
+          </p>
+        </div>
+      </div>
 
-    <p class="where">san diego · bay area</p>
+      <!-- Golden Rectangle (1.618:1) Sunset Seascape Window -->
+      <figure class="horizon">
+        <div class="horizon-view" id="sunset-stage">
+          {sunsetOptions.map((s, i) => (
+            <div class={`sunset-slide ${i === 0 ? "is-active" : ""}`} data-sunset-slide={i}>
+              <Image
+                src={s.img}
+                alt={`${s.artist}, ${s.title} (${s.year})`}
+                widths={[960, 1440, 1920]}
+                sizes="(max-width: 768px) 100vw, 960px"
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchpriority={i === 0 ? "high" : "auto"}
+                style={`object-position: ${s.pos};`}
+              />
+            </div>
+          ))}
 
-    <nav class="work" id="projects" aria-label="Projects">
-      <ul>
-        {work.map((w) => (
-          <li data-p={w.id}>
-            <a href={w.href} aria-describedby={`d-${w.id}`}>
-              <span class="title">{w.label}</span>
-              <span class="year">{w.year}</span>
-            </a>
-            <p class="desc" id={`d-${w.id}`} aria-hidden="true">
-              {w.live && <span class="live">in progress · </span>}{w.desc}
-            </p>
-          </li>
+          <!-- Delicate golden spiral & harmonic horizon overlay -->
+          <svg
+            class="phi-overlay"
+            viewBox="0 0 1618 1000"
+            preserveAspectRatio="none"
+            fill="none"
+            aria-hidden="true"
+          >
+            <line x1="618" y1="0" x2="618" y2="1000" class="ov-line" />
+            <line x1="1000" y1="0" x2="1000" y2="1000" class="ov-dash" />
+            <line x1="0" y1="618" x2="1618" y2="618" class="ov-line" />
+            <line x1="0" y1="382" x2="1618" y2="382" class="ov-dash" />
+            <line x1="618" y1="382" x2="1000" y2="382" class="ov-line" />
+            <line x1="764" y1="382" x2="764" y2="618" class="ov-line" />
+            <line x1="618" y1="472" x2="764" y2="472" class="ov-dash" />
+            <path
+              d="M1618 1000
+                 A 1000 1000 0 0 1 618 0
+                 A 618 618 0 0 0 0 618"
+              class="ov-dash"
+            />
+            <path
+              d="M1618 0
+                 A 1000 1000 0 0 1 618 1000
+                 A 618 618 0 0 1 0 382
+                 A 382 382 0 0 1 382 0
+                 A 236 236 0 0 1 618 236
+                 A 146 146 0 0 1 472 382"
+              class="ov-spiral"
+            />
+            <circle cx="618" cy="618" r="5" class="ov-dot" />
+            <circle cx="1000" cy="618" r="5" class="ov-dot" />
+            <text x="630" y="608" class="ov-glyph">φ</text>
+          </svg>
+        </div>
+
+        <figcaption class="horizon-bar">
+          <div class="horizon-controls">
+            <div class="sunset-picker" role="group" aria-label="Switch sunset painting">
+              {sunsetOptions.map((s, i) => (
+                <button
+                  type="button"
+                  class={i === 0 ? "is-current" : ""}
+                  data-sunset-pick={i}
+                  data-label={`${s.artist}, ${s.title} (${s.year})`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <span class="bar-sep" aria-hidden="true">·</span>
+            <button type="button" class="phi-btn" id="phi-toggle" aria-pressed="true">
+              φ geometry
+            </button>
+          </div>
+
+          <span id="sunset-caption">
+            {sunsetOptions[0].artist}, <em>{sunsetOptions[0].title}</em> ({sunsetOptions[0].year})
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <!-- 2. PROJECTS -->
+  <section class="chapter" id="projects" aria-labelledby="projects-label">
+    <div class="col">
+      <div class="phi-split">
+        <div class="phi-minor reveal">
+          <h2 class="label" id="projects-label">Projects</h2>
+          <p class="minor-note">
+            Empirical studies built on classical proportion.
+          </p>
+          <p class="minor-ratio" aria-hidden="true">
+            1 : φ · <em>1.618</em>
+          </p>
+        </div>
+
+        <ol class="phi-major project-stream">
+          {work.map((w) => (
+            <li class="project-row reveal">
+              <a href={w.href} class="row-glyph" aria-hidden="true" tabindex="-1">
+                <ProjectGlyph kind={w.glyph} />
+              </a>
+
+              <div class="row-body">
+                <div class="row-head">
+                  <h3><a href={w.href}>{w.shortTitle}</a></h3>
+                  <span class="row-year">
+                    {w.year}{w.live && <> · <em>in progress</em></>}
+                  </span>
+                </div>
+
+                <p class="row-question">{w.question}</p>
+
+                <div class="row-links">
+                  <a href={w.href} class="row-read">read write-up →</a>
+                  {w.dashboard && <a href={w.dashboard}>dashboard</a>}
+                  <a href={w.repo} target="_blank" rel="noopener">github</a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PERSONAL -->
+  <section class="chapter chapter--personal" id="personal" aria-labelledby="personal-label">
+    <div class="col">
+      <div class="phi-split personal-split reveal">
+        <div class="phi-minor">
+          <h2 class="label" id="personal-label">Personal</h2>
+        </div>
+        <div class="phi-major personal-lead">
+          <p class="chapter-sub">
+            Paintings I keep coming back to — scale, warm light, and classical form.
+          </p>
+          <div class="rail-controls" aria-label="Scroll paintings">
+            <button type="button" id="rail-prev" aria-label="Scroll left">←</button>
+            <button type="button" id="rail-next" aria-label="Scroll right">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee reveal" id="marquee" aria-label="Favorite paintings gallery">
+      <div class="marquee-track" id="marquee-track">
+        {[0, 1].map((copy) => (
+          <div class="marquee-set" aria-hidden={copy === 1 ? "true" : undefined}>
+            {paintings.map((p) => (
+              <figure class="painting">
+                <button
+                  type="button"
+                  class="painting-btn"
+                  tabindex={copy === 1 ? -1 : 0}
+                  data-lightbox-title={`${p.artist}, ${p.title} (${p.year})`}
+                >
+                  <Image
+                    src={p.img}
+                    alt={`${p.artist}, ${p.title} (${p.year})`}
+                    widths={[640, 1080]}
+                    sizes="(max-width: 720px) 78vw, 440px"
+                  />
+                  <svg
+                    class="painting-phi"
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <line x1="38.2" y1="0" x2="38.2" y2="100" />
+                    <line x1="61.8" y1="0" x2="61.8" y2="100" />
+                    <line x1="0" y1="38.2" x2="100" y2="38.2" />
+                    <line x1="0" y1="61.8" x2="100" y2="61.8" />
+                  </svg>
+                </button>
+                <figcaption>
+                  <cite>{p.title}</cite>
+                  <span>{p.artist}, {p.year}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         ))}
-      </ul>
-    </nav>
+      </div>
+    </div>
+  </section>
 
-    <footer class="links">
-      <a href={site.github} target="_blank" rel="noopener">github</a>
-      <span aria-hidden="true">·</span>
-      <a href="/contact">contact</a>
-      <span aria-hidden="true">·</span>
-      <a href={site.cv} target="_blank" rel="noopener">cv</a>
-      {credit && (
-        <small class="credit">
-          photo · {credit.url ? <a href={credit.url} target="_blank" rel="noopener">{credit.credit}</a> : credit.credit}
-        </small>
-      )}
-    </footer>
-  </div>
+  <Colophon />
 
-  <style is:inline set:html={crossfade}></style>
-  <script>import "../scripts/atmosphere";</script>
+  <!-- Painting lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-label="Painting view">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" alt="" />
+      <div class="lightbox-bar">
+        <p id="lightbox-cap"></p>
+        <button type="button" id="lightbox-close">close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const html = document.documentElement;
+    html.dataset.phi = "on";
+
+    // Toggle golden-ratio geometry overlays
+    const phiToggle = document.getElementById("phi-toggle");
+    phiToggle?.addEventListener("click", () => {
+      const next = html.dataset.phi === "on" ? "off" : "on";
+      html.dataset.phi = next;
+      phiToggle.setAttribute("aria-pressed", String(next === "on"));
+    });
+
+    // Sunset seascape switcher
+    const sunsetSlides = Array.from(document.querySelectorAll<HTMLElement>("[data-sunset-slide]"));
+    const sunsetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-sunset-pick]"));
+    const sunsetCap = document.getElementById("sunset-caption");
+
+    sunsetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.sunsetPick);
+        sunsetSlides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+        sunsetBtns.forEach((b, i) => b.classList.toggle("is-current", i === idx));
+        if (sunsetCap && btn.dataset.label) {
+          const [artist, rest] = btn.dataset.label.split(", ");
+          const match = rest?.match(/^(.*)\s(\(\d+\))$/);
+          sunsetCap.innerHTML = match
+            ? `${artist}, <em>${match[1]}</em> ${match[2]}`
+            : btn.dataset.label;
+        }
+      });
+    });
+
+    // Organic scroll reveal
+    const reveals = document.querySelectorAll<HTMLElement>(".reveal");
+    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      reveals.forEach((el) => el.classList.add("is-pending"));
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.remove("is-pending");
+              e.target.classList.add("is-visible");
+              io.unobserve(e.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -7% 0px", threshold: 0.06 }
+      );
+      reveals.forEach((el) => io.observe(el));
+    }
+
+    // Seamless continuous looping painting gallery
+    (() => {
+      const marquee = document.getElementById("marquee");
+      const track = document.getElementById("marquee-track");
+      const firstSet = track?.querySelector<HTMLElement>(".marquee-set");
+      if (!marquee || !track || !firstSet) return;
+
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let offset = 0;
+      let velocity = 0;
+      let paused = false;
+      let dragging = false;
+      let dragStartX = 0;
+      let dragMoved = false;
+      let lastTime = performance.now();
+
+      const getLoopWidth = () => firstSet.getBoundingClientRect().width;
+      const wrap = (val: number, w: number) => (w > 0 ? ((val % w) + w) % w : 0);
+
+      marquee.addEventListener("mouseenter", () => { paused = true; });
+      marquee.addEventListener("mouseleave", () => { paused = false; dragging = false; });
+      marquee.addEventListener("focusin", () => { paused = true; });
+      marquee.addEventListener("focusout", () => { paused = false; });
+
+      marquee.addEventListener(
+        "wheel",
+        (e) => {
+          if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+            e.preventDefault();
+            const w = getLoopWidth();
+            offset = wrap(offset + e.deltaX, w);
+          }
+        },
+        { passive: false }
+      );
+
+      marquee.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 6) dragMoved = true;
+        dragStartX = e.clientX;
+        const w = getLoopWidth();
+        offset = wrap(offset - dx, w);
+      });
+      window.addEventListener("pointerup", () => { dragging = false; });
+
+      marquee.addEventListener(
+        "click",
+        (e) => {
+          if (dragMoved) {
+            e.stopPropagation();
+            e.preventDefault();
+            dragMoved = false;
+          }
+        },
+        true
+      );
+
+      document.getElementById("rail-prev")?.addEventListener("click", () => { velocity -= 520; });
+      document.getElementById("rail-next")?.addEventListener("click", () => { velocity += 520; });
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const w = getLoopWidth();
+
+        if (!dragging) {
+          const baseSpeed = paused || reduced ? 0 : 22;
+          offset = wrap(offset + (baseSpeed + velocity) * dt, w);
+          velocity *= Math.pow(0.04, dt);
+          if (Math.abs(velocity) < 1) velocity = 0;
+        }
+
+        track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    })();
+
+    // Painting lightbox
+    const dialog = document.getElementById("lightbox") as HTMLDialogElement | null;
+    const lbImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
+    const lbCap = document.getElementById("lightbox-cap");
+    const lbClose = document.getElementById("lightbox-close");
+
+    document.querySelectorAll<HTMLButtonElement>(".painting-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const img = btn.querySelector("img");
+        if (!dialog || !lbImg || !img) return;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt;
+        if (lbCap) lbCap.textContent = btn.dataset.lightboxTitle ?? img.alt;
+        dialog.showModal();
+      });
+    });
+
+    lbClose?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  </script>
 </Base>
 
 <style>
-  .nocturne {
-    --pad-x: clamp(1.5rem, 6.4vw, 7rem);
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    min-height: 100svh;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr auto;
-    column-gap: 3rem;
-    padding: clamp(4.5rem, 14vh, 8.5rem) var(--pad-x) clamp(2.25rem, 8vh, 5rem);
-    background: #0b0e13;
-    color: #e4e9ef;
-    font-family: var(--serif);
+  /* 1. Opening */
+  .opening {
+    padding-top: clamp(3.5rem, 10vh, 6rem);
+    padding-bottom: clamp(4rem, 10vh, 6.5rem);
   }
 
-  .snow {
+  .opening h1 {
+    font-size: clamp(2.15rem, 3.2vw, 2.618rem);
+    line-height: 1.08;
+    letter-spacing: -0.012em;
+    view-transition-name: name;
+  }
+
+  .links {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.25rem;
+  }
+  .links a {
+    font-style: italic;
+    color: var(--ink-faint);
+    text-decoration: none;
+  }
+  .links a:hover { color: var(--accent); }
+
+  .intro-text p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .intro-text p + p { margin-top: 0.9rem; }
+
+  /* Golden Rectangle Sunset Seascape Window */
+  .horizon {
+    margin: clamp(2.75rem, 6.5vh, 4.2rem) 0 0;
+  }
+
+  .horizon-view {
+    position: relative;
+    aspect-ratio: 1.618 / 1;
+    max-height: min(62svh, 520px);
+    width: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .sunset-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.65s ease;
+  }
+  .sunset-slide.is-active { opacity: 1; }
+
+  .sunset-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(var(--img-dim));
+    transition: filter 0.35s ease;
+  }
+
+  .phi-overlay {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: -1;
     pointer-events: none;
-    opacity: 0;
-    transition: opacity 2.4s ease;
+    opacity: 0.34;
+    transition: opacity 0.45s ease;
   }
 
-  .snow:global(.is-on) {
-    opacity: 0.9;
-  }
+  .horizon-view:hover .phi-overlay { opacity: 0.62; }
+  :global(html[data-phi="off"]) .phi-overlay { opacity: 0; }
 
-  /* Top left */
-  .intro {
-    grid-column: 1;
-    grid-row: 1;
-    max-width: 35rem;
-  }
-
-  .name {
-    margin: 0 0 1.35rem;
-    font-size: clamp(1.55rem, 2.1vw, 2rem);
+  .ov-line { stroke: #f6dfba; stroke-opacity: 0.32; stroke-width: 1.2; }
+  .ov-dash { stroke: #f6dfba; stroke-opacity: 0.24; stroke-width: 1.1; stroke-dasharray: 7 9; }
+  .ov-spiral { stroke: #f7d28d; stroke-opacity: 0.72; stroke-width: 1.8; }
+  .ov-dot { fill: #f7d28d; fill-opacity: 0.75; }
+  .ov-glyph {
+    font-family: var(--serif);
+    font-size: 28px;
     font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.005em;
-    line-height: 1.1;
+    fill: #f7d28d;
+    fill-opacity: 0.85;
   }
 
-  .bio {
-    margin: 0;
-    font-size: clamp(1.06rem, 1.3vw, 1.22rem);
-    line-height: 1.62;
-    color: #d2d9e1;
-    text-wrap: pretty;
+  .horizon-bar {
+    margin-top: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    color: var(--ink-faint);
   }
 
-  .bio a {
-    color: inherit;
+  .horizon-controls {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+  }
+  .bar-sep { opacity: 0.45; }
+
+  .sunset-picker { display: flex; gap: 0.65rem; }
+  .sunset-picker button,
+  .phi-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-style: italic;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .sunset-picker button:hover,
+  .sunset-picker button.is-current,
+  .phi-btn:hover,
+  .phi-btn[aria-pressed="true"] { color: var(--accent); }
+  .sunset-picker button.is-current {
     text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: rgba(220, 228, 236, 0.38);
-    text-underline-offset: 0.24em;
-    transition: text-decoration-color 0.3s ease;
+    text-underline-offset: 3px;
   }
 
-  .bio a:hover {
-    text-decoration-color: rgba(220, 228, 236, 0.9);
+  /* Chapters & organic scroll reveal */
+  .chapter {
+    padding: clamp(4.2rem, 10vh, 6.8rem) 0;
+    scroll-margin-top: 2rem;
   }
 
-  /* Top right */
-  .where {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0.55rem 0 0;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    letter-spacing: 0.02em;
-    color: #a3adba;
-    text-align: right;
+  .minor-note {
+    margin: 0.75rem 0 0;
+    max-width: 18rem;
+    font-size: 0.96rem;
+    font-style: italic;
+    line-height: 1.58;
+    color: var(--ink-faint);
   }
 
-  /* Bottom right */
-  .work {
-    grid-column: 2;
-    grid-row: 3;
-    align-self: end;
-    position: relative;
+  .minor-ratio {
+    margin: 1.618rem 0 0;
+    font-size: 0.86rem;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    opacity: 0.75;
   }
 
-  .work ul {
+  .phi-minor {
+    position: sticky;
+    top: clamp(3rem, 10vh, 5.5rem);
+  }
+
+  .reveal {
+    transition: opacity 0.85s var(--ease), translate 0.95s var(--ease);
+  }
+  .reveal.is-pending { opacity: 0; translate: 0 20px; }
+  .reveal.is-visible { opacity: 1; translate: 0 0; }
+
+  /* 2. Projects stream */
+  .project-stream {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .work li + li {
-    margin-top: 0.3rem;
-  }
-
-  .work a {
     display: flex;
-    justify-content: flex-end;
-    align-items: baseline;
+    flex-direction: column;
+    gap: clamp(2.618rem, 6.2vh, 3.85rem);
+  }
+
+  .project-row {
+    display: flex;
+    align-items: flex-start;
     gap: 1.35rem;
-    padding: 0.15rem 0;
-    color: #e6ebf0;
+  }
+
+  .row-glyph {
+    padding-top: 0.15rem;
     text-decoration: none;
-    transition: opacity 0.45s var(--ease);
+    transition: transform 0.35s var(--ease);
+  }
+  .project-row:hover .row-glyph { transform: scale(1.06); }
+
+  .row-body { flex: 1; min-width: 0; }
+
+  .row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.25rem;
+    flex-wrap: wrap;
   }
 
-  .title {
-    font-size: clamp(1.4rem, 2.05vw, 1.9rem);
+  .row-head h3 {
+    font-size: 1.618rem;
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+    color: var(--ink);
+  }
+  .row-head h3 a { text-decoration: none; transition: color 0.25s ease; }
+  .row-head h3 a:hover { color: var(--accent); }
+
+  .row-year {
+    font-size: 0.9rem;
     font-style: italic;
-    line-height: 1.3;
-    letter-spacing: -0.005em;
+    color: var(--ink-faint);
+  }
+  .row-year em { color: var(--accent); }
+
+  .row-question {
+    margin: 0.35rem 0 0.75rem;
+    font-size: 1.03rem;
+    font-style: italic;
+    line-height: 1.48;
+    color: var(--ink-soft);
   }
 
-  .year {
-    flex: none;
-    width: 2.6rem;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    color: #a3adba;
-    text-align: right;
+  .row-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.3rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--ink-faint);
+  }
+  .row-links a { text-decoration: none; }
+  .row-links a:hover { color: var(--accent); }
+  .row-links .row-read {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 4px;
+  }
+  .row-links .row-read:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
-  /* Hovering one title quiets the others. */
-  .work ul:has(a:hover, a:focus-visible) li:not(:hover, :focus-within) a {
-    opacity: 0.4;
+  /* 3. Personal looping painting marquee */
+  .chapter--personal {
+    padding-bottom: clamp(4.5rem, 10vh, 7rem);
   }
 
-  .work a:focus-visible {
-    outline: 1px solid rgba(228, 233, 239, 0.6);
-    outline-offset: 4px;
+  .personal-split .phi-minor { position: static; }
+
+  .personal-lead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .chapter-sub {
+    margin: 0;
+    max-width: 30rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .rail-controls { display: flex; gap: 0.75rem; }
+  .rail-controls button {
+    background: none;
+    border: 0;
+    padding: 0.2rem 0.45rem;
+    font-family: inherit;
+    font-size: 1.15rem;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .rail-controls button:hover { color: var(--accent); }
+
+  .marquee {
+    margin-top: clamp(2.25rem, 5vh, 3.25rem);
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .marquee:active { cursor: grabbing; }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .marquee-set {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1.75rem, 3.4vw, 3rem);
+    padding-right: clamp(1.75rem, 3.4vw, 3rem);
+  }
+
+  .painting { flex: 0 0 auto; margin: 0; }
+  .painting-btn {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    overflow: hidden;
     border-radius: 2px;
   }
 
-  /* The hovered project's description, set above the list and aligned to it. */
-  .desc {
-    position: absolute;
-    right: calc(2.6rem + 1.35rem);
-    bottom: calc(100% + 1.75rem);
-    width: min(23rem, 70vw);
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.55;
-    color: #c4ccd6;
-    text-align: right;
-    text-wrap: pretty;
-    opacity: 0;
-    translate: 0 6px;
+  .painting-btn img {
+    display: block;
+    height: clamp(220px, 34vh, 320px);
+    width: auto;
+    max-width: none;
+    filter: brightness(var(--img-dim));
+    transition: filter 0.4s ease, transform 0.55s var(--ease);
     pointer-events: none;
-    transition: opacity 0.4s var(--ease), translate 0.6s var(--ease);
+  }
+  .painting-btn:hover img { filter: brightness(1.04); transform: scale(1.015); }
+
+  .painting-phi {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .painting-phi line {
+    stroke: #f6dfba;
+    stroke-opacity: 0.42;
+    stroke-width: 0.35;
+  }
+  :global(html[data-phi="on"]) .painting-btn:hover .painting-phi {
+    opacity: 0.85;
   }
 
-  .live {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    letter-spacing: 0.03em;
-    color: #a3adba;
-  }
+  .painting figcaption { margin-top: 0.65rem; font-size: 0.9rem; line-height: 1.35; }
+  .painting cite { display: block; font-style: italic; color: var(--ink); }
+  .painting span { color: var(--ink-faint); }
 
-  .work li:is(:hover, :focus-within) .desc {
-    opacity: 1;
-    translate: 0 0;
-    transition-delay: 0.08s;
+  /* Lightbox */
+  .lightbox {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: min(92vw, 1040px);
+    color: var(--ink);
   }
-
-  /* Bottom left */
-  .links {
-    grid-column: 1;
-    grid-row: 3;
-    align-self: end;
+  .lightbox::backdrop {
+    background: rgba(12, 9, 7, 0.88);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox-inner {
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    padding: 0.75rem;
+    border-radius: 2px;
+  }
+  .lightbox img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 78svh;
+    margin: 0 auto;
+  }
+  .lightbox-bar {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
-    gap: 0.4rem 0.75rem;
-    font-family: var(--mono);
-    font-size: 13px;
-    color: #8f99a7;
+    gap: 1rem;
+    margin-top: 0.65rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .lightbox-bar p { margin: 0; }
+  .lightbox-bar button {
+    background: none;
+    border: 0;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
   }
 
-  .links a {
-    color: #c8d0d9;
-    text-decoration: none;
-    transition: color 0.25s ease;
-  }
-
-  .links a:hover {
-    color: #fff;
-  }
-
-  .credit {
-    flex-basis: 100%;
-    font-size: 11.5px;
-    color: #8f99a7;
-  }
-
-  .credit a {
-    color: inherit;
-  }
-
-  /* The ASCII cat sits in the bottom right corner on wide screens; lift the
-     list clear of it. */
-  @media (min-width: 1100px) and (hover: hover) {
-    .work {
-      margin-bottom: 4.5rem;
-    }
-  }
-
-  /* Touch screens can't hover, so the other photographs never show. Skip
-     downloading them and keeping each one as a full-screen layer. */
-  @media (hover: none) {
-    .desc,
-    .nocturne :global(.shot:not(.shot--base)) {
-      display: none;
-    }
-  }
-
-  @media (max-width: 720px) {
-    .nocturne {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto 1fr auto auto;
-      padding-top: clamp(3.5rem, 11vh, 5rem);
-    }
-
-    .where {
-      grid-column: 1;
-      grid-row: 2;
-      margin-top: 1.4rem;
-      text-align: left;
-    }
-
-    .work {
-      grid-column: 1;
-      grid-row: 4;
-      justify-self: end;
-      margin-top: 3rem;
-    }
-
-    .links {
-      grid-row: 5;
-      margin-top: 2.5rem;
-    }
+  @media (max-width: 820px) {
+    .phi-minor { position: static; }
+    .minor-ratio { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .work a,
-    .desc {
-      transition-duration: 0.01s;
-    }
+    .reveal { transition: none; }
+    .reveal.is-pending { opacity: 1; translate: none; }
   }
 </style>

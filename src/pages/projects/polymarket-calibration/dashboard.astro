@@ -1,6 +1,7 @@
 ---
 import "../../../styles/site.css";
 import Base from "../../../layouts/Base.astro";
+import ProjectGlyph from "../../../components/ProjectGlyph.astro";
 import { loadPolymarketDashboardData } from "../../../lib/polymarket-dashboard";
 
 const data = loadPolymarketDashboardData();
@@ -26,27 +27,37 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   description="Interactive dashboard of Polymarket calibration, longshot bias, and smart-money results across 1.27 billion on-chain trades."
   ogImage="/og/polymarket-calibration.png"
   current="projects"
-  photo="hillside"
 >
   <div class="dash-page">
-    <header class="dash-head">
-      <div class="dash-head__words">
-        <p class="kicker">
-          <a href="/#projects">projects</a> /
-          <a href="/projects/polymarket-calibration">polymarket calibration</a> / dashboard
-        </p>
-        <h1>Polymarket Calibration</h1>
-        <p class="dek">
-          Interactive explorer reading the exact committed result tables from notebooks 01–03 and
-          <code>sql/04_dashboard</code>.
-        </p>
+    <header class="cover dash-head">
+      <div class="col">
+        <div class="phi-split">
+          <div class="cover__minor">
+            <div class="cover__emblem">
+              <ProjectGlyph kind="polymarket-calibration" />
+              <p class="kicker" style="margin: 0;">
+                <a href="/#projects">projects</a> /
+                <a href="/projects/polymarket-calibration">polymarket</a> / dashboard
+              </p>
+            </div>
+            <ul class="facts dash-facts">
+              <li><a href="/projects/polymarket-calibration">← back to write-up</a></li>
+              <li><a href={STREAMLIT} class="ext" target="_blank" rel="noopener">streamlit version</a></li>
+              <li><a href={REPO} class="ext" target="_blank" rel="noopener">dayconnor/polymarket-analysis</a></li>
+              <li><a href={`${REPO}/blob/main/docs/hypotheses.md`} class="ext" target="_blank" rel="noopener">pre-registration (2026-10-21)</a></li>
+            </ul>
+          </div>
+
+          <div class="cover__major">
+            <h1>Polymarket Calibration</h1>
+            <p class="cover__question">Interactive explorer across 1.27 billion on-chain trades</p>
+            <p class="dek">
+              Reading the exact committed result tables from notebooks 01–03 and
+              <code>sql/04_dashboard</code>.
+            </p>
+          </div>
+        </div>
       </div>
-      <ul class="facts dash-facts">
-        <li><a href="/projects/polymarket-calibration">← back to write-up</a></li>
-        <li><a href={STREAMLIT} class="ext" target="_blank" rel="noopener">streamlit version</a></li>
-        <li><a href={REPO} class="ext" target="_blank" rel="noopener">dayconnor/polymarket-analysis</a></li>
-        <li><a href={`${REPO}/blob/main/docs/hypotheses.md`} class="ext" target="_blank" rel="noopener">pre-registration (2026-10-21)</a></li>
-      </ul>
     </header>
 
     <section class="dash-body">
@@ -491,53 +502,11 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     position: relative;
   }
 
-  .dash-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 1.5rem 3rem;
-    padding: clamp(2.5rem, 8vh, 4.5rem) var(--pad-x) 2.5rem;
-  }
-
-  .dash-head__words {
-    max-width: 44rem;
-  }
-
-  .dash-head h1 {
-    margin: 0 0 0.75rem;
-    font-size: clamp(2rem, 3.6vw, 3rem);
-    font-style: italic;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  .dash-facts {
-    margin-bottom: 0;
-  }
-
   .dash-body {
     position: relative;
-    padding: 2rem var(--pad-x) 4.5rem;
-    max-width: calc(1220px + var(--pad-x) * 2);
-  }
-
-  .dash-body::before {
-    content: "";
-    position: absolute;
-    top: -10svh;
-    bottom: -16svh;
-    left: 0;
-    width: 100vw;
-    z-index: -1;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      var(--veil) 10svh,
-      var(--veil) calc(100% - 16svh),
-      transparent
-    );
-    pointer-events: none;
+    padding: 2.5rem var(--pad-x) 4.5rem;
+    max-width: calc(1160px + var(--pad-x) * 2);
+    margin: 0 auto;
   }
 
   .dash-tabs {
@@ -558,7 +527,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-family: var(--mono);
     font-size: 12.5px;
     letter-spacing: 0.02em;
-    color: var(--muted);
+    color: var(--ink-faint);
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
   }
@@ -569,7 +538,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
   .dash-tabs button.is-active {
     color: var(--ink);
-    border-bottom-color: var(--lamp);
+    border-bottom-color: var(--accent);
   }
 
   .dash-panel[hidden] {
@@ -581,12 +550,12 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     margin: 0 0 1.6rem;
     font-size: 1.05rem;
     line-height: 1.65;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
 
   .dash-panel h2 {
     margin: 2.2rem 0 1rem;
-    font-size: 1.55rem;
+    font-size: 1.618rem;
     font-style: italic;
     color: var(--ink);
   }
@@ -594,7 +563,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   .dash-panel h3,
   .dash-col-title {
     margin: 0 0 0.85rem;
-    font-size: 1.2rem;
+    font-size: 1.24rem;
     font-style: italic;
     color: var(--ink);
   }
@@ -614,7 +583,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     margin: 0 0 0.85rem;
     font-size: 1.05rem;
     line-height: 1.68;
-    color: var(--ink-3);
+    color: var(--ink-prose);
   }
 
   .dash-findings strong,
@@ -627,24 +596,24 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   .dash-trader {
     margin: 0 0 1.4rem;
     padding: 0.7rem 1rem;
-    border-left: 2px solid var(--rule-strong);
-    background: rgba(255, 255, 255, 0.025);
-    border-radius: 0 4px 4px 0;
+    border-left: 1.5px solid var(--accent);
+    background: var(--surface-elev);
+    border-radius: 0 3px 3px 0;
     font-size: 0.98rem;
     line-height: 1.6;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
 
   .dash-summary-line {
     font-style: italic;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
 
   .dash-panel code {
     padding: 0.1em 0.36em;
     border: 1px solid var(--rule);
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.04);
+    border-radius: 3px;
+    background: var(--surface-elev);
     font-family: var(--mono);
     font-size: 0.8em;
     color: var(--ink);
@@ -656,7 +625,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
   .dash-method p,
   .dash-method li {
-    color: var(--ink-3);
+    color: var(--ink-prose);
     font-size: 1.06rem;
     line-height: 1.68;
   }
@@ -672,7 +641,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
   .dash-method ul > li::marker {
     content: "–  ";
-    color: var(--faint);
+    color: var(--accent);
     font-family: var(--mono);
   }
 
@@ -695,7 +664,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.04em;
-    color: var(--muted);
+    color: var(--ink-faint);
     text-transform: lowercase;
   }
 
@@ -703,9 +672,9 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     display: inline-flex;
     flex-wrap: wrap;
     border: 1px solid var(--rule-strong);
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-elev);
   }
 
   .dash-seg button {
@@ -716,7 +685,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     padding: 0.42rem 0.78rem;
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--muted);
+    color: var(--ink-faint);
     cursor: pointer;
     transition: background 0.18s ease, color 0.18s ease;
   }
@@ -730,7 +699,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   }
 
   .dash-seg button.is-active {
-    background: rgba(230, 235, 240, 0.12);
+    background: var(--surface-strong);
     color: var(--ink);
   }
 
@@ -744,12 +713,12 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     gap: 0.5rem;
     font-family: var(--sans);
     font-size: 13.5px;
-    color: var(--ink-2);
+    color: var(--ink-soft);
     cursor: pointer;
   }
 
   .dash-check input {
-    accent-color: #338ced;
+    accent-color: var(--accent);
   }
 
   .dash-chips {
@@ -767,14 +736,14 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     background: transparent;
     font-family: var(--mono);
     font-size: 11.5px;
-    color: var(--muted);
+    color: var(--ink-faint);
     cursor: pointer;
     transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   }
 
   .dash-chips button.is-active {
-    background: rgba(230, 235, 240, 0.12);
-    border-color: rgba(230, 235, 240, 0.45);
+    background: var(--surface-strong);
+    border-color: var(--accent);
     color: var(--ink);
   }
 
@@ -791,7 +760,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   }
 
   .dash-grid--1-2 {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
   }
 
   .dash-grid--3-2 {
@@ -807,7 +776,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-family: var(--sans);
     font-size: 13px;
     line-height: 1.55;
-    color: var(--muted);
+    color: var(--ink-faint);
   }
 
   /* Dynamic / shared elements rendered by both Astro & client JS */
@@ -831,15 +800,15 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     gap: 0.3rem;
     padding: 0.85rem 1rem;
     border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.02);
+    border-radius: 3px;
+    background: var(--surface-elev);
   }
 
   :global(.dash-kpi__label) {
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.03em;
-    color: var(--muted);
+    color: var(--ink-faint);
   }
 
   :global(.dash-kpi__val) {
@@ -852,7 +821,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   :global(.dash-kpi__sub) {
     font-family: var(--mono);
     font-size: 11px;
-    color: var(--faint);
+    color: var(--ink-faint);
   }
 
   :global(.dash-badge) {
@@ -863,12 +832,16 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     border-radius: 999px;
     font-family: var(--mono);
     font-size: 10.5px;
-    color: var(--muted);
+    color: var(--ink-faint);
   }
 
   :global(.dash-badge--sig) {
     border-color: rgba(0, 168, 136, 0.55);
     background: rgba(0, 168, 136, 0.14);
+    color: #0f766e;
+  }
+
+  :global(html[data-theme="dusk"] .dash-badge--sig) {
     color: #5eead4;
   }
 
@@ -877,7 +850,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-family: var(--sans);
     font-size: 13.5px;
     line-height: 1.6;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
 
   :global(.dash-subhead) {
@@ -889,21 +862,23 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
   :global(.dash-callout) {
     padding: 0.9rem 1.05rem;
-    border-radius: 6px;
-    border: 1px solid rgba(210, 142, 5, 0.45);
-    background: rgba(210, 142, 5, 0.1);
+    border-radius: 3px;
+    border: 1px solid rgba(212, 160, 84, 0.45);
+    background: rgba(212, 160, 84, 0.09);
     font-family: var(--sans);
     font-size: 14px;
     line-height: 1.6;
-    color: var(--ink-2);
+    color: var(--ink-prose);
   }
 
+  /* Theme-aware chart host adapts between Golden Cream (light) and Torchlit Dusk (dark) */
   :global(.dash-chart-host) {
     position: relative;
-    padding: 0.85rem 0.9rem 0.6rem;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: rgba(11, 14, 19, 0.62);
+    padding: 0.9rem 0.95rem 0.65rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    background: var(--chart-bg);
+    color: var(--ink);
   }
 
   :global(.dash-legend) {
@@ -913,7 +888,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     margin-bottom: 0.5rem;
     font-family: var(--mono);
     font-size: 11.5px;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
 
   :global(.dash-legend-item) {
@@ -926,7 +901,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     display: inline-block;
     width: 14px;
     height: 0;
-    border-top: 1.5px dashed rgba(214, 222, 231, 0.45);
+    border-top: 1.5px dashed var(--chart-ref);
   }
 
   :global(.dash-svg) {
@@ -955,9 +930,9 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     pointer-events: none;
     padding: 0.5rem 0.68rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 5px;
-    background: rgba(11, 14, 19, 0.95);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    border-radius: 3px;
+    background: var(--chart-tip-bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     font-family: var(--mono);
     font-size: 11.5px;
     line-height: 1.5;
@@ -972,7 +947,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   :global(.dash-details summary) {
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--muted);
+    color: var(--ink-faint);
     cursor: pointer;
     user-select: none;
     list-style-position: inside;
@@ -989,14 +964,6 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   }
 
   @media (max-width: 960px) {
-    .dash-head {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dash-facts {
-      text-align: left;
-    }
-
     .dash-grid--1-2,
     .dash-grid--3-2,
     .dash-grid--2 {

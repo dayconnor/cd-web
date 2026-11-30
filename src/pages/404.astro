@@ -2,13 +2,23 @@
 import "../styles/site.css";
 import Base from "../layouts/Base.astro";
 ---
-<Base title="not found" description="This page doesn't exist." photo="snowfall">
+<Base title="not found" description="This page doesn't exist.">
   <section class="sheet">
-    <div class="sheet__words">
-      <p class="kicker">404</p>
-      <h1 class="statement">nothing out here but the streetlight.</h1>
-      <p>the page you were looking for doesn't exist, or it moved.</p>
-      <p><a href="/">back to the start →</a></p>
+    <div class="col">
+      <div class="phi-split">
+        <div>
+          <p class="label">404</p>
+          <p class="sheet__copy" style="margin-top: 0.65rem; font-style: italic; color: var(--ink-faint);">
+            unmapped coordinate
+          </p>
+        </div>
+
+        <div>
+          <h1 class="statement">nothing out here on the chart.</h1>
+          <p class="sheet__copy">The page you were looking for doesn't exist, or it moved.</p>
+          <p style="font-style: italic;"><a href="/">back to the start →</a></p>
+        </div>
+      </div>
     </div>
   </section>
 </Base>

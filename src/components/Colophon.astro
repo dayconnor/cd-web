@@ -1,26 +1,16 @@
 ---
-// The page foot: links in the bottom left, the site in the bottom right, and
-// the photographer credit once credits.json names them (styles in site.css).
+// Quiet footer aligned to the Golden Ratio container (styles in site.css).
 import { site } from "../site";
-import { photographers } from "../lib/photos";
-
-const credits = photographers();
-const year = new Date().getFullYear();
 ---
 <footer class="colophon">
-  <nav aria-label="Elsewhere">
-    <a href={site.github} target="_blank" rel="noopener">github</a>
-    <span aria-hidden="true">·</span>
-    <a href={site.linkedin} target="_blank" rel="noopener">linkedin</a>
-    <span aria-hidden="true">·</span>
-    <a href="/contact">contact</a>
-  </nav>
-  <span>connor.day · {year}</span>
-  {credits.length > 0 && (
-    <p class="credit">
-      photographs by {credits.map((c, i) => (
-        <>{i > 0 && (i === credits.length - 1 ? " and " : ", ")}{c.url ? <a href={c.url} target="_blank" rel="noopener">{c.credit}</a> : c.credit}</>
-      ))}
-    </p>
-  )}
+  <div class="col colophon__inner">
+    <span class="colophon__loc">san diego · bay area</span>
+    <nav aria-label="Elsewhere">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.github} target="_blank" rel="noopener">github</a>
+      <a href={site.linkedin} target="_blank" rel="noopener">linkedin</a>
+      <a href={site.cv} target="_blank" rel="noopener">cv</a>
+      <a href="/contact">contact</a>
+    </nav>
+  </div>
 </footer>

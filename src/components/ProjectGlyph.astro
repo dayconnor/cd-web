@@ -1,0 +1,132 @@
+---
+// Small jewel-like Hellenistic geometric emblems (40x40) for each project.
+interface Props {
+  kind: "polymarket-calibration" | "garment-search" | "bioenergetics" | "power-outages";
+}
+
+const { kind } = Astro.props;
+---
+
+<span class="glyph-icon" aria-hidden="true">
+  {kind === "polymarket-calibration" && (
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Inscribed calibration square, y=x diagonal, empirical S-curve -->
+      <circle cx="20" cy="20" r="17" class="g-faint" />
+      <rect x="8.5" y="8.5" width="23" height="23" class="g-mid" />
+      <line x1="8.5" y1="31.5" x2="31.5" y2="8.5" class="g-dash" />
+      <path d="M8.5 31.5 C 15.5 30, 17.5 23, 20 20 C 22.5 17, 24.5 10, 31.5 8.5" class="g-gold" />
+      <circle cx="20" cy="20" r="1.7" class="g-node" />
+    </svg>
+  )}
+
+  {kind === "garment-search" && (
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Unit embedding sphere, query vector & cosine angle theta -->
+      <circle cx="20" cy="20" r="16" class="g-mid" />
+      <ellipse cx="20" cy="20" rx="16" ry="6" class="g-faint" />
+      <line x1="20" y1="20" x2="31.5" y2="9.5" class="g-gold" />
+      <line x1="20" y1="20" x2="34.5" y2="16" class="g-gold-soft" />
+      <path d="M27.2 13.5 A 9.5 9.5 0 0 1 29.2 17.6" class="g-gold" />
+      <circle cx="20" cy="20" r="1.5" class="g-node" />
+      <circle cx="31.5" cy="9.5" r="1.8" class="g-node" />
+    </svg>
+  )}
+
+  {kind === "bioenergetics" && (
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Golden rectangle (32 x 19.8) + true quarter-arc golden spiral -->
+      <rect x="4" y="10" width="32" height="19.8" class="g-mid" />
+      <line x1="23.8" y1="10" x2="23.8" y2="29.8" class="g-faint" />
+      <line x1="23.8" y1="22.2" x2="36" y2="22.2" class="g-faint" />
+      <path
+        d="M4 29.8 A 19.8 19.8 0 0 1 23.8 10 A 12.2 12.2 0 0 1 36 22.2 A 7.6 7.6 0 0 1 28.4 29.8 A 4.6 4.6 0 0 1 23.8 25.2"
+        class="g-gold"
+      />
+      <circle cx="26.5" cy="24.2" r="1.5" class="g-node" />
+    </svg>
+  )}
+
+  {kind === "power-outages" && (
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Dense geodesic cluster meeting a dashed fracture arc & hollow outage node -->
+      <circle cx="15.5" cy="20" r="11" class="g-faint" />
+      <path d="M8.5 14 L15.5 20 L11 28 L22 24 L15.5 20 L21 12 Z" class="g-gold-soft" />
+      <path d="M22 24 L31.5 17.5 L21 12" class="g-dash" />
+      <circle cx="15.5" cy="20" r="2" class="g-node" />
+      <circle cx="21" cy="12" r="1.4" class="g-node" />
+      <circle cx="22" cy="24" r="1.4" class="g-node" />
+      <circle cx="31.5" cy="17.5" r="2.1" class="g-hollow" />
+    </svg>
+  )}
+</span>
+
+<style>
+  .glyph-icon {
+    display: inline-flex;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .glyph-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .g-faint {
+    stroke: var(--ink-faint);
+    stroke-opacity: 0.28;
+    stroke-width: 0.9;
+  }
+
+  .g-mid {
+    stroke: var(--ink-soft);
+    stroke-opacity: 0.48;
+    stroke-width: 0.95;
+  }
+
+  .g-dash {
+    stroke: var(--ink-faint);
+    stroke-opacity: 0.45;
+    stroke-width: 0.9;
+    stroke-dasharray: 2.4 2.6;
+  }
+
+  .g-gold-soft {
+    stroke: var(--accent);
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+    transition: stroke-opacity 0.3s ease;
+  }
+
+  .g-gold {
+    stroke: var(--accent);
+    stroke-opacity: 0.92;
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    transition: stroke-opacity 0.3s ease, stroke-width 0.3s ease;
+  }
+
+  .g-node {
+    fill: var(--accent);
+    fill-opacity: 0.95;
+  }
+
+  .g-hollow {
+    fill: var(--ground);
+    stroke: var(--ink-soft);
+    stroke-opacity: 0.65;
+    stroke-width: 1;
+  }
+
+  :global(.project-row:hover) .g-gold {
+    stroke-opacity: 1;
+    stroke-width: 1.65;
+  }
+  :global(.project-row:hover) .g-gold-soft {
+    stroke-opacity: 0.9;
+  }
+</style>

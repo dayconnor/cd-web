@@ -3,12 +3,23 @@ import type {
   Rq2PriceBandRow,
 } from "../lib/polymarket-dashboard";
 
-// Exact dark-mode categorical palette and shape encoding from app/streamlit_app.py.
-const SERIES_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"];
-const MUTED_COLOR = "#9c9c9c";
-const REF_COLOR = "rgba(214, 222, 231, 0.32)";
-const GRID_COLOR = "rgba(214, 222, 231, 0.08)";
-const AXIS_TEXT = "#a3adba";
+// Theme-aware categorical palette and chart chrome driven by site.css tokens.
+const SERIES_COLORS = [
+  "var(--chart-s0)",
+  "var(--chart-s1)",
+  "var(--chart-s2)",
+  "var(--chart-s3)",
+  "var(--chart-s4)",
+];
+const MUTED_COLOR = "var(--chart-muted)";
+const REF_COLOR = "var(--chart-ref)";
+const GRID_COLOR = "var(--chart-grid)";
+const AXIS_TEXT = "var(--chart-axis)";
+const BORDER_COLOR = "var(--chart-border)";
+const STRIPE_COLOR = "var(--chart-stripe)";
+const LABEL_PRI = "var(--chart-label-pri)";
+const LABEL_SEC = "var(--chart-label-sec)";
+const OPEN_FILL = "var(--ground)";
 
 const SLOT: Record<string, number> = {
   "non-crypto": 0,
@@ -115,7 +126,7 @@ function markerPath(
   color: string,
   open: boolean,
 ): SVGElement {
-  const fill = open ? "#0b0e13" : color;
+  const fill = open ? OPEN_FILL : color;
   const stroke = color;
   const sw = open ? 1.8 : 1.2;
 
@@ -325,7 +336,7 @@ function renderCalibrationChart(
       width: plot,
       height: plot,
       fill: "none",
-      stroke: "rgba(214, 222, 231, 0.16)",
+      stroke: BORDER_COLOR,
     }),
     svgEl("line", {
       x1: sx(0),
@@ -497,7 +508,7 @@ function renderForestChart(
       y1: pad.t + plotH,
       x2: pad.l + plotW,
       y2: pad.t + plotH,
-      stroke: "rgba(214, 222, 231, 0.16)",
+      stroke: BORDER_COLOR,
     }),
   );
 
@@ -531,7 +542,7 @@ function renderForestChart(
           y: cy - rowH / 2,
           width: plotW,
           height: rowH,
-          fill: "rgba(255, 255, 255, 0.015)",
+          fill: STRIPE_COLOR,
         }),
       );
     }
@@ -539,7 +550,7 @@ function renderForestChart(
     const labelEl = svgEl("text", {
       x: pad.l - 10,
       y: cy + 4,
-      fill: r.primary ? "#e6ebf0" : "#b6c0cc",
+      fill: r.primary ? LABEL_PRI : LABEL_SEC,
       "font-size": 11,
       "font-weight": r.primary ? "600" : "400",
       "text-anchor": "end",
