@@ -81,7 +81,7 @@ export const empireSeries: EmpirePlate[] = [
     title: "The Course of Empire: The Savage State",
     year: "1834",
     pos: "center 52%",
-    note: "Storm clouds lifting over untamed wilderness at first light.",
+    note: "Storm clouds breaking over a rough valley at sunrise, before anything gets built.",
   },
   {
     img: empireArcadian,
@@ -91,7 +91,7 @@ export const empireSeries: EmpirePlate[] = [
     title: "The Course of Empire: The Arcadian State",
     year: "1834",
     pos: "center 54%",
-    note: "Clear morning haze, pastoral calm, and early human measure.",
+    note: "The same valley in morning light, with a small settlement and a temple on the hill.",
   },
   {
     img: consummation,
@@ -101,7 +101,7 @@ export const empireSeries: EmpirePlate[] = [
     title: "The Course of Empire: Consummation",
     year: "1836",
     pos: "center 52%",
-    note: "Marble splendor and triumph at the zenith of noon.",
+    note: "The city at its peak under a bright midday sky, packed with marble and crowds.",
   },
   {
     img: empireDestruction,
@@ -111,7 +111,7 @@ export const empireSeries: EmpirePlate[] = [
     title: "The Course of Empire: Destruction",
     year: "1836",
     pos: "center 50%",
-    note: "Fire, storm, and the turning tide breaking over stone.",
+    note: "The city burning under a dark storm as the whole place comes apart.",
   },
   {
     img: empireDesolation,
@@ -121,7 +121,7 @@ export const empireSeries: EmpirePlate[] = [
     title: "The Course of Empire: Desolation",
     year: "1836",
     pos: "center 54%",
-    note: "A solitary column reclaimed by quiet twilight and sea.",
+    note: "One column left standing in the moonlight, with the vines and water taking the rest back.",
   },
 ];
 
@@ -132,7 +132,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Caspar David Friedrich",
     year: "1818",
     mood: "horizons",
-    note: "Solitude at the edge of an unreadable expanse.",
+    note: "A lone figure on a rock outcrop looking out over a valley buried in fog.",
   },
   {
     img: churchTwilight,
@@ -140,7 +140,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Frederic Edwin Church",
     year: "1860",
     mood: "horizons",
-    note: "A burning sky mirroring stillness over untouched forest.",
+    note: "A bright red and orange sunset over a still stretch of forest and water.",
   },
   {
     img: aivazovskyCreation,
@@ -148,7 +148,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Ivan Aivazovsky",
     year: "1864",
     mood: "seas",
-    note: "First light parting primordial storm and dark water.",
+    note: "Light breaking through heavy storm clouds over dark, churning water.",
   },
   {
     img: balkeNorthCape,
@@ -156,7 +156,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Peder Balke",
     year: "1848",
     mood: "nocturnes",
-    note: "Arctic sheer rock emerging from silver-black mist.",
+    note: "A steep northern cliff rising out of dark water under a pale moon.",
   },
   {
     img: sphinx,
@@ -164,7 +164,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Jean-Léon Gérôme",
     year: "1886",
     mood: "ruins",
-    note: "Ambition face to face with deep time and desert silence.",
+    note: "Napoleon sitting on horseback in the desert, staring up at the Sphinx.",
   },
   {
     img: aivazovskyRhodes,
@@ -172,7 +172,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Ivan Aivazovsky",
     year: "1861",
     mood: "seas",
-    note: "Mediterranean fortress walls glowing above a calm swell.",
+    note: "Old harbor walls and ships lit by warm light over calm water.",
   },
   {
     img: nomeCapriccio,
@@ -180,7 +180,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Attributed to François de Nomé",
     year: "17th century",
     mood: "ruins",
-    note: "Fantastical colonnades emerging out of deep baroque shadow.",
+    note: "Tall ruined stonework standing out against a pitch-black sky.",
   },
   {
     img: mignotTropical,
@@ -188,7 +188,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Louis Rémy Mignot",
     year: "1861",
     mood: "horizons",
-    note: "Distant peaks and golden mist framing small figures on the trail.",
+    note: "Small figures on a trail dwarfed by distant peaks and low mist.",
   },
   {
     img: surikovBronzeHorseman,
@@ -196,7 +196,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Vasily Surikov",
     year: "1870",
     mood: "nocturnes",
-    note: "Monumental silhouette lit by St. Petersburg twilight and lanterns.",
+    note: "Peter the Great's statue silhouetted against a dark St. Petersburg sky and streetlamps.",
   },
   {
     img: headeFloridaSunset,
@@ -204,7 +204,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Martin Johnson Heade",
     year: "1887",
     mood: "horizons",
-    note: "Low amber light stretching endlessly across still marsh water.",
+    note: "Low orange light stretching across flat marsh water at the end of the day.",
   },
   {
     img: aivazovskyGoldenHorn,
@@ -212,7 +212,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Ivan Aivazovsky",
     year: "1845",
     mood: "seas",
-    note: "Constantinople minarets dissolving into warm evening haze.",
+    note: "Constantinople's skyline fading into evening haze above the harbor.",
   },
   {
     img: daryal,
@@ -220,7 +220,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Ivan Aivazovsky",
     year: "1862",
     mood: "nocturnes",
-    note: "Moonlit rock walls dwarfing the narrow mountain pass below.",
+    note: "Steep canyon walls lit by moonlight, making the pass at the bottom look tiny.",
   },
   {
     img: terraceStormySea,
@@ -228,7 +228,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "19th-Century European School",
     year: "c. 1870s",
     mood: "ruins",
-    note: "Marble statues and dark cypresses standing watch against an approaching squall.",
+    note: "Marble statues and tall cypresses along a terrace while a storm rolls in off the sea.",
   },
   {
     img: italianSunset1859,
@@ -236,7 +236,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Monogrammed (Rom)",
     year: "1859",
     mood: "horizons",
-    note: "Palms, hillside towers, and warm evening light descending toward the sea.",
+    note: "Palm trees and hillside towers with people walking down a dirt road at sunset.",
   },
   {
     img: acropolis,
@@ -244,7 +244,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Harry John Johnson",
     year: "1860s",
     mood: "ruins",
-    note: "Warm evening light settling over weathered marble.",
+    note: "Evening light hitting the ruined marble up on the hill.",
   },
   {
     img: napoleonCharlemagne,
@@ -252,7 +252,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Henri-Paul Motte",
     year: "1898",
     mood: "ruins",
-    note: "Echoes of empire in torchlit shadow.",
+    note: "Napoleon standing in a dim stone chamber in front of Charlemagne's tomb.",
   },
   {
     img: gladiator,
@@ -260,7 +260,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Fyodor Bronnikov",
     year: "1856",
     mood: "ruins",
-    note: "Stillness and pathos held in austere chiaroscuro.",
+    note: "A fallen gladiator lying on dark stone with the light focused right on him.",
   },
   {
     img: sunset1877,
@@ -268,7 +268,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Ivan Aivazovsky",
     year: "1877",
     mood: "seas",
-    note: "Molten amber horizon breaking over a dark swell.",
+    note: "Low sun reflecting straight across dark open water.",
   },
   {
     img: sunsetYalta,
@@ -276,7 +276,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Ivan Aivazovsky",
     year: "1861",
     mood: "seas",
-    note: "Coastal twilight dissolving into mist and gold.",
+    note: "Warm twilight settling over the Crimean coast and the mountains behind it.",
   },
   {
     img: vernetSunset,
@@ -284,7 +284,7 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Claude-Joseph Vernet",
     year: "1749",
     mood: "seas",
-    note: "Harbor silhouettes framed against late evening haze.",
+    note: "Ships and harbor buildings silhouetted against hazy late-afternoon light.",
   },
   {
     img: lorrainSeaport,
@@ -292,6 +292,6 @@ export const galleryPaintings: GalleryPainting[] = [
     artist: "Claude Lorrain",
     year: "1639",
     mood: "seas",
-    note: "Classical stone and calm water steeped in golden light.",
+    note: "Classical stonework along a quiet harbor in warm evening light.",
   },
 ];

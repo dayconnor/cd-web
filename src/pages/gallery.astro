@@ -22,7 +22,7 @@ const allPlates: PlateItem[] = [
     artist: e.artist,
     year: e.year,
     mood: "ruins" as PaintingMood,
-    note: `${e.hour} — ${e.note}`,
+    note: `${e.hour}. ${e.note}`,
     numeral: toRoman(i + 1),
   })),
   ...galleryPaintings.map((p, i) => ({
@@ -57,8 +57,7 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
 
         <div>
           <p class="salon-lead">
-            A salon of canvases I keep returning to — storm-lit seas, quiet twilight horizons,
-            and architecture yielding to time.
+            Collection of my favorite paintings, featuring 19th-century romanticism and seascapes.
           </p>
           <div class="salon-filters" role="group" aria-label="Filter paintings by mood">
             {filters.map((f, i) => (

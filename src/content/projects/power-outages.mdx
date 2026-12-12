@@ -8,8 +8,8 @@ tools: ["Python","Pandas","scikit-learn","Plotly"]
 repo: https://github.com/dayconnor/power-outages-population-density
 ---
 
-Using 1,534 major U.S. power outage events from 2000–2016, I looked at
-whether population density predicts how long an outage lasts — do
+Using 1,534 major U.S. power outage events from 2000 to 2016, I looked at
+whether population density predicts how long an outage lasts. Do
 high-density states recover faster because they have more infrastructure and
 resources nearby, or does the sheer number of people and equipment involved
 work against them?
@@ -19,18 +19,18 @@ work against them?
 **Central question:** Are states with higher population density more
 vulnerable to prolonged power outages, or do they recover faster?
 
-This matters for resource allocation during emergencies — if low-density
-states systematically take longer to recover, utility companies and
-emergency planners have a concrete reason to weight support toward them
-rather than assuming a one-size-fits-all response time.
+This matters for resource allocation during emergencies. If low-density
+states consistently take longer to recover, utilities and emergency planners
+have a real reason to send more support their way instead of treating every
+state the same.
 
 States were split into "High Density" / "Low Density" groups using the
 median urban population density (2,380 persons per square mile) as the cutoff.
 
 ## Exploratory analysis
 
-Outage duration is heavily right-skewed — most outages resolve in under
-5,000 minutes, but some extreme cases run past 100,000 minutes.
+Outage duration is heavily right-skewed. Most outages resolve in under
+5,000 minutes, while a few extreme cases run past 100,000 minutes.
 
 <iframe loading="lazy" title="Histogram of outage duration in minutes" src="/projects/power-outages/plot1.html" height="450" width="100%"></iframe>
 
@@ -42,9 +42,9 @@ spread:
 
 One aggregate result stood out: outages caused by **equipment failure** last
 roughly 10x longer in low-density states (4,672.6 min) than high-density
-states (427.7 min) — suggesting rural areas may lack the repair resources
-that dense areas have on hand. Fuel-supply-emergency outages were the
-longest category for both groups.
+states (427.7 min). Rural areas may simply not have the repair crews and
+spare parts on hand that denser areas do. Fuel-supply-emergency outages were
+the longest category for both groups.
 
 ## Is the missing data a problem?
 
@@ -82,13 +82,13 @@ available at the moment an outage starts, using location, cause category, and ti
 year. Post-outage fields like `CUSTOMERS.AFFECTED` were not included.
 
 **Baseline model:** Decision Tree Regressor on two features
-(`POPDEN_URBAN`, one-hot `CAUSE.CATEGORY`) — test RMSE **7,418.97 min**,
-versus a mean-only baseline of 7,838.99 min.
+(`POPDEN_URBAN`, one-hot `CAUSE.CATEGORY`), which got a test RMSE of
+**7,418.97 min** compared to a mean-only baseline of 7,838.99 min.
 
-**Final model:** Random Forest Regressor, tuned via 5-fold
-`GridSearchCV`, adding five features (`CLIMATE.REGION`, `POPPCT_URBAN`,
-`MONTH`, `ANOMALY.LEVEL`, `NERC.REGION`) — test RMSE **6,888.27 min**, a
-further ~530-minute improvement over the baseline.
+**Final model:** Random Forest Regressor tuned with 5-fold
+`GridSearchCV` using five more features (`CLIMATE.REGION`, `POPPCT_URBAN`,
+`MONTH`, `ANOMALY.LEVEL`, `NERC.REGION`). Test RMSE dropped to
+**6,888.27 min**, about 530 minutes better than the baseline.
 
 ## Is the model fair across density groups?
 
@@ -96,9 +96,9 @@ further ~530-minute improvement over the baseline.
 **H1:** RMSE is higher for low-density states (the model is less accurate
 where it matters more).
 
-Result: **p = 0.35** — fail to reject. The model performs comparably across
-both groups; it isn't systematically worse for the states that might need
-accurate predictions most.
+Result: **p = 0.35**, fail to reject. The model performs about the same
+across both groups and isn't systematically worse for the states that would
+need accurate predictions most.
 
 <iframe loading="lazy" title="Permutation test of RMSE difference between low and high density states" src="/projects/power-outages/fig_fair.html" height="450" width="100%"></iframe>
 
