@@ -5,6 +5,7 @@ export async function GET() {
   const projects = await getProjects();
   const urls = [
     { loc: site.url, lastmod: projects[0] && isoDay(projects[0].data.date) },
+    { loc: `${site.url}/gallery` },
     { loc: `${site.url}/contact` },
     ...projects.map((p) => ({ loc: `${site.url}/projects/${p.id}`, lastmod: isoDay(p.data.date) })),
     ...projects

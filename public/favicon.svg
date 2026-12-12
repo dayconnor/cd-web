@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14" fill="#f6efe0" stroke="#a87624" stroke-opacity="0.38" stroke-width="1.5"/>
-  <rect x="10" y="18.5" width="44" height="27" stroke="#635548" stroke-opacity="0.34" stroke-width="1.35"/>
-  <line x1="37" y1="18.5" x2="37" y2="45.5" stroke="#635548" stroke-opacity="0.3" stroke-width="1.2"/>
-  <line x1="37" y1="35.5" x2="54" y2="35.5" stroke="#635548" stroke-opacity="0.3" stroke-width="1.2"/>
-  <path d="M10 45.5 A 27 27 0 0 1 37 18.5 A 17 17 0 0 1 54 35.5 A 10 10 0 0 1 44 45.5 A 7 7 0 0 1 37 38.5 A 3.5 3.5 0 0 1 40.5 35.5" stroke="#a87624" stroke-width="3.4" stroke-linecap="round"/>
-  <circle cx="42.4" cy="39.2" r="2.2" fill="#271f1a"/>
+  <defs>
+    <radialGradient id="dusk" cx="56%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#2c1f13"/>
+      <stop offset="62%" stop-color="#17110c"/>
+      <stop offset="100%" stop-color="#0f0b08"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#dusk)" stroke="#d4a054" stroke-opacity="0.48" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="22" stroke="#d4a054" stroke-opacity="0.2" stroke-width="1"/>
+  <!-- Sculpted waxing crescent moon -->
+  <path d="M44.5 41.2A16.5 16.5 0 0 1 22.8 19.5a17 17 0 1 0 21.7 21.7Z" fill="#d4a054" fill-opacity="0.92"/>
+  <!-- 4-point Romantic evening star -->
+  <path d="M42.5 15.5 L44.3 21.7 L50.5 23.5 L44.3 25.3 L42.5 31.5 L40.7 25.3 L34.5 23.5 L40.7 21.7 Z" fill="#efe4d2"/>
 </svg>

@@ -9,6 +9,7 @@ import Topbar from "../components/Topbar.astro";
 import Colophon from "../components/Colophon.astro";
 import BgGeometry from "../components/BgGeometry.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import AmbientAudio from "../components/AmbientAudio.astro";
 import Cat from "../components/Cat.astro";
 import Analytics from "../components/Analytics.astro";
 import { site } from "../site";
@@ -19,7 +20,7 @@ interface Props {
   description?: string;
   ogImage?: string;
   type?: "website" | "article";
-  current?: "home" | "projects" | "contact";
+  current?: "home" | "projects" | "gallery" | "contact";
   jsonLd?: object;
   bare?: boolean;          // homepage draws its own header/footer
   hero?: boolean;          // legacy /scene reference only
@@ -66,7 +67,7 @@ const ld = jsonLd
   : null;
 ---
 <!doctype html>
-<html lang="en" data-theme={hero ? undefined : "stone"}>
+<html lang="en" data-theme={hero ? undefined : "dusk"} data-phi={hero ? undefined : "off"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,15 +75,15 @@ const ld = jsonLd
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="color-scheme" content={hero ? "dark" : "light dark"} />
-    <meta name="theme-color" content={hero ? "#080a0d" : "#f6efe0"} />
+    <meta name="color-scheme" content={hero ? "dark" : "dark light"} />
+    <meta name="theme-color" content={hero ? "#080a0d" : "#15100c"} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
 
     {!hero && (
       <script is:inline>
         try {
-          var t = localStorage.getItem("cd-theme");
+          var t = localStorage.getItem("cd-theme-v2");
           if (t === "stone" || t === "dusk") {
             document.documentElement.dataset.theme = t;
             var m = document.querySelector('meta[name="theme-color"]');
@@ -97,8 +98,9 @@ const ld = jsonLd
       cssVariable="--font-newsreader"
       preload={hero ? [{ weight: 400, style: "normal" }] : [{ weight: 400, style: "normal" }, { weight: 400, style: "italic" }]}
     />
-    <Font cssVariable="--font-mono" preload />
+    {!hero && <Font cssVariable="--font-cormorant" preload />}
     {hero && <Font cssVariable="--font-display" preload />}
+    <Font cssVariable="--font-mono" preload />
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
@@ -120,7 +122,7 @@ const ld = jsonLd
     {hero ? (
       <>
         {night && <Night />}
-        <Header current={current} overlay />
+        <Header current={current === "gallery" ? undefined : current} overlay />
         <slot name="hero" />
         <main id="main" class="wrap wrap--home">
           <slot />
@@ -135,7 +137,10 @@ const ld = jsonLd
         <main id="main">
           <slot />
         </main>
-        <ThemeToggle />
+        <div class="dock">
+          <AmbientAudio />
+          <ThemeToggle />
+        </div>
         <script>import "../scripts/glaze";</script>
       </>
     ) : (
@@ -147,7 +152,10 @@ const ld = jsonLd
           <slot />
         </main>
         <Colophon />
-        <ThemeToggle />
+        <div class="dock">
+          <AmbientAudio />
+          <ThemeToggle />
+        </div>
         <script>import "../scripts/glaze";</script>
       </>
     )}

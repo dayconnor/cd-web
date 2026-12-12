@@ -10,6 +10,7 @@ import ProjectGlyph from "../../components/ProjectGlyph.astro";
 import Heading from "../../components/Heading.astro";
 import Table from "../../components/Table.astro";
 import Link from "../../components/Link.astro";
+import MarginNote from "../../components/MarginNote.astro";
 import { getProjects, isoDay, isoMonth, readingMinutes, type Project } from "../../lib/projects";
 import { site } from "../../site";
 
@@ -112,7 +113,7 @@ const article = {
 
     <div class="reading">
       <div class="prose">
-        <Content components={{ h2: Heading, table: Table, a: Link }} />
+        <Content components={{ h2: Heading, table: Table, a: Link, MarginNote }} />
       </div>
       {sections.length > 2 && (
         <nav class="toc" aria-label="On this page">
@@ -124,7 +125,9 @@ const article = {
   </article>
 
   {(newer || older) && (
-    <div class="outro">
+    <>
+      <div class="fleuron" aria-hidden="true"><span>✦</span></div>
+      <div class="outro">
       <div class="col">
         <ul class="pager" aria-label="More write-ups">
           {older && (
@@ -146,5 +149,6 @@ const article = {
         </ul>
       </div>
     </div>
+    </>
   )}
 </Base>

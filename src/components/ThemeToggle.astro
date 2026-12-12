@@ -1,10 +1,25 @@
 ---
-// Warm torchlit dusk / golden cream theme toggle disc.
+// Celestial twilight / warm vellum theme toggle medallion.
 ---
 <button
   type="button"
   class="theme-toggle"
   id="theme-toggle"
-  aria-label="Toggle torchlit dusk and golden cream theme"
-  title="Switch between torchlit dusk and golden cream"
-></button>
+  aria-label="Switch between torchlit dusk and warm vellum theme"
+  title="Switch between torchlit dusk and warm vellum"
+>
+  <!-- Shown in dusk: engraved 8-point astronomical sunburst to enter daylight vellum -->
+  <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="3.1" />
+    <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
+    <!-- Cardinal long rays -->
+    <path d="M12 2.2v4M12 17.8v4M2.2 12h4M17.8 12h4" />
+    <!-- Diagonal shorter compass rays -->
+    <path d="M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-opacity="0.72" />
+  </svg>
+  <!-- Shown in stone: sculpted crescent moon & evening star to return to torchlit dusk -->
+  <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M17.6 15.2a6.6 6.6 0 0 1-8.8-8.8 6.8 6.8 0 1 0 8.8 8.8Z" />
+    <path d="M16.4 5.2l.55 1.75 1.75.55-1.75.55-.55 1.75-.55-1.75-1.75-.55 1.75-.55Z" fill="currentColor" stroke="none" />
+  </svg>
+</button>

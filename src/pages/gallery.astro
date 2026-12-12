@@ -1,0 +1,448 @@
+---
+// Salon Plate Index: Full curated Romanticism gallery with mood filters & stepping lightbox.
+import "../styles/site.css";
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import { empireSeries, galleryPaintings, toRoman, type PaintingMood } from "../data/paintings";
+
+interface PlateItem {
+  img: (typeof galleryPaintings)[number]["img"];
+  title: string;
+  artist: string;
+  year: string;
+  mood: PaintingMood;
+  note: string;
+  numeral: string;
+}
+
+const allPlates: PlateItem[] = [
+  ...empireSeries.map((e, i) => ({
+    img: e.img,
+    title: e.title,
+    artist: e.artist,
+    year: e.year,
+    mood: "ruins" as PaintingMood,
+    note: `${e.hour} — ${e.note}`,
+    numeral: toRoman(i + 1),
+  })),
+  ...galleryPaintings.map((p, i) => ({
+    ...p,
+    numeral: toRoman(empireSeries.length + i + 1),
+  })),
+];
+
+const filters: { id: "all" | PaintingMood; label: string }[] = [
+  { id: "all", label: "all plates" },
+  { id: "seas", label: "seas & storms" },
+  { id: "horizons", label: "distant horizons" },
+  { id: "ruins", label: "ruins & empire" },
+  { id: "nocturnes", label: "nocturnes" },
+];
+---
+
+<Base
+  title="gallery"
+  description="A personal Romanticism salon: seas, twilight horizons, classical ruins, and nocturnes."
+  current="gallery"
+>
+  <section class="salon">
+    <div class="col">
+      <div class="phi-split salon-head">
+        <div>
+          <h1 class="label">Gallery</h1>
+          <p class="salon-count">
+            {toRoman(allPlates.length)} plates · <em>17th–19th century</em>
+          </p>
+        </div>
+
+        <div>
+          <p class="salon-lead">
+            A salon of canvases I keep returning to — storm-lit seas, quiet twilight horizons,
+            and architecture yielding to time.
+          </p>
+          <div class="salon-filters" role="group" aria-label="Filter paintings by mood">
+            {filters.map((f, i) => (
+              <button
+                type="button"
+                class={i === 0 ? "is-active" : ""}
+                data-filter={f.id}
+                aria-pressed={i === 0 ? "true" : "false"}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="fleuron salon-divider" aria-hidden="true"><span>✦</span></div>
+
+      <div class="salon-grid" id="salon-grid">
+        {allPlates.map((p, idx) => (
+          <figure class="salon-card" data-mood={p.mood} data-idx={idx}>
+            <button
+              type="button"
+              class="salon-btn"
+              data-idx={idx}
+              data-lightbox-title={`${p.artist}, ${p.title} (${p.year})`}
+              data-lightbox-note={p.note}
+            >
+              <span class="salon-frame">
+                <Image
+                  src={p.img}
+                  alt={`${p.artist}, ${p.title} (${p.year})`}
+                  widths={[480, 900]}
+                  sizes="(max-width: 720px) 100vw, 480px"
+                  loading={idx < 6 ? "eager" : "lazy"}
+                />
+              </span>
+            </button>
+            <figcaption class="salon-cap">
+              <div class="salon-cap-head">
+                <cite>{p.title}</cite>
+                <span class="salon-numeral">{p.numeral}</span>
+              </div>
+              <span class="salon-artist">{p.artist}, {p.year}</span>
+              <p class="salon-note">{p.note}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Salon Lightbox -->
+  <dialog class="lightbox" id="salon-lightbox" aria-label="Painting view">
+    <div class="lightbox-inner">
+      <div class="lightbox-stage">
+        <img id="slb-img" alt="" />
+      </div>
+      <div class="lightbox-bar">
+        <div class="lightbox-meta">
+          <p id="slb-cap"></p>
+          <p id="slb-note" class="lightbox-note"></p>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" id="slb-prev" aria-label="Previous painting">←</button>
+          <span id="slb-count" class="lightbox-count" aria-live="polite"></span>
+          <button type="button" id="slb-next" aria-label="Next painting">→</button>
+          <span class="bar-sep" aria-hidden="true">·</span>
+          <button type="button" id="slb-close">close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const toRoman = (n: number) => {
+      const table: [number, string][] = [
+        [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+      ];
+      let rem = Math.max(1, n);
+      let out = "";
+      for (const [v, s] of table) {
+        while (rem >= v) { out += s; rem -= v; }
+      }
+      return out;
+    };
+
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".salon-card"));
+
+    let visibleBtns: HTMLButtonElement[] = cards
+      .map((c) => c.querySelector<HTMLButtonElement>(".salon-btn")!)
+      .filter(Boolean);
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mood = btn.dataset.filter ?? "all";
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        cards.forEach((c) => {
+          const show = mood === "all" || c.dataset.mood === mood;
+          c.hidden = !show;
+        });
+        visibleBtns = cards
+          .filter((c) => !c.hidden)
+          .map((c) => c.querySelector<HTMLButtonElement>(".salon-btn")!)
+          .filter(Boolean);
+      });
+    });
+
+    const dialog = document.getElementById("salon-lightbox") as HTMLDialogElement | null;
+    const lbImg = document.getElementById("slb-img") as HTMLImageElement | null;
+    const lbCap = document.getElementById("slb-cap");
+    const lbNote = document.getElementById("slb-note");
+    const lbCount = document.getElementById("slb-count");
+    let cur = 0;
+
+    const show = (i: number) => {
+      if (!lbImg || visibleBtns.length === 0) return;
+      cur = ((i % visibleBtns.length) + visibleBtns.length) % visibleBtns.length;
+      const btn = visibleBtns[cur];
+      const img = btn?.querySelector("img");
+      if (!btn || !img) return;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      if (lbCap) lbCap.textContent = btn.dataset.lightboxTitle ?? img.alt;
+      if (lbNote) lbNote.textContent = btn.dataset.lightboxNote ?? "";
+      if (lbCount) lbCount.textContent = `${toRoman(cur + 1)} / ${toRoman(visibleBtns.length)}`;
+    };
+
+    document.querySelectorAll<HTMLButtonElement>(".salon-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!dialog) return;
+        const pos = visibleBtns.indexOf(btn);
+        show(pos >= 0 ? pos : 0);
+        if (!dialog.open) dialog.showModal();
+      });
+    });
+
+    document.getElementById("slb-prev")?.addEventListener("click", () => show(cur - 1));
+    document.getElementById("slb-next")?.addEventListener("click", () => show(cur + 1));
+    document.getElementById("slb-close")?.addEventListener("click", () => dialog?.close());
+    dialog?.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog?.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); show(cur - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); show(cur + 1); }
+    });
+  </script>
+</Base>
+
+<style>
+  .salon {
+    padding: clamp(2.5rem, 7vh, 4.5rem) 0 clamp(4rem, 10vh, 6rem);
+  }
+
+  .salon-count {
+    margin: 0.65rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-faint);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+  }
+  .salon-count em {
+    font-variant-caps: normal;
+    letter-spacing: 0;
+    color: var(--accent);
+  }
+
+  .salon-lead {
+    margin: 0;
+    max-width: 34rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .salon-filters {
+    margin-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.35rem;
+  }
+
+  .salon-filters button {
+    background: none;
+    border: 0;
+    padding: 0 0 0.15rem;
+    border-bottom: 1px solid transparent;
+    font-family: var(--serif);
+    font-size: 0.94rem;
+    font-style: italic;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .salon-filters button:hover,
+  .salon-filters button.is-active {
+    color: var(--accent);
+  }
+
+  .salon-filters button.is-active {
+    border-bottom-color: var(--accent);
+  }
+
+  .salon-divider {
+    margin: clamp(2.25rem, 5vh, 3.25rem) auto;
+    padding-inline: 0;
+  }
+
+  .salon-grid {
+    columns: 2 22rem;
+    column-gap: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+
+  .salon-card {
+    break-inside: avoid;
+    margin: 0 0 clamp(2.25rem, 4.5vh, 3.1rem);
+  }
+
+  .salon-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 4px;
+    border: 1px solid var(--rule);
+    background: var(--mat-bg);
+    border-radius: 1px;
+    box-shadow: var(--canvas-shadow);
+    cursor: zoom-in;
+    transition: border-color 0.3s ease, box-shadow 0.4s ease;
+  }
+
+  .salon-btn:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .salon-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    border-radius: 1px;
+  }
+
+  .salon-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: var(--canvas-vignette);
+  }
+
+  .salon-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: brightness(var(--img-dim));
+    transition: filter 0.4s ease, transform 0.7s var(--ease);
+  }
+
+  .salon-btn:hover .salon-frame img {
+    filter: brightness(1.04);
+    transform: scale(1.016);
+  }
+
+  .salon-cap {
+    margin-top: 0.7rem;
+  }
+
+  .salon-cap-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .salon-cap cite {
+    font-family: var(--display);
+    font-size: 1.18rem;
+    font-style: italic;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .salon-numeral {
+    flex: none;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    font-size: 0.88rem;
+    color: var(--accent);
+    opacity: 0.8;
+  }
+
+  .salon-artist {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.88rem;
+    color: var(--ink-faint);
+  }
+
+  .salon-note {
+    margin: 0.35rem 0 0;
+    font-size: 0.88rem;
+    font-style: italic;
+    line-height: 1.48;
+    color: var(--ink-soft);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: min(92vw, 1040px);
+    color: var(--ink);
+  }
+  .lightbox::backdrop {
+    background: rgba(10, 7, 5, 0.9);
+    backdrop-filter: blur(5px);
+  }
+  .lightbox-inner {
+    background: var(--mat-bg);
+    border: 1px solid var(--rule-strong);
+    padding: 0.65rem;
+    border-radius: 1px;
+    box-shadow: var(--canvas-shadow);
+  }
+  .lightbox-stage {
+    border: 1px solid var(--rule);
+    background: #0e0a08;
+  }
+  .lightbox img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 74svh;
+    margin: 0 auto;
+  }
+  .lightbox-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .lightbox-meta p { margin: 0; }
+  .lightbox-note {
+    margin-top: 0.2rem !important;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+  .lightbox-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    white-space: nowrap;
+  }
+  .lightbox-count {
+    font-size: 0.82rem;
+    font-style: normal;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+  }
+  .bar-sep { opacity: 0.45; }
+  .lightbox-actions button {
+    background: none;
+    border: 0;
+    padding: 0.1rem 0.25rem;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .lightbox-actions button:hover { opacity: 0.72; }
+</style>

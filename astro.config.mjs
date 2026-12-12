@@ -61,6 +61,27 @@ export default defineConfig({
       },
     },
     {
+      // High-contrast Romantic display serif for titles, labels, and drop caps.
+      provider: fontProviders.local(),
+      name: "Cormorant Garamond",
+      cssVariable: "--font-cormorant",
+      fallbacks: ["Georgia", "serif"],
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/cormorant-garamond.woff2"],
+            weight: "400 600",
+            style: "normal",
+          },
+          {
+            src: ["./src/assets/fonts/cormorant-garamond-italic.woff2"],
+            weight: "400 500",
+            style: "italic",
+          },
+        ],
+      },
+    },
+    {
       // Newsreader's optical size axis pinned at 72: higher contrast and
       // tighter spacing, made for the very large name on the homepage.
       provider: fontProviders.local(),

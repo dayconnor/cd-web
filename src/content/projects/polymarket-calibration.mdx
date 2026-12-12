@@ -9,6 +9,7 @@ repo: https://github.com/dayconnor/polymarket-analysis
 dashboard: /projects/polymarket-calibration/dashboard
 streamlit: https://polymarket-analysis-cd.streamlit.app/
 ---
+import MarginNote from "../../components/MarginNote.astro";
 
 In this project, I wanted to test whether Polymarket prices actually behave like calibrated
 probabilities, as well as looking at common claims and trading strategies regarding
@@ -18,6 +19,10 @@ common outcomes of major events like elections to smaller, more meme-related, ev
 length of a Mr. Beast YouTube video. Some people speculate that events related to cryptocurrency 
 are priced worse than events related to politics or sports, which is what I wanted to test, along
 with longshot bias and copy-trading "smart money" wallets.
+
+<MarginNote label="Scope">
+1.27B on-chain trades across ~4M resolved markets; fixed pre-close horizons rather than simulated order-book fills.
+</MarginNote>
 
 Using 1.27 billion on-chain trades across roughly 4 million markets, I wanted
 to see if any of the claims actually held up. As an important note, this analysis

@@ -1,65 +1,120 @@
 ---
-// Whisper-faint Hellenistic Euclidean compass & golden-ratio background geometry.
+// Whisper-faint celestial & horizon cartography aligned to the golden-ratio axes.
 interface Props {
   variant?: "home" | "page";
 }
 
 const { variant = "page" } = Astro.props;
+
+// Delicate compass/sextant degree ticks along the upper celestial horizon arc
+const horizonTicks = [-50, -35, -20, -10, 0, 10, 20, 35, 50].map((deg) => {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  const cx = 720;
+  const cy = 540;
+  const rInner = deg === 0 ? 454 : deg % 20 === 0 ? 462 : 468;
+  const rOuter = 478;
+  return {
+    x1: +(cx + rInner * Math.cos(rad)).toFixed(1),
+    y1: +(cy + rInner * Math.sin(rad)).toFixed(1),
+    x2: +(cx + rOuter * Math.cos(rad)).toFixed(1),
+    y2: +(cy + rOuter * Math.sin(rad)).toFixed(1),
+  };
+});
 ---
 
 <div class={`bg-geometry bg-geometry--${variant}`} aria-hidden="true">
   {variant === "home" ? (
     <svg viewBox="0 0 1440 2200" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <line x1="550" y1="0" x2="550" y2="2200" class="bg-axis" />
-      <line x1="890" y1="0" x2="890" y2="2200" class="bg-faint" />
+      <defs>
+        <linearGradient id="meridian-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="white" stop-opacity="0" />
+          <stop offset="14%" stop-color="white" stop-opacity="1" />
+          <stop offset="86%" stop-color="white" stop-opacity="1" />
+          <stop offset="100%" stop-color="white" stop-opacity="0" />
+        </linearGradient>
+        <mask id="soft-vertical">
+          <rect x="0" y="0" width="1440" height="2200" fill="url(#meridian-fade)" />
+        </mask>
+      </defs>
 
-      <circle cx="890" cy="410" r="340" class="bg-faint" />
-      <circle cx="890" cy="410" r="210" class="bg-dash" />
-      <line x1="210" y1="410" x2="1230" y2="410" class="bg-faint" />
+      <g mask="url(#soft-vertical)">
+        <!-- Subtle golden-ratio meridian axes -->
+        <line x1="550" y1="0" x2="550" y2="2200" class="bg-axis" />
+        <line x1="890" y1="0" x2="890" y2="2200" class="bg-faint" />
 
-      <g transform="translate(0, 820)">
-        <circle cx="550" cy="440" r="440" class="bg-faint" />
-        <circle cx="550" cy="440" r="272" class="bg-dash" />
-        <circle cx="550" cy="440" r="168" class="bg-faint" />
-        <circle cx="550" cy="440" r="104" class="bg-faint" />
-        <line x1="110" y1="440" x2="1330" y2="440" class="bg-faint" />
-        <line x1="238" y1="128" x2="1060" y2="950" class="bg-dash" />
-        <path
-          d="M110 712
-             A 440 440 0 0 1 550 272
-             A 272 272 0 0 1 822 544
-             A 168 168 0 0 1 654 712
-             A 104 104 0 0 1 550 608
-             A 64 64 0 0 1 614 544"
-          class="bg-gold"
-        />
-        <circle cx="550" cy="440" r="3.5" class="bg-dot" />
-        <text x="562" y="432" class="bg-glyph">φ</text>
-        <text x="832" y="548" class="bg-glyph">Α</text>
-        <text x="270" y="340" class="bg-glyph">Β</text>
-      </g>
+        <!-- Upper celestial vault & horizon sightline -->
+        <path d="M 242 540 A 478 478 0 0 1 1198 540" class="bg-faint" />
+        <path d="M 380 540 A 340 340 0 0 1 1060 540" class="bg-dash" />
+        <line x1="120" y1="540" x2="1320" y2="540" class="bg-faint" />
+        {horizonTicks.map((t) => (
+          <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class="bg-tick" />
+        ))}
+        <circle cx="720" cy="62" r="2.2" class="bg-dot" />
+        <circle cx="550" cy="540" r="2.5" class="bg-dot" />
+        <circle cx="890" cy="540" r="2" class="bg-star" />
 
-      <g transform="translate(0, 1680)">
-        <circle cx="720" cy="260" r="520" class="bg-faint" />
-        <ellipse cx="720" cy="260" rx="520" ry="160" class="bg-dash" />
+        <!-- Mid-page astrolabe orbits & golden spiral -->
+        <g transform="translate(0, 820)">
+          <circle cx="550" cy="440" r="440" class="bg-faint" />
+          <circle cx="550" cy="440" r="272" class="bg-dash" />
+          <circle cx="550" cy="440" r="168" class="bg-faint" />
+          <ellipse cx="550" cy="440" rx="440" ry="128" class="bg-dash" />
+          <line x1="110" y1="440" x2="1330" y2="440" class="bg-faint" />
+          <path
+            d="M110 712
+               A 440 440 0 0 1 550 272
+               A 272 272 0 0 1 822 544
+               A 168 168 0 0 1 654 712
+               A 104 104 0 0 1 550 608
+               A 64 64 0 0 1 614 544"
+            class="bg-gold"
+          />
+          <circle cx="550" cy="440" r="3" class="bg-dot" />
+          <circle cx="822" cy="544" r="2" class="bg-star" />
+          <circle cx="550" cy="272" r="2" class="bg-star" />
+          <text x="562" y="432" class="bg-glyph">φ</text>
+        </g>
+
+        <!-- Lower horizon arc cradling the paintings gallery -->
+        <g transform="translate(0, 1680)">
+          <path d="M 160 280 A 560 560 0 0 1 1280 280" class="bg-faint" />
+          <ellipse cx="720" cy="280" rx="560" ry="140" class="bg-dash" />
+          <line x1="160" y1="280" x2="1280" y2="280" class="bg-faint" />
+          <circle cx="720" cy="140" r="2" class="bg-star" />
+        </g>
       </g>
     </svg>
   ) : (
     <svg viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <line x1="550" y1="0" x2="550" y2="1200" class="bg-axis" />
-      <line x1="890" y1="0" x2="890" y2="1200" class="bg-faint" />
-      <circle cx="890" cy="300" r="360" class="bg-faint" />
-      <circle cx="890" cy="300" r="222" class="bg-dash" />
-      <line x1="180" y1="300" x2="1280" y2="300" class="bg-faint" />
-      <path
-        d="M530 522
-           A 360 360 0 0 1 890 162
-           A 222 222 0 0 1 1112 384
-           A 138 138 0 0 1 974 522"
-        class="bg-gold"
-      />
-      <circle cx="890" cy="300" r="3" class="bg-dot" />
-      <text x="902" y="292" class="bg-glyph">φ</text>
+      <defs>
+        <linearGradient id="page-meridian-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="white" stop-opacity="0" />
+          <stop offset="16%" stop-color="white" stop-opacity="1" />
+          <stop offset="82%" stop-color="white" stop-opacity="1" />
+          <stop offset="100%" stop-color="white" stop-opacity="0" />
+        </linearGradient>
+        <mask id="page-soft-vertical">
+          <rect x="0" y="0" width="1440" height="1200" fill="url(#page-meridian-fade)" />
+        </mask>
+      </defs>
+
+      <g mask="url(#page-soft-vertical)">
+        <line x1="550" y1="0" x2="550" y2="1200" class="bg-axis" />
+        <line x1="890" y1="0" x2="890" y2="1200" class="bg-faint" />
+        <circle cx="890" cy="310" r="360" class="bg-faint" />
+        <ellipse cx="890" cy="310" rx="360" ry="110" class="bg-dash" />
+        <line x1="180" y1="310" x2="1280" y2="310" class="bg-faint" />
+        <path
+          d="M530 532
+             A 360 360 0 0 1 890 172
+             A 222 222 0 0 1 1112 394
+             A 138 138 0 0 1 974 532"
+          class="bg-gold"
+        />
+        <circle cx="890" cy="310" r="2.6" class="bg-dot" />
+        <circle cx="890" cy="172" r="1.8" class="bg-star" />
+        <text x="902" y="302" class="bg-glyph">φ</text>
+      </g>
     </svg>
   )}
 </div>
