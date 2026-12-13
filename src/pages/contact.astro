@@ -1,89 +1,166 @@
 ---
 import "../styles/site.css";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Fleuron from "../components/Fleuron.astro";
+import { galleryPaintings } from "../data/paintings";
 import { site } from "../site";
 
+const daryal = galleryPaintings.find((p) => p.title === "The Daryal Gorge")!;
 const githubHandle = site.github.replace(/^https?:\/\//, "");
 const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 ---
 <Base title="contact" description={`Email and location for ${site.name}.`} current="contact">
   <section class="contact">
     <div class="col">
-      <div class="contact-inner">
-        <header class="contact-head">
-          <p class="label">Contact</p>
-          <p class="contact-note">Always open to interesting problems.</p>
-        </header>
+      <div class="contact-split">
+        <div class="contact-main">
+          <header class="contact-head">
+            <p class="label">Contact</p>
+            <p class="contact-note">Always open to interesting problems.</p>
+          </header>
 
-        <div class="contact-hero">
-          <h1 class="contact-address">
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </h1>
-          <div class="contact-sub">
-            <button class="contact-copy" type="button" data-copy={site.email} hidden>
-              copy address
+          <div class="contact-hero">
+            <h1 class="contact-address">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </h1>
+            <button
+              class="contact-copy"
+              type="button"
+              data-copy={site.email}
+              aria-label="Copy email address"
+              title="Copy email address"
+              hidden
+            >
+              <svg class="copy-icon copy-icon--idle" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="7" y="7" width="9.5" height="9.5" rx="1" />
+                <path d="M13 7V4.5a1 1 0 0 0-1-1H4.5a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1H7" />
+              </svg>
+              <svg class="copy-icon copy-icon--done" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10.5 8.2 14.2 15.5 6.3" />
+              </svg>
             </button>
             <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
           </div>
+
+          <div class="contact-divider">
+            <Fleuron />
+          </div>
+
+          <ul class="contact-ledger" aria-label="Location and links">
+            <li class="ledger-item">
+              <div class="ledger-row ledger-row--static">
+                <span class="ledger-key">location</span>
+                <span class="ledger-val">san diego &middot; bay area</span>
+                <span class="ledger-arrow" aria-hidden="true"></span>
+              </div>
+            </li>
+
+            <li class="ledger-item">
+              <a class="ledger-row" href={site.github} target="_blank" rel="noopener">
+                <span class="ledger-key">github</span>
+                <span class="ledger-val">{githubHandle}</span>
+                <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+
+            <li class="ledger-item">
+              <a class="ledger-row" href={site.linkedin} target="_blank" rel="noopener">
+                <span class="ledger-key">linkedin</span>
+                <span class="ledger-val">{linkedinHandle}</span>
+                <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+
+            <li class="ledger-item">
+              <a class="ledger-row" href={site.cv} target="_blank" rel="noopener">
+                <span class="ledger-key">cv</span>
+                <span class="ledger-val">pdf</span>
+                <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <ul class="contact-ledger" aria-label="Location and links">
-          <li class="ledger-item">
-            <div class="ledger-row ledger-row--static">
-              <span class="ledger-key">location</span>
-              <span class="ledger-val">san diego &middot; bay area</span>
-              <span class="ledger-arrow" aria-hidden="true"></span>
-            </div>
-          </li>
-
-          <li class="ledger-item">
-            <a class="ledger-row" href={site.github} target="_blank" rel="noopener">
-              <span class="ledger-key">github</span>
-              <span class="ledger-val">{githubHandle}</span>
-              <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
-            </a>
-          </li>
-
-          <li class="ledger-item">
-            <a class="ledger-row" href={site.linkedin} target="_blank" rel="noopener">
-              <span class="ledger-key">linkedin</span>
-              <span class="ledger-val">{linkedinHandle}</span>
-              <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
-            </a>
-          </li>
-
-          <li class="ledger-item">
-            <a class="ledger-row" href={site.cv} target="_blank" rel="noopener">
-              <span class="ledger-key">cv</span>
-              <span class="ledger-val">resume &middot; pdf</span>
-              <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
-            </a>
-          </li>
-        </ul>
+        <figure class="contact-plate">
+          <button
+            type="button"
+            class="contact-plate__mat"
+            id="contact-plate-btn"
+            aria-label={`Inspect ${daryal.title} full size`}
+          >
+            <span class="contact-plate__frame">
+              <Image
+                src={daryal.img}
+                alt={`${daryal.artist}, ${daryal.title} (${daryal.year})`}
+                widths={[480, 800, 1280]}
+                sizes="(max-width: 820px) 100vw, 360px"
+                loading="eager"
+              />
+            </span>
+          </button>
+          <figcaption class="contact-plate__cap">
+            <cite>{daryal.title}</cite>
+            <span>{daryal.artist}, {daryal.year}</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
+
+  <dialog class="lightbox" id="contact-lightbox" aria-label="Painting view">
+    <div class="lightbox-inner">
+      <div class="lightbox-stage">
+        <img id="clb-img" alt="" />
+      </div>
+      <div class="lightbox-bar">
+        <cite>{daryal.title}</cite>
+        <span>{daryal.artist}, {daryal.year}</span>
+      </div>
+    </div>
+  </dialog>
 
   <script is:inline>
     (() => {
       const btn = document.querySelector("[data-copy]");
       const status = document.querySelector("[data-copy-status]");
-      if (!btn || !navigator.clipboard) return;
-      btn.hidden = false;
-      let timer;
-      btn.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(btn.dataset.copy);
-          btn.textContent = "copied";
-          btn.dataset.done = "";
-          if (status) status.textContent = "Email address copied to clipboard.";
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            btn.textContent = "copy address";
-            delete btn.dataset.done;
-            if (status) status.textContent = "";
-          }, 2000);
-        } catch {}
+      if (btn && navigator.clipboard) {
+        btn.hidden = false;
+        let timer;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy);
+            btn.dataset.done = "";
+            btn.setAttribute("aria-label", "Email address copied");
+            btn.title = "Copied";
+            if (status) status.textContent = "Email address copied to clipboard.";
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              delete btn.dataset.done;
+              btn.setAttribute("aria-label", "Copy email address");
+              btn.title = "Copy email address";
+              if (status) status.textContent = "";
+            }, 2000);
+          } catch {}
+        });
+      }
+
+      const plateBtn = document.getElementById("contact-plate-btn");
+      const dialog = document.getElementById("contact-lightbox");
+      const lbImg = document.getElementById("clb-img");
+      plateBtn?.addEventListener("click", () => {
+        const img = plateBtn.querySelector("img");
+        if (!dialog || !lbImg || !img) return;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt;
+        if (img.naturalWidth && img.naturalHeight) {
+          lbImg.width = img.naturalWidth;
+          lbImg.height = img.naturalHeight;
+        }
+        if (!dialog.open) dialog.showModal();
+      });
+      dialog?.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
       });
     })();
   </script>
@@ -91,11 +168,15 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 
 <style>
   .contact {
-    padding: clamp(3.25rem, 9vh, 6rem) 0 clamp(4.5rem, 11vh, 6.5rem);
+    padding: clamp(3rem, 8.5vh, 5.5rem) 0 clamp(4.5rem, 11vh, 6.5rem);
   }
 
-  .contact-inner {
-    max-width: 44rem;
+  /* Golden-ratio 61.8% / 38.2% split: typography & ledger left, portrait plate right */
+  .contact-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 4.75rem);
+    align-items: center;
   }
 
   .contact-head {
@@ -113,13 +194,17 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
   }
 
   .contact-hero {
-    margin-top: clamp(2.25rem, 6vh, 3.6rem);
+    margin-top: clamp(2rem, 5vh, 3.1rem);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
   }
 
   .contact-address {
     margin: 0;
     font-family: var(--display);
-    font-size: clamp(2.45rem, 5.6vw, 3.9rem);
+    font-size: clamp(2.35rem, 4.6vw, 3.55rem);
     font-weight: 400;
     font-style: italic;
     line-height: 1.08;
@@ -141,33 +226,60 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
     text-decoration-color: var(--accent);
   }
 
-  .contact-sub {
-    margin-top: 0.75rem;
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-  }
-
   .contact-copy {
     appearance: none;
+    flex: none;
+    width: 2.35rem;
+    height: 2.35rem;
+    margin-top: 0.2rem;
+    padding: 0;
+    display: grid;
+    place-items: center;
     background: none;
     border: 0;
-    padding: 0.55rem 0;
-    font-family: var(--serif);
-    font-size: 0.96rem;
-    font-style: italic;
+    border-radius: 2px;
     color: var(--ink-faint);
-    text-decoration: underline;
-    text-decoration-color: var(--rule);
-    text-underline-offset: 4px;
     cursor: pointer;
-    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s var(--ease);
+  }
+
+  .contact-copy[hidden] {
+    display: none;
   }
 
   .contact-copy:hover,
   .contact-copy[data-done] {
     color: var(--accent);
-    text-decoration-color: var(--accent);
+  }
+
+  .contact-copy:active {
+    transform: scale(0.94);
+  }
+
+  .copy-icon {
+    grid-area: 1 / 1;
+    width: 1.1rem;
+    height: 1.1rem;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.2s ease, transform 0.2s var(--ease);
+  }
+
+  .copy-icon--done {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  .contact-copy[data-done] .copy-icon--idle {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  .contact-copy[data-done] .copy-icon--done {
+    opacity: 1;
+    transform: scale(1);
   }
 
   .sr-only {
@@ -182,12 +294,18 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
     border: 0;
   }
 
-  /* Unboxed hairline-ruled typographic directory */
+  .contact-divider {
+    margin: clamp(2rem, 5vh, 3rem) 0 clamp(0.85rem, 2vh, 1.25rem);
+  }
+
+  .contact-divider :global(.fleuron) {
+    padding-inline: 0;
+  }
+
   .contact-ledger {
-    margin: clamp(2.75rem, 7vh, 4.25rem) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--rule-strong);
   }
 
   .ledger-item {
@@ -201,11 +319,11 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 
   .ledger-row {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: 0.5rem 1.5rem;
-    min-height: 3.5rem;
-    padding: 0.95rem 0;
+    gap: 0.5rem 1.25rem;
+    min-height: 3.4rem;
+    padding: 0.9rem 0;
     text-decoration: none;
     color: var(--ink);
   }
@@ -221,7 +339,7 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 
   .ledger-val {
     font-family: var(--serif);
-    font-size: 1.06rem;
+    font-size: 1.04rem;
     font-style: italic;
     color: var(--ink);
     overflow-wrap: anywhere;
@@ -248,6 +366,133 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
     transform: translate(2px, -2px);
   }
 
+  /* Salon-matted portrait painting */
+  .contact-plate {
+    margin: 0;
+  }
+
+  .contact-plate__mat {
+    display: block;
+    width: 100%;
+    padding: 5px;
+    background: var(--mat-bg);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    box-shadow: var(--canvas-shadow);
+    cursor: zoom-in;
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease;
+  }
+
+  .contact-plate__mat:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .contact-plate__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    border-radius: 1px;
+  }
+
+  .contact-plate__frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: var(--canvas-vignette);
+  }
+
+  .contact-plate__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: brightness(var(--img-dim));
+    transition: filter 0.4s ease, transform 0.7s var(--ease);
+  }
+
+  .contact-plate__mat:hover .contact-plate__frame img {
+    filter: brightness(1.04);
+    transform: scale(1.016);
+  }
+
+  .contact-plate__cap {
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    line-height: 1.38;
+  }
+
+  .contact-plate__cap cite {
+    display: block;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .contact-plate__cap span {
+    color: var(--ink-faint);
+  }
+
+  .lightbox {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: min(92vw, 1040px);
+    color: var(--ink);
+    overscroll-behavior: contain;
+  }
+  .lightbox::backdrop {
+    background: rgba(10, 7, 5, 0.9);
+    backdrop-filter: blur(5px);
+  }
+  .lightbox-inner {
+    background: var(--mat-bg);
+    border: 1px solid var(--rule-strong);
+    padding: 0.65rem;
+    border-radius: 1px;
+    box-shadow: var(--canvas-shadow);
+  }
+  .lightbox-stage {
+    border: 1px solid var(--rule);
+    background: #0e0a08;
+  }
+  .lightbox img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 76svh;
+    margin: 0 auto;
+  }
+  .lightbox-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.35rem 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+  .lightbox-bar cite {
+    font-style: italic;
+    color: var(--ink);
+  }
+  .lightbox-bar span {
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 820px) {
+    .contact-split {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .contact-plate {
+      max-width: 24rem;
+    }
+  }
+
   @media (max-width: 600px) {
     .ledger-row {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -255,10 +500,7 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
       padding: 0.9rem 0;
     }
 
-    .ledger-key {
-      grid-column: 1;
-    }
-
+    .ledger-key,
     .ledger-val {
       grid-column: 1;
     }

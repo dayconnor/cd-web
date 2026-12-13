@@ -42,12 +42,7 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
   <section class="salon">
     <div class="col">
       <header class="salon-head">
-        <div class="salon-head__top">
-          <h1 class="salon-title">Gallery</h1>
-          <p class="salon-count">
-            {allPlates.length} paintings · <em>17th–19th century</em>
-          </p>
-        </div>
+        <h1 class="salon-title">Gallery</h1>
 
         <p class="salon-lead">
           Collection of my favorite paintings, featuring 19th-century romanticism and seascapes.
@@ -224,14 +219,6 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
     padding: clamp(3rem, 8vh, 5.25rem) 0 clamp(4.5rem, 11vh, 6.5rem);
   }
 
-  .salon-head__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.65rem 2rem;
-  }
-
   .salon-title {
     font-family: var(--display);
     font-size: clamp(2.5rem, 4.4vw, 3.3rem);
@@ -239,19 +226,6 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
     line-height: 1.06;
     letter-spacing: -0.012em;
     color: var(--ink);
-  }
-
-  .salon-count {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--ink-faint);
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.07em;
-  }
-  .salon-count em {
-    font-variant-caps: normal;
-    letter-spacing: 0;
-    color: var(--accent);
   }
 
   .salon-lead {
