@@ -106,8 +106,8 @@
   });
 
   // Subtle gallery-lamp pointer warmth (desktop fine pointers only)
-  let tgtMouseX = 0.5;
-  let tgtMouseY = 0.34;
+  let ptrClientX = window.innerWidth * 0.5;
+  let ptrClientY = window.innerHeight * 0.34;
   let curMouseX = 0.5;
   let curMouseY = 0.34;
   let tgtMouseActive = 0;
@@ -118,9 +118,8 @@
       "pointermove",
       (e) => {
         if (e.pointerType === "touch") return;
-        const w = Math.max(window.innerWidth, 1);
-        tgtMouseX = e.clientX / w;
-        tgtMouseY = (e.clientY + window.scrollY) / w;
+        ptrClientX = e.clientX;
+        ptrClientY = e.clientY;
         tgtMouseActive = 1;
       },
       { passive: true }
@@ -134,6 +133,7 @@
   const fs = `
     precision mediump float;
     uniform vec2 u_res;
+    uniform float u_scroll;
     uniform float u_time;
     uniform float u_light;
     uniform vec3 u_warm;
@@ -160,6 +160,7 @@
 
     void main(){
       vec2 uv = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / max(u_res.x, 1.0);
+      uv.y += u_scroll;
       float nx = gl_FragCoord.x / max(u_res.x, 1.0);
 
       vec2 q = uv * 1.05 - u_time * vec2(0.005, 0.007);
@@ -222,6 +223,7 @@
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   const uRes = gl.getUniformLocation(prog, "u_res");
+  const uScroll = gl.getUniformLocation(prog, "u_scroll");
   const uTime = gl.getUniformLocation(prog, "u_time");
   const uLight = gl.getUniformLocation(prog, "u_light");
   const uWarm = gl.getUniformLocation(prog, "u_warm");
@@ -232,19 +234,25 @@
 
   const resize = () => {
     const scale = 0.2;
-    const h = Math.min(document.documentElement.scrollHeight, 6000);
     canvas.width = Math.max(120, Math.floor(window.innerWidth * scale));
-    canvas.height = Math.max(120, Math.floor(h * scale));
+    canvas.height = Math.max(120, Math.floor(window.innerHeight * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   resize();
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => {
+    resize();
+    if (reduced) requestAnimationFrame(render);
+  }, { passive: true });
 
   const start = performance.now();
 
   const render = (now: number) => {
     const t = reduced ? 12.0 : (now - start) * 0.001;
     const isLight = html.dataset.theme === "stone" ? 1.0 : 0.0;
+    const vw = Math.max(window.innerWidth, 1);
+    const scrollNorm = Math.max(window.scrollY, 0) / vw;
+    const tgtMouseX = ptrClientX / vw;
+    const tgtMouseY = ptrClientY / vw + scrollNorm;
 
     // Smoothly breathe between Course of Empire sky moods & lamp pointer position
     for (let i = 0; i < 3; i++) {
@@ -257,6 +265,7 @@
     curMouseActive += (tgtMouseActive - curMouseActive) * 0.04;
 
     gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uScroll, scrollNorm);
     gl.uniform1f(uTime, t);
     gl.uniform1f(uLight, isLight);
     gl.uniform3f(uWarm, curWarm[0], curWarm[1], curWarm[2]);
@@ -272,6 +281,17 @@
   };
 
   requestAnimationFrame(render);
+  if (reduced) {
+    let scrollQueued = false;
+    window.addEventListener("scroll", () => {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame((now) => {
+        scrollQueued = false;
+        render(now);
+      });
+    }, { passive: true });
+  }
   window.addEventListener("cd-theme-change", () => {
     if (reduced) requestAnimationFrame(render);
   });

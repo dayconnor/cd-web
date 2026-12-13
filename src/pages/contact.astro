@@ -52,7 +52,6 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
               <div class="ledger-row ledger-row--static">
                 <span class="ledger-key">location</span>
                 <span class="ledger-val">san diego &middot; bay area</span>
-                <span class="ledger-arrow" aria-hidden="true"></span>
               </div>
             </li>
 
@@ -60,7 +59,6 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
               <a class="ledger-row" href={site.github} target="_blank" rel="noopener">
                 <span class="ledger-key">github</span>
                 <span class="ledger-val">{githubHandle}</span>
-                <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
               </a>
             </li>
 
@@ -68,7 +66,6 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
               <a class="ledger-row" href={site.linkedin} target="_blank" rel="noopener">
                 <span class="ledger-key">linkedin</span>
                 <span class="ledger-val">{linkedinHandle}</span>
-                <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
               </a>
             </li>
 
@@ -76,7 +73,6 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
               <a class="ledger-row" href={site.cv} target="_blank" rel="noopener">
                 <span class="ledger-key">cv</span>
                 <span class="ledger-val">pdf</span>
-                <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
               </a>
             </li>
           </ul>
@@ -319,7 +315,7 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 
   .ledger-row {
     display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    grid-template-columns: 7rem minmax(0, 1fr);
     align-items: baseline;
     gap: 0.5rem 1.25rem;
     min-height: 3.4rem;
@@ -350,20 +346,9 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
     color: var(--ink-soft);
   }
 
-  .ledger-arrow {
-    font-size: 0.95rem;
-    color: var(--ink-faint);
-    transition: color 0.22s ease, transform 0.22s var(--ease);
-  }
-
   a.ledger-row:hover .ledger-key,
-  a.ledger-row:hover .ledger-val,
-  a.ledger-row:hover .ledger-arrow {
+  a.ledger-row:hover .ledger-val {
     color: var(--accent);
-  }
-
-  a.ledger-row:hover .ledger-arrow {
-    transform: translate(2px, -2px);
   }
 
   /* Salon-matted portrait painting */
@@ -495,20 +480,9 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 
   @media (max-width: 600px) {
     .ledger-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.15rem 1rem;
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
       padding: 0.9rem 0;
-    }
-
-    .ledger-key,
-    .ledger-val {
-      grid-column: 1;
-    }
-
-    .ledger-arrow {
-      grid-column: 2;
-      grid-row: 1 / 3;
-      align-self: center;
     }
   }
 </style>

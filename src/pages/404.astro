@@ -18,7 +18,7 @@ const desolation = empireSeries[empireSeries.length - 1];
         <div>
           <h1 class="statement">nothing out here.</h1>
           <p class="sheet__copy">The page you were looking for doesn't exist, or it moved.</p>
-          <p class="lost-back"><a href="/">back to the start →</a></p>
+          <p class="lost-back"><a href="/">back to the start</a></p>
         </div>
       </div>
 
@@ -45,6 +45,10 @@ const desolation = empireSeries[empireSeries.length - 1];
 <style>
   .sheet--lost {
     padding: clamp(2.25rem, 6vh, 4rem) 0 clamp(3.5rem, 9vh, 5.5rem);
+  }
+
+  .sheet--lost :global(.phi-split) {
+    align-items: first baseline;
   }
 
   .lost-sub {

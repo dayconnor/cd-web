@@ -41,7 +41,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
           </div>
 
           <p class="cover__date">
-            <a href="/projects/polymarket-calibration">← back to write-up</a>
+            <a href="/projects/polymarket-calibration">back to write-up</a>
           </p>
         </div>
 
@@ -56,9 +56,9 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
         <div class="cover__meta">
           <div class="cover__links">
-            <a href={STREAMLIT} class="ext" target="_blank" rel="noopener">streamlit version</a>
-            <a href={REPO} class="ext" target="_blank" rel="noopener">github</a>
-            <a href={`${REPO}/blob/main/docs/hypotheses.md`} class="ext" target="_blank" rel="noopener">pre-registration (2026-10-21)</a>
+            <a href={STREAMLIT} target="_blank" rel="noopener">streamlit version</a>
+            <a href={REPO} target="_blank" rel="noopener">github</a>
+            <a href={`${REPO}/blob/main/docs/hypotheses.md`} target="_blank" rel="noopener">pre-registration (2026-10-21)</a>
           </div>
         </div>
       </div>
@@ -509,7 +509,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   .dash-body {
     position: relative;
     padding: 2.5rem var(--pad-x) 4.5rem;
-    max-width: calc(1160px + var(--pad-x) * 2);
+    max-width: var(--col-max);
     margin: 0 auto;
   }
 

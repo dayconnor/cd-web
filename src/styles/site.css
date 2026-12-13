@@ -17,7 +17,9 @@ html[data-theme="dusk"] {
   --rule: rgba(226, 194, 148, 0.19);
   --rule-strong: rgba(226, 194, 148, 0.38);
   --accent: #e2b062;
+  --accent-soft: #d6b174;
   --accent-glow: rgba(226, 176, 98, 0.34);
+  --ash: #9c968e;
   --img-dim: 0.94;
   --vignette: rgba(6, 4, 3, 0.56);
   --mat-bg: #1b1510;
@@ -66,7 +68,9 @@ html[data-theme="stone"] {
   --rule: rgba(118, 90, 52, 0.18);
   --rule-strong: rgba(118, 90, 52, 0.36);
   --accent: #a87624;
+  --accent-soft: #976f2d;
   --accent-glow: rgba(168, 118, 36, 0.24);
+  --ash: #6d6861;
   --img-dim: 1;
   --vignette: rgba(66, 48, 28, 0.075);
   --mat-bg: #efe5d1;
@@ -113,7 +117,7 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--ground);
+  background: transparent;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 1.05rem;
@@ -161,8 +165,8 @@ body::after {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 82% 72% at 50% 34%,
-    transparent 44%,
+    ellipse 90% 82% at 50% 26%,
+    transparent 46%,
     var(--vignette) 100%
   );
   transition: opacity 0.35s ease;
@@ -233,11 +237,6 @@ p {
   top: 1rem;
 }
 
-.ext::after {
-  content: " ↗";
-  font-size: 0.85em;
-}
-
 /* ----------------------------------------------------------- Primitives -- */
 
 .col {
@@ -259,6 +258,7 @@ p {
   font-family: var(--display);
   font-size: 1.38rem;
   font-weight: 500;
+  line-height: 1.15;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.1em;
   color: var(--ink);
@@ -267,7 +267,7 @@ p {
 /* -------------------------------------------------- Ambient & Geometry -- */
 
 .glaze {
-  position: absolute;
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -733,7 +733,7 @@ main:has(> .sheet) {
   font-size: clamp(1.18rem, 1.6vw, 1.38rem);
   font-style: italic;
   line-height: 1.48;
-  color: var(--accent);
+  color: var(--accent-soft);
 }
 
 .dek {
@@ -791,16 +791,16 @@ main:has(> .sheet) {
   font-size: 11.5px;
   letter-spacing: 0.02em;
   line-height: 1.6;
-  color: var(--ink-faint);
+  color: var(--ash);
 }
 
 .reading {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, var(--wide)) minmax(0, 1fr);
-  column-gap: 3rem;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 2.5rem;
   width: 100%;
-  max-width: calc(1160px + var(--pad-x) * 2);
+  max-width: var(--col-max);
   margin: 0 auto;
   padding: clamp(3rem, 8vh, 5rem) var(--pad-x) 4rem;
 }
@@ -814,7 +814,11 @@ main:has(> .sheet) {
   display: none;
 }
 
-@media (min-width: 1140px) {
+@media (min-width: 1040px) {
+  .reading {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+  }
+
   .toc {
     display: block;
     grid-column: 2;
@@ -823,8 +827,8 @@ main:has(> .sheet) {
     align-self: start;
     position: sticky;
     top: 3rem;
-    width: 13.5rem;
-    margin-top: 0.4rem;
+    width: 12.5rem;
+    margin-top: 0.35rem;
     font-size: 0.88rem;
     font-style: italic;
     line-height: 1.45;
@@ -871,9 +875,8 @@ main:has(> .sheet) {
 /* Prose */
 .prose {
   display: grid;
-  grid-template-columns:
-    [content-start wide-start] min(var(--measure), 100%)
-    [content-end] minmax(0, calc(var(--wide) - var(--measure))) [wide-end];
+  grid-template-columns: [content-start wide-start] minmax(0, 100%) [content-end wide-end];
+  max-width: 42rem;
   font-size: 1.12rem;
   line-height: 1.72;
   counter-reset: folio-fig;
@@ -1332,6 +1335,8 @@ main:has(> .sheet) {
     --ink-prose: #111;
     --ink-faint: #555;
     --accent: #111;
+    --accent-soft: #333;
+    --ash: #444;
     --rule: #ddd;
     --rule-strong: #bbb;
   }

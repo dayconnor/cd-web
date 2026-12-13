@@ -33,6 +33,17 @@ const glyphKinds: Record<string, GlyphKind> = {
   "power-outages": "power-outages",
 };
 
+const outcomes: Record<string, string> = {
+  "polymarket-calibration":
+    "1.27B fills queried in DuckDB; prices are broadly calibrated, and departures fade under robustness checks.",
+  "garment-search":
+    "Exact FAISS search on 45,622 images; FashionCLIP beat CLIP (0.755 vs. 0.540 blind precision@10) and exposed 28% missing labels.",
+  bioenergetics:
+    "Survey-weighted NHANES models (n = 3,371–6,283); three of four pre-registered hypotheses failed after correction.",
+  "power-outages":
+    "1,534 U.S. outages; overall density gap was non-significant (p ≈ 0.065), though rural equipment failures ran ~10× longer.",
+};
+
 const work = projects.map((p) => {
   const live = p.data.summary.startsWith("In progress");
   const shortTitle =
@@ -43,6 +54,8 @@ const work = projects.map((p) => {
     href: `/projects/${p.id}`,
     shortTitle,
     question: p.data.title,
+    outcome: outcomes[p.id] ?? p.data.summary.replace(/^In progress\.\s*/, ""),
+    tools: p.data.tools,
     year: p.data.date.getUTCFullYear(),
     live,
     repo: p.data.repo,
@@ -71,8 +84,8 @@ const person = {
         <div class="intro-id">
           <h1>connor day</h1>
           <nav class="links" aria-label="Links">
-            <a href={`mailto:${site.email}`}>email</a>
             <a href={site.github} target="_blank" rel="noopener">github</a>
+            <a href={site.linkedin} target="_blank" rel="noopener">linkedin</a>
             <a href={site.cv} target="_blank" rel="noopener">cv</a>
             <a href="/contact">contact</a>
           </nav>
@@ -80,12 +93,12 @@ const person = {
 
         <div class="intro-text">
           <p>
-            I study data science at UC San Diego, focused on statistical analysis
-            and machine learning.
+            I study data science at UC San Diego (B.S. ’28), focused on statistical
+            analysis and machine learning.
           </p>
           <p>
-            Most of my <a href="#projects">work</a> starts from personal curiosity, from 
-            biology to on-chain.
+            Most of my <a href="#projects">work</a> starts from personal curiosity,
+            from biology to on-chain.
           </p>
         </div>
       </div>
@@ -215,9 +228,6 @@ const person = {
           <p class="minor-note">
             Built using empirical methods.
           </p>
-          <p class="minor-ratio" aria-hidden="true">
-            1 : φ
-          </p>
         </div>
 
         <ol class="phi-major project-stream">
@@ -236,9 +246,17 @@ const person = {
                 </div>
 
                 <p class="row-question"><a href={w.href}>{w.question}</a></p>
+                <p class="row-outcome">{w.outcome}</p>
+
+                <ul class="row-tools" aria-label="Tools used">
+                  {w.tools.map((tool) => (
+                    <li>{tool.toLowerCase()}</li>
+                  ))}
+                </ul>
 
                 <div class="row-links">
-                  {w.dashboard && <a href={w.dashboard}>dashboard</a>}
+                  <a href={w.href} class="row-link--primary">write-up</a>
+                  {w.dashboard && <a href={w.dashboard} class="row-link--accent">dashboard</a>}
                   <a href={w.repo} target="_blank" rel="noopener">github</a>
                 </div>
               </div>
@@ -266,7 +284,7 @@ const person = {
           <p class="chapter-sub">
             Collection of my favorite paintings, featuring 19th-century romanticism and seascapes.
           </p>
-          <a href="/gallery" class="salon-link">view all →</a>
+          <a href="/gallery" class="salon-link">view all</a>
         </div>
       </div>
     </div>
@@ -632,8 +650,8 @@ const person = {
 <style>
   /* 1. Opening */
   .opening {
-    padding-top: clamp(3.5rem, 10vh, 6rem);
-    padding-bottom: clamp(4rem, 10vh, 6.5rem);
+    padding-top: clamp(3rem, 8vh, 5rem);
+    padding-bottom: clamp(3.25rem, 8vh, 5.25rem);
   }
 
   .intro-id {
@@ -666,6 +684,9 @@ const person = {
   }
   .links a:hover { color: var(--accent); }
 
+  .intro-text {
+    padding-top: 0.4rem;
+  }
   .intro-text p {
     margin: 0;
     color: var(--ink-soft);
@@ -674,7 +695,7 @@ const person = {
 
   /* Golden Rectangle Sunset Seascape Window — Salon Matte Framing */
   .horizon {
-    margin: clamp(2.75rem, 6.5vh, 4.2rem) 0 0;
+    margin: clamp(2.25rem, 5vh, 3.4rem) 0 0;
   }
 
   .horizon-mat {
@@ -792,8 +813,7 @@ const person = {
     font-style: normal;
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
-    color: var(--accent);
-    opacity: 0.85;
+    color: var(--accent-soft);
   }
 
   .stage-nav {
@@ -884,17 +904,10 @@ const person = {
     color: var(--ink-faint);
   }
 
-  .minor-ratio {
-    margin: 1.618rem 0 0;
-    font-size: 0.86rem;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    opacity: 0.75;
-  }
-
   .phi-minor {
     position: sticky;
     top: clamp(3rem, 10vh, 5.5rem);
+    padding-top: 0.35rem;
   }
 
   .reveal {
@@ -910,13 +923,18 @@ const person = {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: clamp(2.618rem, 6.2vh, 3.85rem);
+    gap: clamp(2.1rem, 4.8vh, 2.9rem);
   }
 
   .project-row {
     display: flex;
     align-items: flex-start;
     gap: 1.35rem;
+  }
+
+  .project-row + .project-row {
+    padding-top: clamp(2.1rem, 4.8vh, 2.9rem);
+    border-top: 1px solid var(--rule);
   }
 
   .row-glyph {
@@ -955,35 +973,94 @@ const person = {
   .row-year em { color: var(--accent); }
 
   .row-question {
-    margin: 0.35rem 0 0.65rem;
-    font-size: 1.03rem;
+    margin: 0.3rem 0 0;
+    font-size: 1.04rem;
     font-style: italic;
-    line-height: 1.48;
-    color: var(--ink-soft);
+    line-height: 1.44;
+    color: var(--accent-soft);
   }
   .row-question a {
     text-decoration: none;
-    transition: color 0.25s ease;
+    transition: color 0.2s ease;
   }
-  .row-question a:hover { color: var(--ink); }
+  .row-question a:hover { color: var(--accent); }
 
-  .row-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem 1.3rem;
-    font-size: 0.92rem;
-    font-style: italic;
+  .row-outcome {
+    margin: 0.45rem 0 0;
+    font-size: 0.93rem;
+    line-height: 1.54;
     color: var(--ink-faint);
   }
-  .row-links a { text-decoration: none; }
+
+  .row-tools {
+    margin: 0.78rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.22rem 0.95rem;
+  }
+
+  .row-tools li {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.025em;
+    line-height: 1.5;
+    color: var(--ash);
+  }
+
+  .row-links {
+    margin-top: 0.72rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem 1.45rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .row-links a {
+    text-decoration: none;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
   .row-links a:hover { color: var(--accent); }
+
+  .row-links .row-link--primary {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 4px;
+  }
+  .row-links .row-link--primary:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .row-links .row-link--accent {
+    color: var(--accent-soft);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+    text-underline-offset: 4px;
+  }
+  .row-links .row-link--accent:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
 
   /* 3. Personal looping painting marquee */
   .chapter--personal {
     padding-bottom: clamp(4.5rem, 10vh, 7rem);
   }
 
-  .personal-split .phi-minor { position: static; }
+  .personal-split {
+    align-items: first baseline;
+  }
+  .personal-split .phi-minor {
+    position: static;
+    padding-top: 0;
+  }
 
   .epigraph {
     margin: 0.85rem 0 0;
@@ -1001,8 +1078,7 @@ const person = {
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
     font-size: 0.82rem;
-    color: var(--accent);
-    opacity: 0.78;
+    color: var(--accent-soft);
   }
 
   .salon-link {
@@ -1021,10 +1097,9 @@ const person = {
 
   .personal-lead {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1.25rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
   }
 
   .chapter-sub {
@@ -1201,8 +1276,9 @@ const person = {
   }
 
   @media (max-width: 820px) {
+    .intro-text,
+    .phi-minor { padding-top: 0; }
     .phi-minor { position: static; }
-    .minor-ratio { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

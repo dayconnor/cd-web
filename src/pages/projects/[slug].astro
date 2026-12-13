@@ -105,9 +105,9 @@ const article = {
 
         <div class="cover__meta">
           <div class="cover__links">
-            {dashboard && <a href={dashboard} class="cover__primary">interactive dashboard →</a>}
-            {streamlit && <a href={streamlit} class="ext" target="_blank" rel="noopener">streamlit app</a>}
-            <a href={repo} class="ext" target="_blank" rel="noopener">github</a>
+            {dashboard && <a href={dashboard} class="cover__primary">interactive dashboard</a>}
+            {streamlit && <a href={streamlit} target="_blank" rel="noopener">streamlit app</a>}
+            <a href={repo} target="_blank" rel="noopener">github</a>
           </div>
           <p class="cover__tools">{tools.join(" · ").toLowerCase()}</p>
         </div>
@@ -136,7 +136,7 @@ const article = {
           {older && (
             <li class="older">
               <a href={`/projects/${older.id}`}>
-                <small>← older · {isoMonth(older.data.date)}</small>
+                <small>older · {isoMonth(older.data.date)}</small>
                 <span>{shortTitles[older.id] ?? older.data.label}</span>
               </a>
             </li>
@@ -144,7 +144,7 @@ const article = {
           {newer && (
             <li class="newer">
               <a href={`/projects/${newer.id}`}>
-                <small>newer · {isoMonth(newer.data.date)} →</small>
+                <small>newer · {isoMonth(newer.data.date)}</small>
                 <span>{shortTitles[newer.id] ?? newer.data.label}</span>
               </a>
             </li>
