@@ -14,6 +14,7 @@ import ProjectGlyph from "../components/ProjectGlyph.astro";
 import { getProjects } from "../lib/projects";
 import { site } from "../site";
 import { empireSeries, galleryPaintings } from "../data/paintings";
+import { favoriteAlbums, runwayLooks } from "../data/personal";
 
 const projects = await getProjects();
 
@@ -65,6 +66,12 @@ const work = projects.map((p) => {
 });
 
 const paintings = galleryPaintings;
+
+const personalTabs = [
+  { id: "paintings", label: "paintings" },
+  { id: "albums", label: "albums" },
+  { id: "runway", label: "runway" },
+] as const;
 
 const person = {
   "@type": "Person",
@@ -275,78 +282,181 @@ const person = {
       <div class="phi-split personal-split reveal">
         <div class="phi-minor">
           <h2 class="label" id="personal-label">Personal</h2>
-          <blockquote class="epigraph">
-            <p>“The artist should paint not only what he sees before him, but also what he sees within himself.”</p>
-            <footer>— Caspar David Friedrich</footer>
-          </blockquote>
+          <p class="minor-note">
+            A collection of some of my favorite paintings, albums, and fashion inspirations.
+          </p>
         </div>
         <div class="phi-major personal-lead">
-          <p class="chapter-sub">
-            Collection of my favorite paintings, featuring 19th-century romanticism and seascapes.
-          </p>
-          <a href="/gallery" class="salon-link">view all</a>
+          <div class="personal-tabs" role="tablist" aria-label="Personal collections">
+            {personalTabs.map((t, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${t.id}`}
+                class={i === 0 ? "is-active" : ""}
+                data-personal-tab={t.id}
+                aria-selected={i === 0 ? "true" : "false"}
+                aria-controls={`panel-${t.id}`}
+                tabindex={i === 0 ? 0 : -1}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <a href="/gallery" class="salon-link" id="personal-gallery-link">view all</a>
         </div>
       </div>
     </div>
 
-    <div class="marquee reveal" id="marquee" aria-label="Favorite paintings gallery">
-      <div class="marquee-track" id="marquee-track">
-        {[0, 1].map((copy) => (
-          <div class="marquee-set" aria-hidden={copy === 1 ? "true" : undefined}>
-            {paintings.map((p, idx) => (
-              <figure class="painting">
+    <div
+      class="personal-panel"
+      id="panel-paintings"
+      role="tabpanel"
+      aria-labelledby="tab-paintings"
+      data-personal-panel="paintings"
+    >
+      <div class="marquee reveal" id="marquee" aria-label="Favorite paintings gallery">
+        <div class="marquee-track" id="marquee-track">
+          {[0, 1].map((copy) => (
+            <div class="marquee-set" aria-hidden={copy === 1 ? "true" : undefined}>
+              {paintings.map((p, idx) => (
+                <figure class="painting">
+                  <button
+                    type="button"
+                    class="painting-btn"
+                    tabindex={copy === 1 ? -1 : 0}
+                    data-painting-idx={idx}
+                    data-lightbox-title={p.title}
+                    data-lightbox-artist={`${p.artist}, ${p.year}`}
+                  >
+                    <span class="painting-frame">
+                      <Image
+                        src={p.img}
+                        alt={`${p.artist}, ${p.title} (${p.year})`}
+                        widths={[640, 1080]}
+                        sizes="(max-width: 720px) 78vw, 440px"
+                      />
+                      <svg
+                        class="painting-phi"
+                        viewBox="0 0 100 100"
+                        preserveAspectRatio="none"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <line x1="38.2" y1="0" x2="38.2" y2="100" />
+                        <line x1="61.8" y1="0" x2="61.8" y2="100" />
+                        <line x1="0" y1="38.2" x2="100" y2="38.2" />
+                        <line x1="0" y1="61.8" x2="100" y2="61.8" />
+                      </svg>
+                    </span>
+                  </button>
+                  <figcaption>
+                    <cite>{p.title}</cite>
+                    <span>{p.artist}, {p.year}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="col marquee-foot">
+        <div class="rail-controls" aria-label="Scroll paintings">
+          <button type="button" id="rail-prev" aria-label="Scroll left">←</button>
+          <button type="button" id="rail-next" aria-label="Scroll right">→</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="personal-panel"
+      id="panel-albums"
+      role="tabpanel"
+      aria-labelledby="tab-albums"
+      data-personal-panel="albums"
+      hidden
+    >
+      <div class="col">
+        <div class="media-grid media-grid--albums">
+          {favoriteAlbums.map((a, idx) => (
+            <figure class="media-card">
+              <button
+                type="button"
+                class="media-btn"
+                data-lb-group="albums"
+                data-lb-idx={idx}
+                data-lightbox-title={a.title}
+                data-lightbox-artist={`${a.artist}, ${a.year}`}
+              >
+                <span class="media-frame media-frame--square">
+                  <Image
+                    src={a.img}
+                    alt={`${a.artist} — ${a.title} (${a.year})`}
+                    widths={[360, 720]}
+                    sizes="(max-width: 540px) 46vw, 220px"
+                  />
+                </span>
+              </button>
+              <figcaption>
+                <cite>{a.title}</cite>
+                <span>{a.artist}, {a.year}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="personal-panel"
+      id="panel-runway"
+      role="tabpanel"
+      aria-labelledby="tab-runway"
+      data-personal-panel="runway"
+      hidden
+    >
+      <div class="col">
+        <div class="media-grid media-grid--runway">
+          {runwayLooks.map((r, idx) => {
+            const title = r.designer ? `${r.house} by ${r.designer}` : r.house;
+            const meta = `${r.season} · ${r.look}`;
+            return (
+              <figure class="media-card">
                 <button
                   type="button"
-                  class="painting-btn"
-                  tabindex={copy === 1 ? -1 : 0}
-                  data-painting-idx={idx}
-                  data-lightbox-title={p.title}
-                  data-lightbox-artist={`${p.artist}, ${p.year}`}
+                  class="media-btn"
+                  data-lb-group="runway"
+                  data-lb-idx={idx}
+                  data-lightbox-title={title}
+                  data-lightbox-artist={meta}
                 >
-                  <span class="painting-frame">
+                  <span class="media-frame media-frame--runway">
                     <Image
-                      src={p.img}
-                      alt={`${p.artist}, ${p.title} (${p.year})`}
-                      widths={[640, 1080]}
-                      sizes="(max-width: 720px) 78vw, 440px"
+                      src={r.img}
+                      alt={`${title}, ${r.season}, ${r.look}`}
+                      widths={[420, 840]}
+                      sizes="(max-width: 540px) 46vw, 240px"
                     />
-                    <svg
-                      class="painting-phi"
-                      viewBox="0 0 100 100"
-                      preserveAspectRatio="none"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <line x1="38.2" y1="0" x2="38.2" y2="100" />
-                      <line x1="61.8" y1="0" x2="61.8" y2="100" />
-                      <line x1="0" y1="38.2" x2="100" y2="38.2" />
-                      <line x1="0" y1="61.8" x2="100" y2="61.8" />
-                    </svg>
                   </span>
                 </button>
                 <figcaption>
-                  <cite>{p.title}</cite>
-                  <span>{p.artist}, {p.year}</span>
+                  <cite>{title}</cite>
+                  <span>{meta}</span>
                 </figcaption>
               </figure>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div class="col marquee-foot">
-      <div class="rail-controls" aria-label="Scroll paintings">
-        <button type="button" id="rail-prev" aria-label="Scroll left">←</button>
-        <button type="button" id="rail-next" aria-label="Scroll right">→</button>
+            );
+          })}
+        </div>
       </div>
     </div>
   </section>
 
   <Colophon />
 
-  <!-- Painting lightbox -->
-  <dialog class="lightbox" id="lightbox" aria-label="Painting view">
+  <!-- Gallery lightbox -->
+  <dialog class="lightbox" id="lightbox" aria-label="Gallery view">
     <div class="lightbox-inner">
       <div class="lightbox-stage">
         <img id="lightbox-img" alt="" />
@@ -545,34 +655,84 @@ const person = {
       bindRailBtn("rail-prev", -1);
       bindRailBtn("rail-next", 1);
 
+      const panelPaintings = document.getElementById("panel-paintings");
+
       const tick = (now: number) => {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        const w = getLoopWidth();
 
-        if (!dragging) {
-          let delta = 0;
-          if (holdDir !== 0) {
-            delta = holdDir * 520 * dt;
-            glideRemaining = 0;
-          } else if (Math.abs(glideRemaining) > 0.5) {
-            const step = glideRemaining * (1 - Math.exp(-8 * dt));
-            delta = step;
-            glideRemaining -= step;
-          } else {
-            glideRemaining = 0;
-            delta = (paused || reduced ? 0 : 22) * dt;
+        if (!panelPaintings?.hidden) {
+          const w = getLoopWidth();
+
+          if (!dragging && w > 0) {
+            let delta = 0;
+            if (holdDir !== 0) {
+              delta = holdDir * 520 * dt;
+              glideRemaining = 0;
+            } else if (Math.abs(glideRemaining) > 0.5) {
+              const step = glideRemaining * (1 - Math.exp(-8 * dt));
+              delta = step;
+              glideRemaining -= step;
+            } else {
+              glideRemaining = 0;
+              delta = (paused || reduced ? 0 : 22) * dt;
+            }
+            offset = wrap(offset + delta, w);
           }
-          offset = wrap(offset + delta, w);
-        }
 
-        track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+          track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+        }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     })();
 
-    // Painting lightbox (covers both the 5 Course of Empire hero plates and the marquee paintings)
+    // Personal collection tabs (paintings · albums · runway)
+    const personalTabBtns = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-personal-tab]")
+    );
+    const personalPanels = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-personal-panel]")
+    );
+    const galleryLink = document.getElementById("personal-gallery-link");
+
+    const activatePersonalTab = (tabId: string, focusTab = false) => {
+      personalTabBtns.forEach((btn) => {
+        const active = btn.dataset.personalTab === tabId;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
+        if (active && focusTab) btn.focus();
+      });
+      if (galleryLink) galleryLink.hidden = tabId !== "paintings";
+      personalPanels.forEach((panel) => {
+        const active = panel.dataset.personalPanel === tabId;
+        panel.hidden = !active;
+        if (active) {
+          panel.classList.remove("is-entering");
+          void panel.offsetWidth;
+          panel.classList.add("is-entering");
+        }
+      });
+    };
+
+    personalTabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.personalTab;
+        if (id) activatePersonalTab(id);
+      });
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const dir = e.key === "ArrowRight" ? 1 : -1;
+          const next = personalTabBtns[(idx + dir + personalTabBtns.length) % personalTabBtns.length];
+          const id = next?.dataset.personalTab;
+          if (id) activatePersonalTab(id, true);
+        }
+      });
+    });
+
+    // Gallery lightbox (covers Course of Empire plates, paintings, albums, and runway looks)
     const dialog = document.getElementById("lightbox") as HTMLDialogElement | null;
     const lbImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
     const lbTitle = document.getElementById("lightbox-title");
@@ -584,27 +744,33 @@ const person = {
       artist: string;
     }
 
-    const marqueeBtns = Array.from(
-      document.querySelectorAll<HTMLButtonElement>(".marquee-set:first-child .painting-btn")
-    );
-    const lightboxItems: LightboxEntry[] = [
-      ...sunsetSlides.map((el) => ({
+    const toEntries = (els: HTMLElement[]): LightboxEntry[] =>
+      els.map((el) => ({
         el,
         title: el.dataset.lightboxTitle ?? "",
         artist: el.dataset.lightboxArtist ?? "",
-      })),
-      ...marqueeBtns.map((el) => ({
-        el,
-        title: el.dataset.lightboxTitle ?? "",
-        artist: el.dataset.lightboxArtist ?? "",
-      })),
-    ];
+      }));
+
+    const lightboxGroups: Record<string, LightboxEntry[]> = {
+      empire: toEntries(sunsetSlides),
+      paintings: toEntries(
+        Array.from(document.querySelectorAll<HTMLElement>(".marquee-set:first-child .painting-btn"))
+      ),
+      albums: toEntries(
+        Array.from(document.querySelectorAll<HTMLElement>('[data-lb-group="albums"]'))
+      ),
+      runway: toEntries(
+        Array.from(document.querySelectorAll<HTMLElement>('[data-lb-group="runway"]'))
+      ),
+    };
+
+    let activeGroup: LightboxEntry[] = lightboxGroups.empire;
     let currentIdx = 0;
 
-    const showPainting = (idx: number) => {
-      if (!lbImg || lightboxItems.length === 0) return;
-      currentIdx = ((idx % lightboxItems.length) + lightboxItems.length) % lightboxItems.length;
-      const item = lightboxItems[currentIdx];
+    const showItem = (idx: number) => {
+      if (!lbImg || activeGroup.length === 0) return;
+      currentIdx = ((idx % activeGroup.length) + activeGroup.length) % activeGroup.length;
+      const item = activeGroup[currentIdx];
       const img = item?.el.querySelector("img");
       if (!item || !img) return;
       lbImg.src = img.currentSrc || img.src;
@@ -617,18 +783,28 @@ const person = {
       if (lbArtist) lbArtist.textContent = item.artist;
     };
 
-    const openPainting = (idx: number) => {
+    const openLightbox = (groupKey: string, idx: number) => {
       if (!dialog) return;
-      showPainting(idx);
+      const group = lightboxGroups[groupKey];
+      if (!group || group.length === 0) return;
+      activeGroup = group;
+      showItem(idx);
       if (!dialog.open) dialog.showModal();
     };
 
     // Click or keyboard-activate hero Course of Empire canvas to expand
-    empireExpand?.addEventListener("click", () => openPainting(empireIdx));
+    empireExpand?.addEventListener("click", () => openLightbox("empire", empireIdx));
 
     document.querySelectorAll<HTMLButtonElement>(".painting-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openPainting(sunsetSlides.length + Number(btn.dataset.paintingIdx ?? 0));
+        openLightbox("paintings", Number(btn.dataset.paintingIdx ?? 0));
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-lb-group]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const group = btn.dataset.lbGroup;
+        if (group) openLightbox(group, Number(btn.dataset.lbIdx ?? 0));
       });
     });
 
@@ -638,10 +814,10 @@ const person = {
     dialog?.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        showPainting(currentIdx - 1);
+        showItem(currentIdx - 1);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        showPainting(currentIdx + 1);
+        showItem(currentIdx + 1);
       }
     });
   </script>
@@ -1062,25 +1238,6 @@ const person = {
     padding-top: 0;
   }
 
-  .epigraph {
-    margin: 0.85rem 0 0;
-    max-width: 18.5rem;
-    font-family: var(--display);
-    font-size: 1.02rem;
-    font-style: italic;
-    line-height: 1.5;
-    color: var(--ink-faint);
-  }
-  .epigraph p { margin: 0; }
-  .epigraph footer {
-    margin-top: 0.4rem;
-    font-style: normal;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    font-size: 0.82rem;
-    color: var(--accent-soft);
-  }
-
   .salon-link {
     font-size: 0.92rem;
     font-style: italic;
@@ -1097,16 +1254,155 @@ const person = {
 
   .personal-lead {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.9rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem 1.75rem;
   }
 
-  .chapter-sub {
-    margin: 0;
-    max-width: 30rem;
+  .personal-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem 1.75rem;
+  }
+
+  .personal-tabs button {
+    background: none;
+    border: 0;
+    padding: 0 0 0.22rem;
+    border-bottom: 1px solid transparent;
+    font-family: var(--serif);
+    font-size: 0.98rem;
     font-style: italic;
-    color: var(--ink-soft);
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .personal-tabs button:hover,
+  .personal-tabs button.is-active {
+    color: var(--accent);
+  }
+
+  .personal-tabs button.is-active {
+    border-bottom-color: var(--accent);
+  }
+
+  .personal-panel[hidden] {
+    display: none;
+  }
+
+  .personal-panel.is-entering {
+    animation: panel-in 0.34s var(--ease);
+  }
+
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Albums & Runway framed plates */
+  .media-grid {
+    margin-top: clamp(2.25rem, 5vh, 3.25rem);
+    display: grid;
+    align-items: start;
+  }
+
+  .media-grid--albums {
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 1.85rem 1.35rem;
+  }
+
+  .media-grid--runway {
+    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .media-card {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .media-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 3.5px;
+    border: 1px solid var(--rule);
+    background: var(--mat-bg);
+    cursor: zoom-in;
+    border-radius: 1px;
+    box-shadow: var(--canvas-shadow);
+    transition: box-shadow 0.4s ease, border-color 0.35s ease, background-color 0.35s ease;
+  }
+
+  .media-btn:hover {
+    border-color: var(--rule-strong);
+  }
+
+  .media-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    border-radius: 1px;
+    background: #0e0a08;
+  }
+
+  .media-frame--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .media-frame--runway {
+    aspect-ratio: 2 / 3;
+  }
+
+  .media-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: var(--canvas-vignette);
+  }
+
+  .media-btn img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(var(--img-dim));
+    transition: filter 0.45s ease, transform 0.7s var(--ease);
+    pointer-events: none;
+  }
+
+  .media-frame--runway img {
+    object-position: center top;
+  }
+
+  .media-btn:hover img {
+    filter: brightness(1.04);
+    transform: scale(1.018);
+  }
+
+  .media-card figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.38;
+  }
+
+  .media-card cite {
+    display: block;
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .media-card span {
+    display: block;
+    margin-top: 0.12rem;
+    color: var(--ink-faint);
   }
 
   .marquee-foot {
@@ -1281,9 +1577,18 @@ const person = {
     .phi-minor { position: static; }
   }
 
+  @media (max-width: 540px) {
+    .media-grid--albums,
+    .media-grid--runway {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.45rem 1rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .reveal { transition: none; }
     .reveal.is-pending { opacity: 1; translate: none; }
     .sunset-slide.is-active img { animation: none; }
+    .personal-panel.is-entering { animation: none; }
   }
 </style>
