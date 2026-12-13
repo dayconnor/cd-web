@@ -6,8 +6,17 @@
   const canvas = document.getElementById("glaze") as HTMLCanvasElement | null;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const syncToggle = (theme: string) => {
+    if (!toggle) return;
+    const isStone = theme === "stone";
+    toggle.setAttribute("aria-pressed", String(isStone));
+    toggle.setAttribute("aria-label", isStone ? "Switch to torchlit dusk theme" : "Switch to warm vellum theme");
+    toggle.title = isStone ? "Switch to torchlit dusk" : "Switch to warm vellum";
+  };
+
   const setTheme = (next: "dusk" | "stone") => {
     html.dataset.theme = next;
+    syncToggle(next);
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) meta.content = next === "stone" ? "#f6efe0" : "#15100c";
     try {
@@ -15,6 +24,8 @@
     } catch {}
     window.dispatchEvent(new CustomEvent("cd-theme-change", { detail: next }));
   };
+
+  syncToggle(html.dataset.theme ?? "dusk");
 
   toggle?.addEventListener("click", () => {
     const next = html.dataset.theme === "stone" ? "dusk" : "stone";
@@ -173,19 +184,19 @@
       float mist = smoothstep(0.32, 0.78, f);
       float warmStrength = horizonGlow * (0.55 + 0.45 * mist);
       float ambientMist = mist * mix(0.34, 0.26, u_light);
-      float intensity = max(warmStrength * mix(0.26, 0.20, u_light), ambientMist * mix(0.16, 0.14, u_light));
+      float intensity = max(warmStrength * mix(0.21, 0.18, u_light), ambientMist * mix(0.14, 0.13, u_light));
 
       float edgeFade = 1.0 - smoothstep(0.72, 1.08, edge) * mix(0.35, 0.45, u_light);
-      float alpha = clamp(intensity * edgeFade, 0.0, 0.32);
+      float alpha = clamp(intensity * edgeFade, 0.0, 0.25);
 
       // Whisper-subtle gallery oil-lamp warmth near pointer
       vec2 dLamp = uv - u_mouse;
       float lamp = exp(-dot(dLamp, dLamp) * 9.5) * u_mouseActive;
-      float lampAlpha = lamp * mix(0.085, 0.032, u_light) * (0.72 + 0.28 * mist);
+      float lampAlpha = lamp * mix(0.07, 0.03, u_light) * (0.72 + 0.28 * mist);
       vec3 lampCol = mix(u_warm, vec3(0.96, 0.76, 0.44), 0.5);
 
       vec3 finalCol = col * alpha + lampCol * lampAlpha;
-      float finalAlpha = clamp(alpha + lampAlpha, 0.0, 0.38);
+      float finalAlpha = clamp(alpha + lampAlpha, 0.0, 0.30);
       gl_FragColor = vec4(finalCol, finalAlpha);
     }
   `;

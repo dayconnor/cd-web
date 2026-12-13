@@ -1,0 +1,36 @@
+---
+// Engraved hairline fleuron divider matching Cormorant Garamond & 19th-century folio engravings.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+<div class:list={["fleuron", className]} aria-hidden="true">
+  <svg viewBox="0 0 64 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Flanking tapered hairlines & terminal pips -->
+    <circle cx="4" cy="8" r="0.85" fill="currentColor" fill-opacity="0.55" />
+    <line x1="7" y1="8" x2="18.5" y2="8" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.55" stroke-linecap="round" />
+    <circle cx="21.5" cy="8" r="1.05" fill="currentColor" fill-opacity="0.72" />
+
+    <!-- Central engraved 4-point compass lozenge -->
+    <path
+      d="M 32 1.6 L 34.1 6.3 L 39.2 8 L 34.1 9.7 L 32 14.4 L 29.9 9.7 L 24.8 8 L 29.9 6.3 Z"
+      stroke="currentColor"
+      stroke-width="0.85"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 28.4 4.4 L 30.1 6.1 M 35.6 4.4 L 33.9 6.1 M 28.4 11.6 L 30.1 9.9 M 35.6 11.6 L 33.9 9.9"
+      stroke="currentColor"
+      stroke-width="0.65"
+      stroke-opacity="0.6"
+      stroke-linecap="round"
+    />
+    <circle cx="32" cy="8" r="1.15" fill="currentColor" />
+
+    <!-- Symmetric right hairlines & terminal pips -->
+    <circle cx="42.5" cy="8" r="1.05" fill="currentColor" fill-opacity="0.72" />
+    <line x1="45.5" y1="8" x2="57" y2="8" stroke="currentColor" stroke-width="0.7" stroke-opacity="0.55" stroke-linecap="round" />
+    <circle cx="60" cy="8" r="0.85" fill="currentColor" fill-opacity="0.55" />
+  </svg>
+</div>

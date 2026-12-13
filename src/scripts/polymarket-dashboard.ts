@@ -781,12 +781,14 @@ function initDashboard() {
   const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tab]"));
   const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-panel]"));
 
-  function activateTab(id: string, updateHash = true) {
+  function activateTab(id: string, updateHash = true, moveFocus = false) {
     const valid = tabBtns.some((b) => b.dataset.tab === id) ? id : "overview";
     for (const b of tabBtns) {
       const active = b.dataset.tab === valid;
       b.setAttribute("aria-selected", String(active));
+      b.tabIndex = active ? 0 : -1;
       b.classList.toggle("is-active", active);
+      if (active && moveFocus) b.focus();
     }
     for (const p of panels) {
       p.hidden = p.dataset.panel !== valid;
@@ -796,8 +798,19 @@ function initDashboard() {
     }
   }
 
-  for (const b of tabBtns) {
+  for (const [idx, b] of tabBtns.entries()) {
     b.addEventListener("click", () => activateTab(b.dataset.tab!));
+    b.addEventListener("keydown", (e) => {
+      let nextIdx: number | null = null;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabBtns.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabBtns.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        activateTab(tabBtns[nextIdx].dataset.tab!, true, true);
+      }
+    });
   }
 
   const initialHash = window.location.hash.replace(/^#/, "");

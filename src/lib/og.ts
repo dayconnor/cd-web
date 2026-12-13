@@ -253,6 +253,6 @@ export function ogHomePng(line: string) {
         "statistical analysis and machine learning",
       ),
     ),
-    "32.88° N · san diego · bay area",
+    "san diego · bay area",
   );
 }

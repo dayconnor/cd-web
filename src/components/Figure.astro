@@ -1,0 +1,35 @@
+---
+// 19th-century scientific folio plate wrapper for MDX figures.
+// Uses block-styled spans so it remains valid HTML inside MDX paragraph wrappers,
+// and delegates local ImageMetadata imports to astro:assets <Image />.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: string | ImageMetadata;
+  alt?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { src, alt = "", class: className, ...rest } = Astro.props;
+const isAsset = typeof src === "object" && src !== null && "src" in src;
+---
+<span class:list={["folio-plate", className]}>
+  <span class="folio-plate__mat">
+    <span class="folio-plate__frame">
+      {isAsset ? (
+        <Image src={src as ImageMetadata} alt={alt} widths={[640, 1080, 1600]} sizes="(max-width: 820px) 100vw, 820px" />
+      ) : (
+        <img src={src as string} alt={alt} {...rest} />
+      )}
+    </span>
+  </span>
+  {alt && (
+    <span class="folio-plate__caption" aria-hidden="true">
+      <span class="folio-plate__num"></span>
+      <span class="folio-plate__sep">·</span>
+      <span class="folio-plate__text">{alt}</span>
+    </span>
+  )}
+</span>

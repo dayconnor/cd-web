@@ -9,7 +9,6 @@ import Topbar from "../components/Topbar.astro";
 import Colophon from "../components/Colophon.astro";
 import BgGeometry from "../components/BgGeometry.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
-import AmbientAudio from "../components/AmbientAudio.astro";
 import Cat from "../components/Cat.astro";
 import Analytics from "../components/Analytics.astro";
 import { site } from "../site";
@@ -138,7 +137,6 @@ const ld = jsonLd
           <slot />
         </main>
         <div class="dock">
-          <AmbientAudio />
           <ThemeToggle />
         </div>
         <script>import "../scripts/glaze";</script>
@@ -153,7 +151,6 @@ const ld = jsonLd
         </main>
         <Colophon />
         <div class="dock">
-          <AmbientAudio />
           <ThemeToggle />
         </div>
         <script>import "../scripts/glaze";</script>

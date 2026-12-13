@@ -9,10 +9,11 @@ import "../styles/site.css";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Colophon from "../components/Colophon.astro";
+import Fleuron from "../components/Fleuron.astro";
 import ProjectGlyph from "../components/ProjectGlyph.astro";
 import { getProjects } from "../lib/projects";
 import { site } from "../site";
-import { empireSeries, galleryPaintings, toRoman } from "../data/paintings";
+import { empireSeries, galleryPaintings } from "../data/paintings";
 
 const projects = await getProjects();
 
@@ -32,14 +33,13 @@ const glyphKinds: Record<string, GlyphKind> = {
   "power-outages": "power-outages",
 };
 
-const work = projects.map((p, i) => {
+const work = projects.map((p) => {
   const live = p.data.summary.startsWith("In progress");
   const shortTitle =
     shortTitles[p.id] ??
     p.data.label.replace(/\b\w/g, (c) => c.toUpperCase());
   return {
     id: p.id,
-    numeral: toRoman(i + 1),
     href: `/projects/${p.id}`,
     shortTitle,
     question: p.data.title,
@@ -52,7 +52,6 @@ const work = projects.map((p, i) => {
 });
 
 const paintings = galleryPaintings;
-const totalPlates = empireSeries.length + galleryPaintings.length;
 
 const person = {
   "@type": "Person",
@@ -96,7 +95,12 @@ const person = {
         <div class="horizon-mat">
           <div class="horizon-view" id="empire-stage">
           {empireSeries.map((s, i) => (
-            <div class={`sunset-slide ${i === 0 ? "is-active" : ""}`} data-sunset-slide={i}>
+            <div
+              class={`sunset-slide ${i === 0 ? "is-active" : ""}`}
+              data-sunset-slide={i}
+              data-lightbox-title={s.title}
+              data-lightbox-artist={`${s.artist}, ${s.year}`}
+            >
               <Image
                 src={s.img}
                 alt={`${s.artist}, ${s.title} (${s.year})`}
@@ -144,6 +148,14 @@ const person = {
             <text x="630" y="608" class="ov-glyph">φ</text>
           </svg>
 
+          <!-- Full-canvas keyboard-accessible expand trigger (under edge arrows) -->
+          <button
+            type="button"
+            class="stage-expand"
+            id="empire-expand"
+            aria-label={`Inspect ${empireSeries[0].title} full size`}
+          ></button>
+
           <!-- Quiet edge controls to step through Plates I–V directly on the canvas -->
           <button type="button" class="stage-nav stage-nav--prev" id="empire-prev" aria-label="Previous Course of Empire plate">
             <span>‹</span>
@@ -164,6 +176,7 @@ const person = {
                   data-sunset-pick={i}
                   data-hour={s.hour}
                   data-label={`${s.artist}, ${s.title} (${s.year})`}
+                  aria-pressed={i === 0 ? "true" : "false"}
                   aria-label={`Plate ${s.numeral}: ${s.title}`}
                 >
                   {s.numeral}
@@ -191,7 +204,7 @@ const person = {
     </div>
   </header>
 
-  <div class="fleuron" aria-hidden="true"><span>✦</span></div>
+  <Fleuron />
 
   <!-- 2. PROJECTS -->
   <section class="chapter" id="projects" aria-labelledby="projects-label">
@@ -218,14 +231,13 @@ const person = {
                 <div class="row-head">
                   <h3><a href={w.href}>{w.shortTitle}</a></h3>
                   <span class="row-year">
-                    <span class="row-numeral">{w.numeral}</span> · {w.year}{w.live && <> · <em>in progress</em></>}
+                    {w.year}{w.live && <> · <em>in progress</em></>}
                   </span>
                 </div>
 
-                <p class="row-question">{w.question}</p>
+                <p class="row-question"><a href={w.href}>{w.question}</a></p>
 
                 <div class="row-links">
-                  <a href={w.href} class="row-read">read write-up →</a>
                   {w.dashboard && <a href={w.dashboard}>dashboard</a>}
                   <a href={w.repo} target="_blank" rel="noopener">github</a>
                 </div>
@@ -237,7 +249,7 @@ const person = {
     </div>
   </section>
 
-  <div class="fleuron" aria-hidden="true"><span>✦</span></div>
+  <Fleuron />
 
   <!-- 3. PERSONAL -->
   <section class="chapter chapter--personal" id="personal" aria-labelledby="personal-label">
@@ -249,25 +261,12 @@ const person = {
             <p>“The artist should paint not only what he sees before him, but also what he sees within himself.”</p>
             <footer>— Caspar David Friedrich</footer>
           </blockquote>
-
-          <dl class="commonplace" aria-label="Commonplace notes">
-            <dt>listening</dt>
-            <dd>Chopin, <em>Nocturnes</em> · Liszt · Rachmaninoff</dd>
-            <dt>reading</dt>
-            <dd><em>in progress</em></dd>
-          </dl>
         </div>
         <div class="phi-major personal-lead">
           <p class="chapter-sub">
             Collection of my favorite paintings, featuring 19th-century romanticism and seascapes.
           </p>
-          <div class="personal-actions">
-            <a href="/gallery" class="salon-link">view all {toRoman(totalPlates)} plates →</a>
-            <div class="rail-controls" aria-label="Scroll paintings">
-              <button type="button" id="rail-prev" aria-label="Scroll left">←</button>
-              <button type="button" id="rail-next" aria-label="Scroll right">→</button>
-            </div>
-          </div>
+          <a href="/gallery" class="salon-link">view all →</a>
         </div>
       </div>
     </div>
@@ -283,8 +282,8 @@ const person = {
                   class="painting-btn"
                   tabindex={copy === 1 ? -1 : 0}
                   data-painting-idx={idx}
-                  data-lightbox-title={`${p.artist}, ${p.title} (${p.year})`}
-                  data-lightbox-note={p.note}
+                  data-lightbox-title={p.title}
+                  data-lightbox-artist={`${p.artist}, ${p.year}`}
                 >
                   <span class="painting-frame">
                     <Image
@@ -317,6 +316,13 @@ const person = {
         ))}
       </div>
     </div>
+
+    <div class="col marquee-foot">
+      <div class="rail-controls" aria-label="Scroll paintings">
+        <button type="button" id="rail-prev" aria-label="Scroll left">←</button>
+        <button type="button" id="rail-next" aria-label="Scroll right">→</button>
+      </div>
+    </div>
   </section>
 
   <Colophon />
@@ -328,17 +334,8 @@ const person = {
         <img id="lightbox-img" alt="" />
       </div>
       <div class="lightbox-bar">
-        <div class="lightbox-meta">
-          <p id="lightbox-cap"></p>
-          <p id="lightbox-note" class="lightbox-note"></p>
-        </div>
-        <div class="lightbox-actions">
-          <button type="button" id="lightbox-prev" aria-label="Previous painting">←</button>
-          <span id="lightbox-count" class="lightbox-count" aria-live="polite"></span>
-          <button type="button" id="lightbox-next" aria-label="Next painting">→</button>
-          <span class="bar-sep" aria-hidden="true">·</span>
-          <button type="button" id="lightbox-close">close</button>
-        </div>
+        <cite id="lightbox-title"></cite>
+        <span id="lightbox-artist"></span>
       </div>
     </div>
   </dialog>
@@ -362,12 +359,21 @@ const person = {
     const sunsetCap = document.getElementById("sunset-caption");
     let empireIdx = 0;
 
+    const empireExpand = document.getElementById("empire-expand");
     const selectEmpire = (rawIdx: number) => {
       if (sunsetBtns.length === 0) return;
       empireIdx = ((rawIdx % sunsetBtns.length) + sunsetBtns.length) % sunsetBtns.length;
       const btn = sunsetBtns[empireIdx];
+      const slide = sunsetSlides[empireIdx];
       sunsetSlides.forEach((s, i) => s.classList.toggle("is-active", i === empireIdx));
-      sunsetBtns.forEach((b, i) => b.classList.toggle("is-current", i === empireIdx));
+      sunsetBtns.forEach((b, i) => {
+        const current = i === empireIdx;
+        b.classList.toggle("is-current", current);
+        b.setAttribute("aria-pressed", String(current));
+      });
+      if (empireExpand && slide?.dataset.lightboxTitle) {
+        empireExpand.setAttribute("aria-label", `Inspect ${slide.dataset.lightboxTitle} full size`);
+      }
       window.dispatchEvent(new CustomEvent("cd-glaze-mood", { detail: empireIdx }));
       if (sunsetCap && btn?.dataset.label) {
         const hour = btn.dataset.hour ? `<span class="caption-hour">${btn.dataset.hour}</span> · ` : "";
@@ -413,14 +419,24 @@ const person = {
 
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let offset = 0;
-      let velocity = 0;
+      let glideRemaining = 0;
+      let holdDir = 0;
       let paused = false;
       let dragging = false;
       let dragStartX = 0;
       let dragMoved = false;
       let lastTime = performance.now();
 
-      const getLoopWidth = () => firstSet.getBoundingClientRect().width;
+      let loopWidth = firstSet.getBoundingClientRect().width;
+      const updateLoopWidth = () => {
+        loopWidth = firstSet.getBoundingClientRect().width;
+      };
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(updateLoopWidth).observe(firstSet);
+      } else {
+        window.addEventListener("resize", updateLoopWidth, { passive: true });
+      }
+      const getLoopWidth = () => loopWidth || (loopWidth = firstSet.getBoundingClientRect().width);
       const wrap = (val: number, w: number) => (w > 0 ? ((val % w) + w) % w : 0);
 
       marquee.addEventListener("mouseenter", () => { paused = true; });
@@ -443,6 +459,7 @@ const person = {
       marquee.addEventListener("pointerdown", (e) => {
         dragging = true;
         dragMoved = false;
+        glideRemaining = 0;
         dragStartX = e.clientX;
       });
       window.addEventListener("pointermove", (e) => {
@@ -453,7 +470,10 @@ const person = {
         const w = getLoopWidth();
         offset = wrap(offset - dx, w);
       });
-      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointerup", () => {
+        dragging = false;
+        holdDir = 0;
+      });
 
       marquee.addEventListener(
         "click",
@@ -467,8 +487,45 @@ const person = {
         true
       );
 
-      document.getElementById("rail-prev")?.addEventListener("click", () => { velocity -= 520; });
-      document.getElementById("rail-next")?.addEventListener("click", () => { velocity += 520; });
+      const bindRailBtn = (id: string, dir: number) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        let holdTimer: number | undefined;
+        let held = false;
+
+        btn.addEventListener("pointerdown", () => {
+          held = false;
+          holdTimer = window.setTimeout(() => {
+            held = true;
+            holdDir = dir;
+          }, 180);
+        });
+        const stopHold = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = undefined;
+          }
+          holdDir = 0;
+        };
+        btn.addEventListener("pointerup", stopHold);
+        btn.addEventListener("pointerleave", stopHold);
+        btn.addEventListener("pointercancel", stopHold);
+        btn.addEventListener("click", () => {
+          if (held) {
+            held = false;
+            return;
+          }
+          const w = getLoopWidth();
+          if (reduced) {
+            offset = wrap(offset + dir * 420, w);
+          } else {
+            glideRemaining += dir * 420;
+          }
+        });
+      };
+
+      bindRailBtn("rail-prev", -1);
+      bindRailBtn("rail-next", 1);
 
       const tick = (now: number) => {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -476,10 +533,19 @@ const person = {
         const w = getLoopWidth();
 
         if (!dragging) {
-          const baseSpeed = paused || reduced ? 0 : 22;
-          offset = wrap(offset + (baseSpeed + velocity) * dt, w);
-          velocity *= Math.pow(0.04, dt);
-          if (Math.abs(velocity) < 1) velocity = 0;
+          let delta = 0;
+          if (holdDir !== 0) {
+            delta = holdDir * 520 * dt;
+            glideRemaining = 0;
+          } else if (Math.abs(glideRemaining) > 0.5) {
+            const step = glideRemaining * (1 - Math.exp(-8 * dt));
+            delta = step;
+            glideRemaining -= step;
+          } else {
+            glideRemaining = 0;
+            delta = (paused || reduced ? 0 : 22) * dt;
+          }
+          offset = wrap(offset + delta, w);
         }
 
         track.style.transform = `translate3d(${-offset}px, 0, 0)`;
@@ -488,58 +554,66 @@ const person = {
       requestAnimationFrame(tick);
     })();
 
-    // Painting lightbox with sequential stepping & curatorial notes
+    // Painting lightbox (covers both the 5 Course of Empire hero plates and the marquee paintings)
     const dialog = document.getElementById("lightbox") as HTMLDialogElement | null;
     const lbImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
-    const lbCap = document.getElementById("lightbox-cap");
-    const lbNote = document.getElementById("lightbox-note");
-    const lbCount = document.getElementById("lightbox-count");
-    const lbPrev = document.getElementById("lightbox-prev");
-    const lbNext = document.getElementById("lightbox-next");
-    const lbClose = document.getElementById("lightbox-close");
+    const lbTitle = document.getElementById("lightbox-title");
+    const lbArtist = document.getElementById("lightbox-artist");
 
-    // Collect the first (canonical) set of painting buttons in gallery order
-    const canonicalBtns = Array.from(
+    interface LightboxEntry {
+      el: HTMLElement;
+      title: string;
+      artist: string;
+    }
+
+    const marqueeBtns = Array.from(
       document.querySelectorAll<HTMLButtonElement>(".marquee-set:first-child .painting-btn")
     );
+    const lightboxItems: LightboxEntry[] = [
+      ...sunsetSlides.map((el) => ({
+        el,
+        title: el.dataset.lightboxTitle ?? "",
+        artist: el.dataset.lightboxArtist ?? "",
+      })),
+      ...marqueeBtns.map((el) => ({
+        el,
+        title: el.dataset.lightboxTitle ?? "",
+        artist: el.dataset.lightboxArtist ?? "",
+      })),
+    ];
     let currentIdx = 0;
 
-    const toRoman = (n: number) => {
-      const table: [number, string][] = [
-        [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
-      ];
-      let rem = Math.max(1, n);
-      let out = "";
-      for (const [v, s] of table) {
-        while (rem >= v) { out += s; rem -= v; }
-      }
-      return out;
-    };
-
     const showPainting = (idx: number) => {
-      if (!lbImg || canonicalBtns.length === 0) return;
-      currentIdx = ((idx % canonicalBtns.length) + canonicalBtns.length) % canonicalBtns.length;
-      const btn = canonicalBtns[currentIdx];
-      const img = btn?.querySelector("img");
-      if (!btn || !img) return;
+      if (!lbImg || lightboxItems.length === 0) return;
+      currentIdx = ((idx % lightboxItems.length) + lightboxItems.length) % lightboxItems.length;
+      const item = lightboxItems[currentIdx];
+      const img = item?.el.querySelector("img");
+      if (!item || !img) return;
       lbImg.src = img.currentSrc || img.src;
       lbImg.alt = img.alt;
-      if (lbCap) lbCap.textContent = btn.dataset.lightboxTitle ?? img.alt;
-      if (lbNote) lbNote.textContent = btn.dataset.lightboxNote ?? "";
-      if (lbCount) lbCount.textContent = `${toRoman(currentIdx + 1)} / ${toRoman(canonicalBtns.length)}`;
+      if (img.naturalWidth && img.naturalHeight) {
+        lbImg.width = img.naturalWidth;
+        lbImg.height = img.naturalHeight;
+      }
+      if (lbTitle) lbTitle.textContent = item.title;
+      if (lbArtist) lbArtist.textContent = item.artist;
     };
+
+    const openPainting = (idx: number) => {
+      if (!dialog) return;
+      showPainting(idx);
+      if (!dialog.open) dialog.showModal();
+    };
+
+    // Click or keyboard-activate hero Course of Empire canvas to expand
+    empireExpand?.addEventListener("click", () => openPainting(empireIdx));
 
     document.querySelectorAll<HTMLButtonElement>(".painting-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (!dialog) return;
-        showPainting(Number(btn.dataset.paintingIdx ?? 0));
-        if (!dialog.open) dialog.showModal();
+        openPainting(sunsetSlides.length + Number(btn.dataset.paintingIdx ?? 0));
       });
     });
 
-    lbPrev?.addEventListener("click", () => showPainting(currentIdx - 1));
-    lbNext?.addEventListener("click", () => showPainting(currentIdx + 1));
-    lbClose?.addEventListener("click", () => dialog?.close());
     dialog?.addEventListener("click", (e) => {
       if (e.target === dialog) dialog.close();
     });
@@ -620,6 +694,22 @@ const person = {
     overflow: hidden;
     border: 1px solid var(--rule-strong);
     border-radius: 1px;
+  }
+
+  .stage-expand {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+  .stage-expand:focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: -3px;
   }
 
   /* Subtle painterly inner vignette & top-edge varnish catchlight */
@@ -862,22 +952,20 @@ const person = {
     font-style: italic;
     color: var(--ink-faint);
   }
-  .row-numeral {
-    font-style: normal;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    opacity: 0.82;
-  }
   .row-year em { color: var(--accent); }
 
   .row-question {
-    margin: 0.35rem 0 0.75rem;
+    margin: 0.35rem 0 0.65rem;
     font-size: 1.03rem;
     font-style: italic;
     line-height: 1.48;
     color: var(--ink-soft);
   }
+  .row-question a {
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .row-question a:hover { color: var(--ink); }
 
   .row-links {
     display: flex;
@@ -889,16 +977,6 @@ const person = {
   }
   .row-links a { text-decoration: none; }
   .row-links a:hover { color: var(--accent); }
-  .row-links .row-read {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--rule);
-    text-underline-offset: 4px;
-  }
-  .row-links .row-read:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
-  }
 
   /* 3. Personal looping painting marquee */
   .chapter--personal {
@@ -927,34 +1005,6 @@ const person = {
     opacity: 0.78;
   }
 
-  .commonplace {
-    margin: 1.35rem 0 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
-    display: grid;
-    grid-template-columns: 4.8rem minmax(0, 1fr);
-    gap: 0.35rem 0.75rem;
-    max-width: 19rem;
-    font-size: 0.84rem;
-    line-height: 1.48;
-  }
-  .commonplace dt {
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.07em;
-    color: var(--accent);
-    opacity: 0.78;
-  }
-  .commonplace dd {
-    margin: 0;
-    color: var(--ink-faint);
-  }
-
-  .personal-actions {
-    display: flex;
-    align-items: baseline;
-    gap: 1.25rem;
-  }
-
   .salon-link {
     font-size: 0.92rem;
     font-style: italic;
@@ -962,6 +1012,7 @@ const person = {
     text-decoration: underline;
     text-decoration-color: var(--rule);
     text-underline-offset: 4px;
+    white-space: nowrap;
   }
   .salon-link:hover {
     color: var(--accent);
@@ -983,18 +1034,30 @@ const person = {
     color: var(--ink-soft);
   }
 
-  .rail-controls { display: flex; gap: 0.75rem; }
+  .marquee-foot {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .rail-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+  }
   .rail-controls button {
     background: none;
     border: 0;
-    padding: 0.2rem 0.45rem;
+    padding: 0.35rem 0.7rem;
     font-family: inherit;
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     color: var(--ink-faint);
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s var(--ease);
   }
   .rail-controls button:hover { color: var(--accent); }
+  #rail-prev:hover { transform: translateX(-2px); }
+  #rail-next:hover { transform: translateX(2px); }
 
   .marquee {
     margin-top: clamp(2.25rem, 5vh, 3.25rem);
@@ -1093,6 +1156,7 @@ const person = {
     background: transparent;
     max-width: min(92vw, 1040px);
     color: var(--ink);
+    overscroll-behavior: contain;
   }
   .lightbox::backdrop {
     background: rgba(10, 7, 5, 0.9);
@@ -1121,42 +1185,20 @@ const person = {
   .lightbox-bar {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem 1.5rem;
+    align-items: baseline;
+    gap: 0.35rem 1.5rem;
     flex-wrap: wrap;
     margin-top: 0.75rem;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+  .lightbox-bar cite {
     font-style: italic;
     color: var(--ink);
   }
-  .lightbox-meta p { margin: 0; }
-  .lightbox-note {
-    margin-top: 0.2rem !important;
-    font-size: 0.86rem;
+  .lightbox-bar span {
     color: var(--ink-faint);
   }
-  .lightbox-actions {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
-    white-space: nowrap;
-  }
-  .lightbox-count {
-    font-size: 0.82rem;
-    font-style: normal;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-faint);
-  }
-  .lightbox-actions button {
-    background: none;
-    border: 0;
-    padding: 0.1rem 0.25rem;
-    color: var(--accent);
-    font: inherit;
-    cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-  .lightbox-actions button:hover { opacity: 0.72; }
 
   @media (max-width: 820px) {
     .phi-minor { position: static; }

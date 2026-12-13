@@ -1,12 +1,10 @@
 ---
-// Quiet cartographic footer aligned to the Golden Ratio container (styles in site.css).
+// Quiet footer aligned to the Golden Ratio container (styles in site.css).
 import { site } from "../site";
 ---
 <footer class="colophon">
   <div class="col colophon__inner">
-    <span class="colophon__loc">
-      <span class="colophon__coord">32.88° N</span> · san diego · bay area · <span class="colophon__year">MMXXVI</span>
-    </span>
+    <span class="colophon__loc">san diego · bay area</span>
     <nav aria-label="Elsewhere">
       <a href="/gallery">gallery</a>
       <a href={`mailto:${site.email}`}>{site.email}</a>
