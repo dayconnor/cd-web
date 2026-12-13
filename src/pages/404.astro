@@ -1,24 +1,123 @@
 ---
 import "../styles/site.css";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import { empireSeries } from "../data/paintings";
+
+const desolation = empireSeries[empireSeries.length - 1];
 ---
 <Base title="not found" description="This page doesn't exist.">
-  <section class="sheet">
+  <section class="sheet sheet--lost">
     <div class="col">
       <div class="phi-split">
         <div>
           <p class="label">404</p>
-          <p class="sheet__copy" style="margin-top: 0.65rem; font-style: italic; color: var(--ink-faint);">
-            unmapped coordinate
-          </p>
+          <p class="sheet__copy lost-sub">page not found</p>
         </div>
 
         <div>
-          <h1 class="statement">nothing out here on the chart.</h1>
+          <h1 class="statement">nothing out here.</h1>
           <p class="sheet__copy">The page you were looking for doesn't exist, or it moved.</p>
-          <p style="font-style: italic;"><a href="/">back to the start →</a></p>
+          <p class="lost-back"><a href="/">back to the start →</a></p>
         </div>
       </div>
+
+      <figure class="lost-plate">
+        <div class="lost-plate__mat">
+          <div class="lost-plate__frame">
+            <Image
+              src={desolation.img}
+              alt={`${desolation.artist}, ${desolation.title} (${desolation.year})`}
+              widths={[720, 1280, 1680]}
+              sizes="(max-width: 768px) 100vw, 960px"
+              loading="eager"
+            />
+          </div>
+        </div>
+        <figcaption class="lost-plate__cap">
+          {desolation.artist}, <em>{desolation.title}</em> ({desolation.year})
+        </figcaption>
+      </figure>
     </div>
   </section>
 </Base>
+
+<style>
+  .sheet--lost {
+    padding: clamp(2.25rem, 6vh, 4rem) 0 clamp(3.5rem, 9vh, 5.5rem);
+  }
+
+  .lost-sub {
+    margin-top: 0.65rem;
+    font-style: italic;
+    color: var(--ink-faint);
+  }
+
+  .lost-back {
+    font-style: italic;
+    margin: 0;
+  }
+
+  .lost-plate {
+    margin: clamp(2.5rem, 6vh, 3.8rem) 0 0;
+  }
+
+  .lost-plate__mat {
+    padding: 5px;
+    background: var(--mat-bg);
+    border: 1px solid var(--rule);
+    border-radius: 1px;
+    box-shadow: var(--canvas-shadow);
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease;
+  }
+
+  .lost-plate__frame {
+    position: relative;
+    aspect-ratio: 2.15 / 1;
+    max-height: min(46svh, 390px);
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    border-radius: 1px;
+  }
+
+  .lost-plate__frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    box-shadow: var(--canvas-vignette);
+  }
+
+  .lost-plate__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 48%;
+    filter: brightness(var(--img-dim));
+    transition: filter 0.35s ease;
+  }
+
+  .lost-plate__cap {
+    margin-top: 0.65rem;
+    text-align: right;
+    font-size: 0.875rem;
+    color: var(--ink-faint);
+  }
+
+  .lost-plate__cap em {
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 720px) {
+    .lost-plate__frame {
+      aspect-ratio: 1.618 / 1;
+    }
+
+    .lost-plate__cap {
+      text-align: left;
+    }
+  }
+</style>

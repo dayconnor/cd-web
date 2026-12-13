@@ -2,52 +2,271 @@
 import "../styles/site.css";
 import Base from "../layouts/Base.astro";
 import { site } from "../site";
+
+const githubHandle = site.github.replace(/^https?:\/\//, "");
+const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 ---
 <Base title="contact" description={`Email and location for ${site.name}.`} current="contact">
-  <section class="sheet">
+  <section class="contact">
     <div class="col">
-      <div class="phi-split">
-        <div>
-          <h1 class="label">Contact</h1>
-          <p class="sheet__copy" style="margin-top: 0.75rem; font-style: italic; color: var(--ink-faint);">
-            Always open to interesting problems.
-          </p>
-        </div>
+      <div class="contact-inner">
+        <header class="contact-head">
+          <p class="label">Contact</p>
+          <p class="contact-note">Always open to interesting problems.</p>
+        </header>
 
-        <div>
-          <p class="statement">
+        <div class="contact-hero">
+          <h1 class="contact-address">
             <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
-          <button class="copy" type="button" data-copy={site.email} hidden>copy address</button>
-
-          <dl class="details">
-            <dt>location</dt>
-            <dd>san diego · bay area</dd>
-            <dt>github</dt>
-            <dd><a href={site.github} class="ext" target="_blank" rel="noopener">{site.github.replace(/^https?:\/\//, "")}</a></dd>
-            <dt>linkedin</dt>
-            <dd><a href={site.linkedin} class="ext" target="_blank" rel="noopener">{site.linkedin.replace(/^https?:\/\//, "")}</a></dd>
-            <dt>cv</dt>
-            <dd><a href={site.cv} class="ext" target="_blank" rel="noopener">pdf</a></dd>
-          </dl>
+          </h1>
+          <div class="contact-sub">
+            <button class="contact-copy" type="button" data-copy={site.email} hidden>
+              copy address
+            </button>
+            <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+          </div>
         </div>
+
+        <ul class="contact-ledger" aria-label="Location and links">
+          <li class="ledger-item">
+            <div class="ledger-row ledger-row--static">
+              <span class="ledger-key">location</span>
+              <span class="ledger-val">san diego &middot; bay area</span>
+              <span class="ledger-arrow" aria-hidden="true"></span>
+            </div>
+          </li>
+
+          <li class="ledger-item">
+            <a class="ledger-row" href={site.github} target="_blank" rel="noopener">
+              <span class="ledger-key">github</span>
+              <span class="ledger-val">{githubHandle}</span>
+              <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </li>
+
+          <li class="ledger-item">
+            <a class="ledger-row" href={site.linkedin} target="_blank" rel="noopener">
+              <span class="ledger-key">linkedin</span>
+              <span class="ledger-val">{linkedinHandle}</span>
+              <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </li>
+
+          <li class="ledger-item">
+            <a class="ledger-row" href={site.cv} target="_blank" rel="noopener">
+              <span class="ledger-key">cv</span>
+              <span class="ledger-val">resume &middot; pdf</span>
+              <span class="ledger-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 
   <script is:inline>
     (() => {
-      const b = document.querySelector("[data-copy]");
-      if (!b || !navigator.clipboard) return;
-      b.hidden = false;
-      b.addEventListener("click", async () => {
+      const btn = document.querySelector("[data-copy]");
+      const status = document.querySelector("[data-copy-status]");
+      if (!btn || !navigator.clipboard) return;
+      btn.hidden = false;
+      let timer;
+      btn.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(b.dataset.copy);
-          b.textContent = "copied";
-          b.dataset.done = "";
-          setTimeout(() => { b.textContent = "copy address"; delete b.dataset.done; }, 2000);
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          btn.textContent = "copied";
+          btn.dataset.done = "";
+          if (status) status.textContent = "Email address copied to clipboard.";
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            btn.textContent = "copy address";
+            delete btn.dataset.done;
+            if (status) status.textContent = "";
+          }, 2000);
         } catch {}
       });
     })();
   </script>
 </Base>
+
+<style>
+  .contact {
+    padding: clamp(3.25rem, 9vh, 6rem) 0 clamp(4.5rem, 11vh, 6.5rem);
+  }
+
+  .contact-inner {
+    max-width: 44rem;
+  }
+
+  .contact-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.5rem;
+  }
+
+  .contact-note {
+    margin: 0;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--ink-faint);
+  }
+
+  .contact-hero {
+    margin-top: clamp(2.25rem, 6vh, 3.6rem);
+  }
+
+  .contact-address {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(2.45rem, 5.6vw, 3.9rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .contact-address a {
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 7px;
+    transition: color 0.22s ease, text-decoration-color 0.22s ease;
+  }
+
+  .contact-address a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .contact-sub {
+    margin-top: 0.75rem;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .contact-copy {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0.55rem 0;
+    font-family: var(--serif);
+    font-size: 0.96rem;
+    font-style: italic;
+    color: var(--ink-faint);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+
+  .contact-copy:hover,
+  .contact-copy[data-done] {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Unboxed hairline-ruled typographic directory */
+  .contact-ledger {
+    margin: clamp(2.75rem, 7vh, 4.25rem) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .ledger-item {
+    border-bottom: 1px solid var(--rule);
+    transition: border-color 0.22s ease;
+  }
+
+  .ledger-item:has(a.ledger-row:hover) {
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    min-height: 3.5rem;
+    padding: 0.95rem 0;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .ledger-key {
+    font-family: var(--serif);
+    font-size: 0.9rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+    color: var(--ink-faint);
+    transition: color 0.2s ease;
+  }
+
+  .ledger-val {
+    font-family: var(--serif);
+    font-size: 1.06rem;
+    font-style: italic;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+  }
+
+  .ledger-row--static .ledger-val {
+    color: var(--ink-soft);
+  }
+
+  .ledger-arrow {
+    font-size: 0.95rem;
+    color: var(--ink-faint);
+    transition: color 0.22s ease, transform 0.22s var(--ease);
+  }
+
+  a.ledger-row:hover .ledger-key,
+  a.ledger-row:hover .ledger-val,
+  a.ledger-row:hover .ledger-arrow {
+    color: var(--accent);
+  }
+
+  a.ledger-row:hover .ledger-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 600px) {
+    .ledger-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.15rem 1rem;
+      padding: 0.9rem 0;
+    }
+
+    .ledger-key {
+      grid-column: 1;
+    }
+
+    .ledger-val {
+      grid-column: 1;
+    }
+
+    .ledger-arrow {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+  }
+</style>
