@@ -74,6 +74,18 @@ function projectGlyphUri(slug: string): string {
       <path d="M 43.4 9.4 L 44.2 12 L 46.8 12.9 L 44.2 13.8 L 43.4 16.4 L 42.6 13.8 L 40 12.9 L 42.6 12 Z" fill="#d4a054"/>
       <circle cx="27.3" cy="16.1" r="2.5" fill="#d4a054"/>
     `,
+    "clinical-variant-calibration": `
+      <circle cx="28" cy="28" r="24" stroke="#8e7e6c" stroke-opacity="0.32" stroke-width="1.2"/>
+      <path d="M 17.5 43.7 A 16.1 16.1 0 0 0 38.5 43.7" stroke="#d4a054" stroke-opacity="0.6" stroke-width="1.35"/>
+      <line x1="28" y1="12.9" x2="28" y2="46.8" stroke="#baa994" stroke-opacity="0.58" stroke-width="1.35"/>
+      <line x1="21.3" y1="47" x2="34.7" y2="47" stroke="#baa994" stroke-opacity="0.58" stroke-width="1.35"/>
+      <line x1="12.3" y1="19.3" x2="43.7" y2="16" stroke="#d4a054" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M 13.4 19.2 L 9.5 32.5 M 13.4 19.2 L 17.4 32.5" stroke="#8e7e6c" stroke-opacity="0.4" stroke-width="1.1"/>
+      <path d="M 8.7 32.5 A 5.3 3.4 0 0 0 18.2 32.5 Z" stroke="#baa994" stroke-opacity="0.6" stroke-width="1.3"/>
+      <path d="M 42.6 16.1 L 38.6 29.4 M 42.6 16.1 L 46.5 29.4" stroke="#8e7e6c" stroke-opacity="0.4" stroke-width="1.1"/>
+      <path d="M 37.8 29.4 A 5.3 3.4 0 0 0 47.3 29.4 Z" stroke="#baa994" stroke-opacity="0.6" stroke-width="1.3"/>
+      <circle cx="28" cy="17.6" r="2.6" fill="#d4a054"/>
+    `,
     "garment-search": `
       <circle cx="28" cy="28" r="23.1" stroke="#baa994" stroke-opacity="0.56" stroke-width="1.35"/>
       <circle cx="28" cy="28" r="16.1" stroke="#8e7e6c" stroke-opacity="0.32" stroke-width="1.15"/>

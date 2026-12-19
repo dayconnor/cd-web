@@ -41,14 +41,21 @@ const dek = summary.replace(/^In progress\.\s*/, "");
 
 const shortTitles: Record<string, string> = {
   "polymarket-calibration": "Polymarket Calibration",
+  "clinical-variant-calibration": "Clinical Variant Calibration",
   "garment-search": "Garment Search",
   bioenergetics: "Thyroid and Metabolic Health",
   "power-outages": "Power Outages",
 };
 
-type GlyphKind = "polymarket-calibration" | "garment-search" | "bioenergetics" | "power-outages";
+type GlyphKind =
+  | "polymarket-calibration"
+  | "clinical-variant-calibration"
+  | "garment-search"
+  | "bioenergetics"
+  | "power-outages";
 const glyphKinds: Record<string, GlyphKind> = {
   "polymarket-calibration": "polymarket-calibration",
+  "clinical-variant-calibration": "clinical-variant-calibration",
   "garment-search": "garment-search",
   bioenergetics: "bioenergetics",
   "power-outages": "power-outages",

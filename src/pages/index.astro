@@ -20,21 +20,30 @@ const projects = await getProjects();
 
 const shortTitles: Record<string, string> = {
   "polymarket-calibration": "Polymarket Calibration",
+  "clinical-variant-calibration": "Clinical Variant Calibration",
   "garment-search": "Garment Search",
   bioenergetics: "Thyroid and Metabolic Health",
   "power-outages": "Power Outages",
 };
 
-type GlyphKind = "polymarket-calibration" | "garment-search" | "bioenergetics" | "power-outages";
+type GlyphKind =
+  | "polymarket-calibration"
+  | "clinical-variant-calibration"
+  | "garment-search"
+  | "bioenergetics"
+  | "power-outages";
 
 const glyphKinds: Record<string, GlyphKind> = {
   "polymarket-calibration": "polymarket-calibration",
+  "clinical-variant-calibration": "clinical-variant-calibration",
   "garment-search": "garment-search",
   bioenergetics: "bioenergetics",
   "power-outages": "power-outages",
 };
 
 const outcomes: Record<string, string> = {
+  "clinical-variant-calibration":
+    "11 models across 238 ClinVar variants; a $0 logistic baseline wins binary Brier (0.036), while low-cost flash APIs hit 0–6.7% VUS overconfidence.",
   "polymarket-calibration":
     "1.27B fills queried in DuckDB; prices are broadly calibrated, and departures fade under robustness checks.",
   "garment-search":
