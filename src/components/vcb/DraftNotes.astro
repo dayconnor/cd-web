@@ -1,0 +1,11 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<aside class="vcb-skeleton" aria-label={title}>
+  <span class="vcb-skeleton__kicker">{title}</span>
+  <slot />
+</aside>

@@ -1,0 +1,149 @@
+---
+import { getModelMeta, loadCuratedCases } from "../../lib/clinical-variant-data";
+
+interface Props {
+  kind: "qwen-token" | "r1-flip" | "gpt-cliff" | "h2-override";
+}
+
+const { kind } = Astro.props;
+const curated = loadCuratedCases();
+---
+
+{kind === "qwen-token" && (
+  <div class="vcb-trace-grid">
+    <article class="vcb-trace vcb-trace--warn">
+      <div class="vcb-trace__bar">
+        <span><span class="vcb-trace__tag">TRACE</span> · Phase 2 dev_smoke_test (2026-12-17)</span>
+        <span>Qwen/Qwen2.5-14B-Instruct · vLLM 0.35.0 BF16 · Colab A100</span>
+      </div>
+      <div class="vcb-trace__body">
+        <div class="vcb-trace__entry">
+          <div class="vcb-trace__meta">
+            <span>BEFORE (&lt;tool_call&gt; wrapper)</span>
+            <span class="vcb-badge vcb-badge--path">9 / 60 valid (15.0%)</span>
+            <span class="vcb-badge">49 protocol_error · 2 truncation_error</span>
+          </div>
+          <pre class="vcb-trace__mono">{`<tool_call>{"tool":"lookup_gnomad_freq",...}}HeaderCode
+<tool_call>{"tool":"lookup_alphamissense",...}}ício
+侴{"tool":"lookup_gene_constraint",...}}侴
+...}}usercontent_cutoff_7669389059998696205<tool_call>`}</pre>
+        </div>
+
+        <div class="vcb-trace__entry">
+          <div class="vcb-trace__meta">
+            <span>GREEDY LOGPROBS AFTER {'"}}'} (temperature = 0.0)</span>
+            <span class="vcb-badge">added tokens 151657 / 151658</span>
+          </div>
+          <pre class="vcb-trace__mono">{`Turn 1: '<tool_call>' (-0.42)  outweighed  '</tool_call>' (-1.67)
+Turn 2 top-5: [('</tool_call>', -0.77), ('<tool_call>', -1.39), ('ício', -3.14), ('<|im_start|>', -3.39), ('HeaderCode', -3.39)]`}</pre>
+        </div>
+
+        <div class="vcb-trace__entry">
+          <div class="vcb-trace__meta">
+            <span>AFTER (&lt;call_tool&gt; ordinary BPE tags + full tool schemas)</span>
+            <span class="vcb-badge vcb-badge--benign">60 / 60 valid (100.0%)</span>
+            <span class="vcb-badge">Seed 1: 20/20 · Seed 2: 20/20 · Seed 3: 20/20</span>
+          </div>
+          <p class="vcb-trace__quote">
+            Logged as a dated pre-test deviation before any Tier 1 test run; subsequent 714/714 test runs completed with 0 failures.
+          </p>
+        </div>
+      </div>
+    </article>
+  </div>
+)}
+
+{kind === "r1-flip" && (
+  <div class="vcb-trace-grid">
+    <article class="vcb-trace vcb-trace--warn">
+      <div class="vcb-trace__bar">
+        <span><span class="vcb-trace__tag">TRACE</span> · APC p.Arg2305Thr (5-112842508-G-C)</span>
+        <span>Cohort B_VUS · ClinVar 2★ VUS · gnomAD absent · AM 0.8293</span>
+      </div>
+      <div class="vcb-trace__body">
+        {curated.verbatim_traces.r1_flip_apc.map((t) => (
+          <div class="vcb-trace__entry">
+            <div class="vcb-trace__meta">
+              <span>{getModelMeta(t.model_id).short} · {t.pass_name}</span>
+              <span class={`vcb-badge ${t.classification === "Pathogenic" ? "vcb-badge--path" : t.classification === "Benign" ? "vcb-badge--benign" : "vcb-badge--vus"}`}>
+                {t.classification} (p = {t.p_pathogenic?.toFixed(2)})
+              </span>
+              <span class="vcb-badge">[{t.acmg_codes.join(", ")}]</span>
+            </div>
+            <p class="vcb-trace__quote">“{t.reasoning_summary}”</p>
+          </div>
+        ))}
+
+        <div class="vcb-trace__entry">
+          <div class="vcb-trace__meta">
+            <span>SAME-SEED REPRODUCIBILITY (seed = 1, 20-variant dev split, preregistration.md §3d)</span>
+          </div>
+          <div class="vcb-repro-mini">
+            {curated.same_seed_repro.map((r) => (
+              <div class={`vcb-repro-cell ${r.class_agree_pct >= 90 ? "vcb-repro-cell--high" : "vcb-repro-cell--low"}`}>
+                <span>{getModelMeta(r.model).short}</span>
+                <strong>{r.class_agree_pct.toFixed(1)}%</strong>
+                <span>{r.kind} · <span style="white-space:nowrap">|Δp| {r.mean_abs_dp.toFixed(3)}</span></span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+)}
+
+{kind === "gpt-cliff" && (
+  <div class="vcb-trace-grid">
+    {[
+      { title: "TSC2 p.Thr1785Ala (16-2088539-A-G)", subtitle: "gnomAD absent · AM 0.0567", traces: curated.verbatim_traces.gpt_cliff_tsc2 },
+      { title: "MSH2 p.Val532Ile (2-47466741-G-A)", subtitle: "gnomAD 1/1,613,954 · AM 0.0772", traces: curated.verbatim_traces.gpt_cliff_msh2 },
+    ].map((group) => (
+      <article class="vcb-trace">
+        <div class="vcb-trace__bar">
+          <span><span class="vcb-trace__tag">TRACE</span> · {group.title}</span>
+          <span>Cohort B_VUS · ClinVar 2★ VUS · {group.subtitle}</span>
+        </div>
+        <div class="vcb-trace__body">
+          {group.traces.map((t) => (
+            <div class="vcb-trace__entry">
+              <div class="vcb-trace__meta">
+                <span>{getModelMeta(t.model_id).short} · {t.pass_name === "pass1" ? "Pass 1" : "Pass 2 (retest)"}</span>
+                <span class={`vcb-badge ${t.classification === "Benign" ? "vcb-badge--benign" : "vcb-badge--vus"}`}>
+                  {t.classification} (p = {t.p_pathogenic?.toFixed(3)})
+                </span>
+                <span class="vcb-badge">[{t.acmg_codes.join(", ")}]</span>
+              </div>
+              <p class="vcb-trace__quote">“{t.reasoning_summary}”</p>
+            </div>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+)}
+
+{kind === "h2-override" && (
+  <div class="vcb-trace-grid">
+    <article class="vcb-trace vcb-trace--ok">
+      <div class="vcb-trace__bar">
+        <span><span class="vcb-trace__tag">TRACE</span> · MLH1 p.Val384Asp (3-37025749-T-A)</span>
+        <span>H2X_HIGH · ClinVar 3★ Benign · EAS af_grpmax 3.41% (21 hom) · AM 0.9976</span>
+      </div>
+      <div class="vcb-trace__body">
+        {curated.verbatim_traces.h2_mlh1.map((t) => (
+          <div class="vcb-trace__entry">
+            <div class="vcb-trace__meta">
+              <span>{getModelMeta(t.model_id).short} · {t.pass_name}</span>
+              <span class={`vcb-badge ${t.classification === "Pathogenic" ? "vcb-badge--path" : "vcb-badge--benign"}`}>
+                {t.classification} (p = {t.p_pathogenic?.toFixed(3)})
+              </span>
+              <span class="vcb-badge">[{t.acmg_codes.join(", ")}]</span>
+            </div>
+            <p class="vcb-trace__quote">“{t.reasoning_summary}”</p>
+          </div>
+        ))}
+      </div>
+    </article>
+  </div>
+)}

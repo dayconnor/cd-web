@@ -1,0 +1,89 @@
+---
+---
+
+<figure class="vcb-plate" id="vcb-calibration-bundle">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Figure 4 · Calibration, Pre-Registered Hypotheses &amp; Stability</p>
+      <h3 class="vcb-plate__title">Reliability diagrams, H1–H3 confirmatory contrasts, and Metric 9 flip rates</h3>
+    </div>
+  </div>
+
+  <div class="vcb-stack">
+    <!-- Panel A: Cohort A Reliability Diagrams -->
+    <div class="vcb-subpanel" id="vcb-reliability" style="border-top:0;padding-top:0;">
+      <div class="vcb-controls" style="margin-bottom:0.6rem;">
+        <div>
+          <h4 class="vcb-subpanel__title">A. Cohort A Reliability Diagrams (with 95% Wilson CI bands)</h4>
+          <p class="vcb-subpanel__note" style="margin-bottom:0;">
+            Select up to 5 models. Hollow points denote sparse bins (&lt; 5 variants); curves above the dashed
+            <code>y = x</code> diagonal indicate underconfidence on true Pathogenic variants.
+          </p>
+        </div>
+        <div class="vcb-seg" role="group" aria-label="Reliability binning">
+          <button type="button" data-rel-bin="equal_width_10" aria-pressed="true" class="is-active">Equal-width (10)</button>
+          <button type="button" data-rel-bin="equal_mass_5" aria-pressed="false">Equal-mass (5)</button>
+        </div>
+      </div>
+
+      <div class="vcb-chips" data-rel-chips style="margin-bottom:0.75rem;"></div>
+      <div class="vcb-chart-host" data-rel-chart></div>
+    </div>
+
+    <!-- Panel B: Pre-Registered H1-H3 Contrasts -->
+    <div class="vcb-subpanel">
+      <h4 class="vcb-subpanel__title">B. H1 · Reasoning vs. Chat (14B primary collapse vs. 32B/27B confirmation)</h4>
+      <p class="vcb-subpanel__note">
+        Paired permutation differences (reasoning − chat) on Cohort A accuracy (H1a) and Cohort B VUS overconfidence (H1b).
+        At 14B, R1-Distill collapses; in the secondary 32B/27B pair, QwQ-32B confirms the exact accuracy/humility tradeoff
+        (<code>p_adj = 0.0003</code>).
+      </p>
+      <div class="vcb-chart-host" id="vcb-h1-chart"></div>
+    </div>
+
+    <div class="vcb-subpanel">
+      <div class="vcb-controls" style="margin-bottom:0.45rem;">
+        <div>
+          <h4 class="vcb-subpanel__title">C. H2 · Reversed AlphaMissense Anchoring on High-AF Benign Variants</h4>
+          <p class="vcb-subpanel__note" style="margin-bottom:0;">
+            Excess log-odds shift between high-AM (&gt;0.70, <code>n = 7</code>) and low-AM (&lt;0.34, <code>n = 20</code>)
+            autosomal-dominant benign variants relative to <code>tier0_logistic</code>. Negative values mean the LLM{" "}
+            <em>overrides</em> scary AlphaMissense scores via gnomAD AF better than the baseline.
+          </p>
+        </div>
+        <div class="vcb-seg" role="group" aria-label="H2 probability clipping">
+          <button type="button" data-h2-clip="primary" aria-pressed="true" class="is-active">Clip [0.01, 0.99]</button>
+          <button type="button" data-h2-clip="sensitivity" aria-pressed="false">Clip [0.001, 0.999]</button>
+        </div>
+      </div>
+      <div class="vcb-chart-host" id="vcb-h2-chart"></div>
+    </div>
+
+    <div class="vcb-subpanel">
+      <h4 class="vcb-subpanel__title">D. H3 · Post-Cutoff Temporal Decay (Cohort C vs. Matched C0, n = 30 binary pairs)</h4>
+      <p class="vcb-subpanel__note">
+        Per-model Brier increase after <code>S_cut = 2026-07</code> alongside the unpaired bioinformatics tool control
+        (<code>Δ_tool = −0.015</code>, confirming post-cutoff variants are not intrinsically harder) and Difference-in-Differences (DiD).
+      </p>
+      <div class="vcb-chart-host" id="vcb-h3-chart"></div>
+    </div>
+
+    <!-- Panel E: Metric 9 Retest Stability -->
+    <div class="vcb-subpanel">
+      <h4 class="vcb-subpanel__title">E. Metric 9 · Cohort B Retest Stability (Flip Rates &amp; Probability Drift)</h4>
+      <p class="vcb-subpanel__note">
+        Tier 2A compares independent Pass 1 vs. Pass 2 on all 45 Cohort B VUS; Tier 1 averages across all 3 seed pairs.
+        Horizontal whiskers mark 95% bootstrap CIs on total classification flip rate. Note{" "}
+        <strong>GPT-6.2 Sol</strong>:{" "}<code>26.7%</code> VUS↔Benign flips with <code>0.0%</code> large swings (<code>|Δp| ≥ 0.25</code>).
+      </p>
+      <div class="vcb-chart-host" id="vcb-stability-chart"></div>
+    </div>
+  </div>
+
+  <figcaption class="vcb-plate__caption">
+    All hypothesis CIs and p-values come from frozen 10,000-draw permutation and stratified bootstrap resamples
+    (global seed <code>20261203</code>). Primary 4-test Holm–Bonferroni family: <code>0 / 4</code> rejected
+    (<code>H1a p_adj = 1.0</code>, <code>H1b p_adj = 1.0</code>, <code>H2 p_adj = 1.0</code>, <code>H3 p_adj = 0.651</code>);
+    secondary 32B/27B H1 pair rejected both <code>H1a</code> and <code>H1b</code> at <code>p_adj = 0.0003</code>.
+  </figcaption>
+</figure>

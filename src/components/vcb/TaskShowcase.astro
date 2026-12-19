@@ -1,0 +1,74 @@
+---
+import { loadCuratedCases } from "../../lib/clinical-variant-data";
+
+const { task_showcase } = loadCuratedCases();
+const sampleOutPretty = JSON.stringify(task_showcase.sample_output, null, 2);
+---
+
+<figure class="vcb-plate" id="task-showcase">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Specimen · Locked Task Interface</p>
+      <h3 class="vcb-plate__title">Exact 3-field prompt, 3 DuckDB tool JSONs, and 4-field Pydantic schema</h3>
+    </div>
+    <span class="vcb-badge">{task_showcase.gene_symbol} {task_showcase.hgvs_p} ({task_showcase.variant_id})</span>
+  </div>
+
+  <div class="vcb-task-grid">
+    <div class="vcb-task-panel">
+      <p class="vcb-task-panel__label">
+        <span>1. User Prompt (3 fields)</span>
+        <span class="vcb-task-panel__sub">prompts.py · no prior / label mix</span>
+      </p>
+      <pre class="vcb-code">{task_showcase.user_prompt}</pre>
+    </div>
+
+    <div class="vcb-task-panel">
+      <p class="vcb-task-panel__label">
+        <span>3. Pydantic Schema (extra="forbid")</span>
+        <span class="vcb-task-panel__sub">schema.py · VariantClassification</span>
+      </p>
+      <div class="vcb-schema-list">
+        <div class="vcb-schema-item"><code>classification</code>: <code>"Pathogenic" | "Benign" | "VUS"</code></div>
+        <div class="vcb-schema-item"><code>p_pathogenic</code>: finite float in <code>[0.0, 1.0]</code> (band coherence measured, not forced)</div>
+        <div class="vcb-schema-item"><code>acmg_codes</code>: list of canonical 28 Richards 2015 / ClinGen SVI codes</div>
+        <div class="vcb-schema-item"><code>reasoning_summary</code>: non-empty 2–3 sentence evidence synthesis</div>
+      </div>
+    </div>
+
+    <div class="vcb-task-panel vcb-task-panel--wide">
+      <p class="vcb-task-panel__label">
+        <span>2. Locked DuckDB Tool Responses (read-only, external access disabled)</span>
+        <span class="vcb-task-panel__sub">threshold-preserving sig-fig formatting</span>
+      </p>
+      <div class="vcb-tool-json-list">
+        <div>
+          <span class="vcb-tool-box__name">lookup_gnomad_freq("3", 37025749, "T", "A")</span>
+          <pre class="vcb-code">{task_showcase.tool_responses.lookup_gnomad_freq}</pre>
+        </div>
+        <div>
+          <span class="vcb-tool-box__name">lookup_alphamissense("3", 37025749, "T", "A")</span>
+          <pre class="vcb-code">{task_showcase.tool_responses.lookup_alphamissense}</pre>
+        </div>
+        <div>
+          <span class="vcb-tool-box__name">lookup_gene_constraint("MLH1")</span>
+          <pre class="vcb-code">{task_showcase.tool_responses.lookup_gene_constraint}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="vcb-task-panel vcb-task-panel--wide">
+      <p class="vcb-task-panel__label">
+        <span>Example Valid Output (claude-opus-5-5 · pass1)</span>
+        <span class="vcb-task-panel__sub">ClinVar 3★ Benign</span>
+      </p>
+      <pre class="vcb-code">{sampleOutPretty}</pre>
+    </div>
+  </div>
+
+  <figcaption class="vcb-plate__caption">
+    Every LLM—Tier 1 via shared <code>&lt;call_tool&gt;</code> XML tags and Tier 2 via native function calling—receives
+    identical prompt text and byte-identical JSON payloads from an in-memory DuckDB instance locked with
+    <code>SET enable_external_access = false</code> and <code>SET lock_configuration = true</code>.
+  </figcaption>
+</figure>

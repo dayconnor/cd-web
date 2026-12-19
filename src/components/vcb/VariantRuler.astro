@@ -1,0 +1,46 @@
+---
+import { loadCuratedCases } from "../../lib/clinical-variant-data";
+
+const curated = loadCuratedCases();
+---
+
+<figure class="vcb-plate" id="vcb-ruler">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Figure 1 · Interactive Variant Probability Ruler</p>
+      <h3 class="vcb-plate__title">How 11 models place the same clinical evidence on [0, 1]</h3>
+    </div>
+    <div class="vcb-seg" role="group" aria-label="Select curated variant case">
+      {curated.ruler_cases.map((c, idx) => (
+        <button
+          type="button"
+          data-ruler-case={c.id}
+          aria-pressed={idx === 0 ? "true" : "false"}
+          class={idx === 0 ? "is-active" : ""}
+        >
+          {c.tab_label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div data-ruler-meta></div>
+
+  <div class="vcb-preset-row">
+    <span>Show models:</span>
+    <button type="button" class="vcb-preset-btn is-active" data-ruler-preset="all">All 11</button>
+    <button type="button" class="vcb-preset-btn" data-ruler-preset="frontier-vs-open">Frontier vs. Open-Weights</button>
+    <button type="button" class="vcb-preset-btn" data-ruler-preset="tier0-tier2">Tier 0 + Tier 2 APIs</button>
+  </div>
+  <div class="vcb-chips" data-ruler-chips style="margin-bottom: 0.9rem;"></div>
+
+  <div class="vcb-chart-host" data-ruler-chart></div>
+  <div class="vcb-inspector" data-ruler-inspector aria-live="polite"></div>
+
+  <figcaption class="vcb-plate__caption">
+    <strong>Reading the ruler.</strong> The shaded region marks the ACMG Bayesian VUS interval
+    <code>(0.10, 0.90)</code>. Tier 1 local BF16 models plot all 3 sampling seeds connected by a spread bar;
+    Tier 2A frontier models on Cohort B (True VUS) plot Pass 1 (filled) and Pass 2 retest (hollow ring).
+    Hover or click any marker to inspect its verbatim ACMG codes and reasoning summary.
+  </figcaption>
+</figure>

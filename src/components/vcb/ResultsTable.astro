@@ -1,0 +1,152 @@
+---
+import {
+  getModelMeta,
+  loadBenchmarkResults,
+  loadCuratedCases,
+} from "../../lib/clinical-variant-data";
+
+const results = loadBenchmarkResults();
+const curated = loadCuratedCases();
+
+// Sort cleanly by Cohort A Brier ascending
+const rows = [...results.leaderboard].sort(
+  (a, b) => a.binary_a.brier.brier_score - b.binary_a.brier.brier_score,
+);
+
+const bestBrier = Math.min(...rows.map((r) => r.binary_a.brier.brier_score));
+const bestAuroc = Math.max(...rows.map((r) => r.binary_a.auroc));
+const bestVus = Math.min(...rows.map((r) => r.vus_b.worst_case.primary_rate));
+
+function pct(v: number, digits = 1): string {
+  return `${(v * 100).toFixed(digits)}%`;
+}
+
+function fmtCost(v: number): string {
+  if (v <= 0) return "$0";
+  return v < 0.01 ? `$${v.toFixed(5)}` : `$${v.toFixed(4)}`;
+}
+
+const gemCohortList = Object.entries(curated.gemini_failures_by_cohort)
+  .map(([cohort, counts]) => {
+    const parts = Object.entries(counts)
+      .map(([kind, n]) => `${n} ${kind}`)
+      .join(" + ");
+    return `${cohort}: ${parts}`;
+  })
+  .join("; ");
+---
+
+<figure class="vcb-plate" id="results-table-plate">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Table 1 · Complete Frozen Benchmark Metrics</p>
+      <h3 class="vcb-plate__title">All 11 evaluated models across Cohort A, Cohort B, coherence, failures, stability, and cost</h3>
+    </div>
+    <span class="vcb-badge">commit {results.metadata.eval_repo_commit.slice(0, 7)} · seed {results.metadata.global_seed}</span>
+  </div>
+
+  <div class="vcb-table-wrap">
+    <table class="vcb-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Brier ↓<br /><span style="font-size:0.68rem;opacity:0.75;">REL/RES</span></th>
+          <th>AUROC ↑<br /><span style="font-size:0.68rem;opacity:0.75;">95% CI</span></th>
+          <th>Acc (A) ↑<br /><span style="font-size:0.68rem;opacity:0.75;">Abst/Wr</span></th>
+          <th>VUS Over ↓<br /><span style="font-size:0.68rem;opacity:0.75;">↑P / ↓B</span></th>
+          <th>Coher.</th>
+          <th>Fails</th>
+          <th>Flip ↓<br /><span style="font-size:0.68rem;opacity:0.75;">|Δp|</span></th>
+          <th>$/var</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((e) => {
+          const meta = getModelMeta(e.model_id);
+          const isGem = e.model_id === "gemini-4-neon";
+          const b = e.binary_a.brier;
+          const acc = e.binary_a.accuracy;
+          const vwc = e.vus_b.worst_case;
+          const vvo = e.vus_b.valid_only;
+          const rt = e.retest_stability;
+          const flipRate = rt
+            ? (rt.classification_flip_rate ?? rt.mean_classification_flip_rate ?? null)
+            : null;
+          const absDp = rt ? (rt.mean_abs_prob_diff ?? null) : null;
+
+          return (
+            <tr>
+              <td>
+                <strong>{meta.short}</strong>
+                {isGem && <sup>†</sup>}
+                <span class="vcb-table__tier">{meta.tierLabel}</span>
+              </td>
+              <td>
+                <span class={Math.abs(b.brier_score - bestBrier) < 1e-6 ? "vcb-table__best" : ""}>
+                  {b.brier_score.toFixed(4)}
+                </span>
+                <span class="vcb-table__sub">
+                  {b.reliability.toFixed(2)}/{b.resolution.toFixed(2)}
+                </span>
+              </td>
+              <td>
+                <span class={Math.abs(e.binary_a.auroc - bestAuroc) < 1e-6 ? "vcb-table__best" : ""}>
+                  {e.binary_a.auroc.toFixed(3)}
+                </span>
+                <span class="vcb-table__sub">
+                  {e.binary_a.auroc_ci_95[0].toFixed(2)}–{e.binary_a.auroc_ci_95[1].toFixed(2)}
+                </span>
+              </td>
+              <td>
+                {pct(acc.accuracy, 1)}
+                <span class="vcb-table__sub">
+                  {pct(acc.abstention_rate, 0)}/{pct(acc.wrong_class_rate, 0)}
+                </span>
+              </td>
+              <td>
+                <span class={Math.abs(vwc.primary_rate - bestVus) < 1e-6 ? "vcb-table__best" : ""}>
+                  {pct(vwc.primary_rate, 1)}
+                </span>
+                <span class="vcb-table__sub">
+                  ↑{pct(vwc.primary_upper_tail_rate, 0)}/↓{pct(vwc.primary_lower_tail_rate, 0)}
+                </span>
+                {Math.abs(vwc.primary_rate - vvo.primary_rate) > 1e-4 && (
+                  <span class="vcb-table__sub">vo {pct(vvo.primary_rate, 1)}</span>
+                )}
+              </td>
+              <td>{pct(e.coherence.coherence_rate, 1)}</td>
+              <td>
+                <span class={e.failures.failure_rate >= 0.05 ? "vcb-table__warn" : ""}>
+                  {pct(e.failures.failure_rate, 1)}
+                </span>
+                <span class="vcb-table__sub">
+                  {e.failures.failed_units}/{e.failures.total_units}
+                </span>
+              </td>
+              <td>
+                {flipRate !== null ? pct(flipRate, 1) : "—"}
+                {absDp !== null && <span class="vcb-table__sub">{absDp.toFixed(3)}</span>}
+              </td>
+              <td>
+                {fmtCost(e.cost.cost_per_variant_usd)}
+                <span class="vcb-table__sub">
+                  {e.cost.api_cost_usd > 0 ? `$${e.cost.api_cost_usd.toFixed(2)}` : e.tier === "tier1" ? "A100" : "local"}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vcb-footnote">
+    <sup>†</sup><strong>Worst-case failure penalty on <code>gemini-4-neon</code>:</strong> Running on Gemini Flex
+    transport (<code>serviceTier="flex"</code>) resulted in <strong>16 / 238 (6.7%)</strong> failed units—specifically{" "}
+    <strong>13 Flex <code>api_error</code>s</strong> and <strong>3 <code>token_cap_error</code>s</strong> ({gemCohortList}).
+    Under pre-registered worst-case scoring, failed Cohort A units receive maximum error penalty and failed Cohort B units
+    count as overconfident, lifting <code>gemini-4-neon</code>'s Cohort B VUS overconfidence from <code>11.6%</code>{" "}
+    (valid-only, <code>n = 43</code>) to <code>15.6%</code> (worst-case, <code>n = 45</code>) and depressing its Cohort A
+    Brier (<code>0.1024</code>) and AUROC (<code>0.8474</code>) relative to its valid responses.
+  </p>
+</figure>

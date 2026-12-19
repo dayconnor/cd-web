@@ -1,0 +1,24 @@
+---
+import "../../styles/clinical-variant.css";
+import { loadBenchmarkResults, loadCuratedCases } from "../../lib/clinical-variant-data";
+
+const results = loadBenchmarkResults();
+const curated = loadCuratedCases();
+
+// Strip trace_explorer (not needed client-side) to keep embedded HTML payload lean
+const slimResults = {
+  metadata: results.metadata,
+  leaderboard: results.leaderboard,
+  cost_frontier: results.cost_frontier,
+  hypotheses: results.hypotheses,
+};
+
+const resultsJson = JSON.stringify(slimResults).replace(/</g, "\\u003c");
+const curatedJson = JSON.stringify(curated).replace(/</g, "\\u003c");
+---
+
+<script id="vcb-benchmark-data" type="application/json" is:inline set:html={resultsJson} />
+<script id="vcb-curated-data" type="application/json" is:inline set:html={curatedJson} />
+<script>
+  import "../../scripts/clinical-variant-figures";
+</script>
