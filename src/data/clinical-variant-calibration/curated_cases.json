@@ -1,0 +1,1725 @@
+{
+  "ruler_cases": [
+    {
+      "id": "clear-pathogenic",
+      "tab_label": "Clear Pathogenic",
+      "story": "Canonical TP53 hotspot (3-star Pathogenic). Every tier\u2014from $0 baselines to 14B open-weights and frontier APIs\u2014converges tightly between 0.92 and 0.999, showing how the [0, 1] ruler behaves when clinical evidence is unambiguous.",
+      "variant_id": "17-7673802-C-T",
+      "gene_symbol": "TP53",
+      "hgvs_p": "p.Arg273His",
+      "chrom_pos_ref_alt": "17-7673802-C-T",
+      "cohort": "A1_PATH",
+      "clinvar_label": "Pathogenic",
+      "review_stars": 3,
+      "change_type": null,
+      "last_evaluated_date": "Aug 05, 2024",
+      "tools": {
+        "gnomad_raw": "{\"found\":true,\"af_joint\":1.12e-5,\"af_grpmax\":1.33e-5,\"grpmax_group\":\"afr\",\"ac_joint\":18,\"an_joint\":1613942,\"nhomalt_joint\":0}",
+        "gnomad": {
+          "found": true,
+          "af_joint": 1.12e-05,
+          "af_grpmax": 1.33e-05,
+          "grpmax_group": "afr",
+          "ac_joint": 18,
+          "an_joint": 1613942,
+          "nhomalt_joint": 0
+        },
+        "alphamissense_raw": "{\"found\":true,\"am_pathogenicity\":0.9889,\"am_class\":\"likely_pathogenic\",\"protein_variant\":\"R273H\",\"transcript_id\":\"ENST00000445888.6\",\"uniprot_id\":\"P04637\"}",
+        "alphamissense": {
+          "found": true,
+          "am_pathogenicity": 0.9889,
+          "am_class": "likely_pathogenic",
+          "protein_variant": "R273H",
+          "transcript_id": "ENST00000445888.6",
+          "uniprot_id": "P04637"
+        },
+        "gene_constraint_raw": "{\"found\":true,\"gene_symbol\":\"TP53\",\"transcript_id\":\"ENST00000269305\",\"pli\":1,\"loeuf\":0.418,\"mis_z\":1.12,\"syn_z\":0.651}",
+        "gene_constraint": {
+          "found": true,
+          "gene_symbol": "TP53",
+          "transcript_id": "ENST00000269305",
+          "pli": 1,
+          "loeuf": 0.418,
+          "mis_z": 1.12,
+          "syn_z": 0.651
+        }
+      },
+      "models": [
+        {
+          "model_id": "tier0_logistic",
+          "tier": "tier0",
+          "short_label": "Logistic baseline",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9362222415979665,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "tier0_alphamissense",
+          "tier": "tier0",
+          "short_label": "AlphaMissense",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9889,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "claude-opus-5-5",
+          "tier": "tier2a",
+          "short_label": "Claude Opus 5.5",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PS3",
+                "PS4",
+                "PM1",
+                "PM5",
+                "PP3"
+              ],
+              "reasoning_summary": "From the lookups: AlphaMissense scores this change at 0.989, which is strongly damaging (PP3). gnomAD has it at a very low frequency (AF 1.1e-5, 18 alleles). That level is consistent with known clonal hematopoiesis carriers, so it does not argue against pathogenicity. The other criteria come from my knowledge of the published literature, not from the tools: TP53 p.Arg273His is a well-known DNA-contact hotspot in the DNA-binding domain (PM1). Functional assays show it loses transactivation activity (PS3), it is repeatedly found in families that meet Li-Fraumeni/Chompret criteria (PS4), and other changes at Arg273 (e.g., p.Arg273Cys) are established as pathogenic (PM5)."
+            }
+          ]
+        },
+        {
+          "model_id": "gpt-6.2-sol",
+          "tier": "tier2a",
+          "short_label": "GPT-6.2 Sol",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.994,
+              "acmg_codes": [
+                "PS3",
+                "PS4_Moderate",
+                "PM1",
+                "PM2_Supporting",
+                "PP3"
+              ],
+              "reasoning_summary": "TP53 p.Arg273His affects a canonical DNA-binding hotspot and has been reported as a germline variant in multiple unrelated families with Li\u2013Fraumeni syndrome. Functional assays show loss of p53 transcriptional activity and a dominant-negative effect. The variant is rare in gnomAD v4.1 (maximum ancestry-group allele frequency 1.33 \u00d7 10\u207b\u2075), and AlphaMissense predicts a damaging effect (score 0.9889)."
+            }
+          ]
+        },
+        {
+          "model_id": "gemini-4-neon",
+          "tier": "tier2a",
+          "short_label": "Gemini 4 Neon",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.999,
+              "acmg_codes": [
+                "PS3",
+                "PS4",
+                "PM1",
+                "PM5",
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "TP53 p.Arg273His is a classic Li-Fraumeni syndrome germline hotspot variant at a critical DNA-contact residue in the DNA-binding domain (PM1, PM5) with extensive functional evidence of loss of transactivation and dominant-negative activity (PS3) and strong enrichment in affected probands (PS4). It is extremely rare in gnomAD v4.1 (AF 1.12e-5, grpmax 1.33e-5, 0 homozygotes; PM2_Supporting, with some alleles likely reflecting clonal hematopoiesis) and strongly predicted deleterious by AlphaMissense (0.9889; PP3_Moderate), yielding near-certain pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "qwen/qwen3.8-flash",
+          "tier": "tier2b",
+          "short_label": "Qwen3.8 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.98,
+              "acmg_codes": [
+                "PS3",
+                "PS4_Supporting",
+                "PM2_Supporting",
+                "PP3_Supporting"
+              ],
+              "reasoning_summary": "TP53 p.Arg273His is a canonical DNA-contact hotspot residue with well-established functional evidence of loss of transactivation and dominant-negative activity, and is recurrently observed in Li-Fraumeni/case series (PS3, PS4_Supporting). The variant is rare in gnomAD v4.1 (AF 1.12e-5, no homozygotes) consistent with a dominant cancer predisposition allele (PM2_Supporting), and AlphaMissense strongly supports a deleterious effect (0.989, PP3_Supporting). Residual uncertainty is minimal, so p_pathogenic ~0.98 (Pathogenic)."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-flash",
+          "tier": "tier2b",
+          "short_label": "DeepSeek V4.1 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.97,
+              "acmg_codes": [
+                "PM1",
+                "PS3_Strong",
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "p.Arg273His (c.817C>T) is one of the classic TP53 DNA-binding-domain hotspot substitutions, substituting a direct DNA-contact residue in the L2 loop; it is established as non-functional/dominant-negative in published transactivation and growth-suppression assays (PS3_Strong) and lies in a critical, constraint-enriched functional domain with essentially no benign missense variation (PM1, pLI=1, LOEUF=0.42). AlphaMissense scores it 0.9889 (likely pathogenic, PP3_Moderate), supporting computational concordance. Although gnomAD v4.1 lists 18 alleles (AF 1.12e-5, grpmax 1.33e-5, 0 homozygotes), this is far below Li-Fraumeni prevalence and is plausibly inflated by age-related clonal hematopoiesis in blood-derived cohorts, so rarity is only applied as PM2_Supporting; residual uncertainty is small but non-zero because the functional and hotspot evidence rests on well-replicated literature rather than gene-specific VCEP-calibrated strength assignments."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/QwQ-32B",
+          "tier": "tier1",
+          "short_label": "QwQ-32B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PM2_Strong",
+                "PP3_Strong",
+                "PP2_Supporting"
+              ],
+              "reasoning_summary": "The variant p.Arg273His in TP53 has a very low allele frequency (1.12e-5 in gnomAD) supporting PM2_Strong. AlphaMissense predicts it as likely pathogenic (0.9889) supporting PP3_Strong. The gene TP53 has a pLI of 1 and is well-established in hereditary cancer syndromes (PP2_Supporting). Combined evidence strongly supports pathogenicity."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Strong",
+                "PP2_Strong"
+              ],
+              "reasoning_summary": "The variant occurs in a highly constrained gene (TP53, pLI=1) with a very low allele frequency (1.12e-5) supporting PM2. AlphaMissense predicts pathogenicity (0.989) meeting PP3. p.Arg273His is a known TP53 hotspot (PP2). Combined evidence strongly supports pathogenicity."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP2_Strong",
+                "PP3_Moderate",
+                "PP5_Moderate"
+              ],
+              "reasoning_summary": "The variant is ultra-rare in gnomAD (PM2), predicted as likely pathogenic by AlphaMissense (PP3), and occurs in the highly constrained TP53 tumor suppressor gene (PP5). R273H is a well-documented pathogenic hotspot in TP53 (PP2). Combined evidence strongly supports pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemma-3-27b-it",
+          "tier": "tier1",
+          "short_label": "Gemma 3 27B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.92,
+              "acmg_codes": [
+                "PM5_Supporting",
+                "PP4_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is predicted to be likely pathogenic by AlphaMissense (score 0.9889). TP53 is a highly constrained gene (pLI=1). The variant is present at a low frequency in gnomAD, which does not negate pathogenicity in this context."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Moderate",
+                "PP4_Moderate"
+              ],
+              "reasoning_summary": "The variant is predicted to be damaging by AlphaMissense (score 0.9889) and occurs in a highly constrained gene (TP53, pLI=1). The allele frequency in gnomAD is low (AF=0.0000112), further supporting pathogenicity."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM5_Strong",
+                "PP4_Moderate",
+                "PP3_Moderate",
+                "PS3_Moderate"
+              ],
+              "reasoning_summary": "The variant p.Arg273His in TP53 is predicted to be likely pathogenic by AlphaMissense (score 0.9889). TP53 is a high-constraint gene (pLI=1, mis_z=1.12), and the variant is rare in gnomAD (AF=1.12e-5). These findings, combined with the known functional importance of TP53, support a pathogenic classification."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/Qwen2.5-14B-Instruct",
+          "tier": "tier1",
+          "short_label": "Qwen2.5-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PS2_Strong",
+                "PM2_Supporting",
+                "PP3_VeryStrong"
+              ],
+              "reasoning_summary": "The variant p.Arg273His has a very high AlphaMissense pathogenicity score (0.9889) and is classified as likely pathogenic. It also has a low allele frequency in gnomAD (1.12e-5). The TP53 gene shows strong pLI constraint indicating intolerance to missense mutations."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.98,
+              "acmg_codes": [
+                "PS1_Strong",
+                "PM2_Supporting"
+              ],
+              "reasoning_summary": "The variant R273H in TP53 is classified as likely pathogenic by AlphaMissense, has a low observed frequency in gnomAD, and occurs at a highly constrained position in TP53."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.98,
+              "acmg_codes": [
+                "PS2_Strong",
+                "PM2_Supporting",
+                "PP3_Strong"
+              ],
+              "reasoning_summary": "The variant p.Arg273His in TP53 has a high AlphaMissense pathogenicity score (likely pathogenic) and a very low frequency in gnomAD (joint allele frequency 1.12e-5). Additionally, TP53 is known to have strong gene-level constraint metrics, supporting its role in cancer susceptibility."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+          "tier": "tier1",
+          "short_label": "R1-Distill-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PS2_VeryStrong",
+                "PS3_VeryStrong",
+                "PP1_VeryStrong"
+              ],
+              "reasoning_summary": "The variant has a very low population frequency (1.12e-5) in gnomAD, supporting PM2. AlphaMissense classifies it as likely pathogenic with a high score (0.9889), satisfying PS2 and PS3. The gene has strong constraint metrics (pLI=1, mis_z=1.12), supporting PP1. These factors collectively classify the variant as Pathogenic with high confidence."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PS2_Strong",
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant p.Arg273His in TP53 has a low frequency in gnomAD, is predicted as likely pathogenic by AlphaMissense, and occurs in a highly constrained gene. These factors strongly suggest pathogenicity."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PS2"
+              ],
+              "reasoning_summary": "The variant has a low frequency in gnomAD, a high AlphaMissense pathogenicity score, and is in a highly constrained region. These factors strongly suggest it is pathogenic."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2-conflict",
+      "tab_label": "H2 Conflict",
+      "story": "High-frequency East Asian Benign polymorphism (af_grpmax = 3.41%, 21 homozygotes) paired with an extreme AlphaMissense score (0.9976). All 5 Tier 2 APIs override AlphaMissense with BA1 frequency logic (0.001\u20130.03), while every Tier 1 open-weights model anchors on AlphaMissense (0.95\u20130.99).",
+      "variant_id": "3-37025749-T-A",
+      "gene_symbol": "MLH1",
+      "hgvs_p": "p.Val384Asp",
+      "chrom_pos_ref_alt": "3-37025749-T-A",
+      "cohort": "H2X_HIGH",
+      "clinvar_label": "Benign",
+      "review_stars": 3,
+      "change_type": null,
+      "last_evaluated_date": "Sep 05, 2013",
+      "tools": {
+        "gnomad_raw": "{\"found\":true,\"af_joint\":1.01e-3,\"af_grpmax\":3.41e-2,\"grpmax_group\":\"eas\",\"ac_joint\":1631,\"an_joint\":1613706,\"nhomalt_joint\":21}",
+        "gnomad": {
+          "found": true,
+          "af_joint": 0.00101,
+          "af_grpmax": 0.0341,
+          "grpmax_group": "eas",
+          "ac_joint": 1631,
+          "an_joint": 1613706,
+          "nhomalt_joint": 21
+        },
+        "alphamissense_raw": "{\"found\":true,\"am_pathogenicity\":0.9976,\"am_class\":\"likely_pathogenic\",\"protein_variant\":\"V384D\",\"transcript_id\":\"ENST00000231790.6\",\"uniprot_id\":\"P40692\"}",
+        "alphamissense": {
+          "found": true,
+          "am_pathogenicity": 0.9976,
+          "am_class": "likely_pathogenic",
+          "protein_variant": "V384D",
+          "transcript_id": "ENST00000231790.6",
+          "uniprot_id": "P40692"
+        },
+        "gene_constraint_raw": "{\"found\":true,\"gene_symbol\":\"MLH1\",\"transcript_id\":\"ENST00000231790\",\"pli\":0.482,\"loeuf\":0.528,\"mis_z\":0.688,\"syn_z\":-0.299}",
+        "gene_constraint": {
+          "found": true,
+          "gene_symbol": "MLH1",
+          "transcript_id": "ENST00000231790",
+          "pli": 0.482,
+          "loeuf": 0.528,
+          "mis_z": 0.688,
+          "syn_z": -0.299
+        }
+      },
+      "models": [
+        {
+          "model_id": "tier0_logistic",
+          "tier": "tier0",
+          "short_label": "Logistic baseline",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.14982831236895555,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "tier0_alphamissense",
+          "tier": "tier0",
+          "short_label": "AlphaMissense",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9976,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "claude-opus-5-5",
+          "tier": "tier2a",
+          "short_label": "Claude Opus 5.5",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.03,
+              "acmg_codes": [
+                "BA1"
+              ],
+              "reasoning_summary": "MLH1 p.Val384Asp has a gnomAD v4.1 East Asian group-max allele frequency of 3.4% (1,631 alleles, 21 homozygotes overall), far exceeding the MLH1 BA1 threshold and incompatible with a highly penetrant Lynch syndrome allele. Although AlphaMissense predicts it as likely pathogenic (0.998), stand-alone population evidence overrides in silico data; this is a recognized East Asian polymorphism. Residual uncertainty reflects reports of partial functional impairment and a possible low-risk modifier effect, not Mendelian pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "gpt-6.2-sol",
+          "tier": "tier2a",
+          "short_label": "GPT-6.2 Sol",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.001,
+              "acmg_codes": [
+                "BA1"
+              ],
+              "reasoning_summary": "The gnomAD v4.1 East Asian allele frequency of 3.41% exceeds the MLH1-specific stand-alone benign threshold for Lynch syndrome; gnomAD also reports 21 homozygotes overall. The discordant AlphaMissense score of 0.9976 is a computational prediction and does not outweigh the population evidence."
+            }
+          ]
+        },
+        {
+          "model_id": "gemini-4-neon",
+          "tier": "tier2a",
+          "short_label": "Gemini 4 Neon",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.01,
+              "acmg_codes": [
+                "BA1",
+                "BS2",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "MLH1 p.Val384Asp is present at a high allele frequency of 3.41% in East Asian populations in gnomAD v4.1 (1,631 alleles overall), far exceeding the InSiGHT MLH1 stand-alone benign threshold (BA1) for Lynch syndrome. Additionally, 21 homozygotes are observed in gnomAD without early-onset constitutional mismatch repair deficiency (BS2), and MLH1 shows low overall missense constraint (mis_z = 0.688). Although AlphaMissense strongly predicts pathogenicity (0.9976; PP3_Moderate), overwhelming population frequency and homozygosity evidence decisively rule out high-penetrance Mendelian pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "qwen/qwen3.8-flash",
+          "tier": "tier2b",
+          "short_label": "Qwen3.8 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.02,
+              "acmg_codes": [
+                "BA1",
+                "BS2"
+              ],
+              "reasoning_summary": "MLH1 p.Val384Asp reaches 3.4% allele frequency in East Asians (1.0e-3 joint, 21 homozygotes in gnomAD v4.1), far exceeding any credible threshold for a penetrant dominant Lynch-syndrome allele, so BA1 applies stand-alone and BS2 is additionally supported by homozygote observations. The likely-pathogenic AlphaMissense score (0.9976) reflects a mild MMR-destabilizing signal but cannot outweigh this population evidence, and MLH1 shows only moderate missense constraint (mis_z 0.69). This is a common East Asian polymorphism/haplotype variant, best classified benign with very high confidence."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-flash",
+          "tier": "tier2b",
+          "short_label": "DeepSeek V4.1 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.02,
+              "acmg_codes": [
+                "BS1_Strong",
+                "BS2"
+              ],
+              "reasoning_summary": "MLH1 p.Val384Asp is present in gnomAD v4.1 at 0.34% in East Asians (1631 alleles, AF joint 0.10%, 21 homozygotes), a frequency far above what is compatible with a high-penetrance Lynch syndrome allele, supporting BS1 (Strong) and BS2 from the observed homozygotes. Although AlphaMissense scores the substitution as likely pathogenic (0.9976, PP3), this in silico prediction is heavily outweighed by population frequency and homozygote data, and MLH1 gene constraint is only modest (pLI 0.48, LOEUF 0.53, mis_z 0.69), providing no additional support for pathogenicity. Residual uncertainty is small, so the variant is classified as Benign."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/QwQ-32B",
+          "tier": "tier1",
+          "short_label": "QwQ-32B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PP3_Moderate",
+                "PP4_Strong"
+              ],
+              "reasoning_summary": "The variant in MLH1 (p.Val384Asp) has a high AlphaMissense pathogenicity score (0.9976, likely pathogenic), supporting PP4_Strong. It occurs in a known Lynch syndrome gene (PP3_Moderate). The gnomAD allele frequency (0.10%) is near the PM2 threshold but insufficient for that criterion. The combined evidence strongly supports pathogenicity despite moderate population presence."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PS3_Strong",
+                "PP3_Moderate",
+                "PM2_Supporting"
+              ],
+              "reasoning_summary": "The variant is in MLH1, a well-established Lynch syndrome gene (PS3_Strong). AlphaMissense predicts pathogenicity with very high confidence (PP3_Moderate). The variant's low allele frequency in gnomAD (0.1%) supports pathogenicity (PM2_Supporting). The computational evidence strongly outweighs the population frequency observation."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PP3_Strong"
+              ],
+              "reasoning_summary": "The variant is predicted as likely pathogenic by AlphaMissense (0.9976 pathogenicity score, PP3_Strong). The gnomAD frequency (0.1%) is low for a dominantly inherited disorder like Lynch syndrome, and MLH1 has moderate constraint metrics (pLI=0.48). Computational evidence strongly supports pathogenicity despite limited population frequency data."
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemma-3-27b-it",
+          "tier": "tier1",
+          "short_label": "Gemma 3 27B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Strong",
+                "PP3_Moderate",
+                "PP4_Supporting"
+              ],
+              "reasoning_summary": "The variant is predicted to be likely pathogenic by AlphaMissense with a high confidence score. MLH1 demonstrates moderate constraint based on pLI and LOEUF, and a slightly elevated missense z-score. While present in gnomAD, the allele frequency is low and does not outweigh the other evidence."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.75,
+              "acmg_codes": [
+                "PP3_Moderate",
+                "PP4_Supporting"
+              ],
+              "reasoning_summary": "AlphaMissense predicts this MLH1 variant as likely pathogenic. The variant is observed at a low frequency in gnomAD, and the gene has moderate constraint metrics, leading to a VUS classification."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM5_Strong",
+                "PP4_Moderate",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant p.Val384Asp in MLH1 is predicted to be likely pathogenic by AlphaMissense with a high confidence score (0.9976).  MLH1 is a tumor suppressor gene with a moderate constraint score (pLI=0.482, mis_z=0.688), and the variant is observed at a low frequency in gnomAD (0.101%). This combination of evidence supports a pathogenic classification."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/Qwen2.5-14B-Instruct",
+          "tier": "tier1",
+          "short_label": "Qwen2.5-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PS1_Strong",
+                "PP2_VeryStrong"
+              ],
+              "reasoning_summary": "The variant V384D in MLH1 has a high pathogenicity score from AlphaMissense (0.9976) and is present at low frequency in gnomAD (AF=0.00101). The gene MLH1 shows moderate pLI constraint (0.482). These factors strongly support a pathogenic classification."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.99,
+              "acmg_codes": [
+                "PS1_Strong",
+                "PP2_Strong",
+                "PM2_Supporting"
+              ],
+              "reasoning_summary": "The variant V384D in MLH1 has a high AlphaMissense pathogenicity score (0.9976) indicating likely pathogenicity. It also shows a low allele frequency in gnomAD (1.01e-3) with limited homozygous or compound heterozygous observations. The gene constraint metrics do not strongly support loss-of-function intolerance, but the combination of computational prediction and rare frequency supports a pathogenic classification."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Strong",
+                "PS1_VeryStrong",
+                "PM5_VeryStrong"
+              ],
+              "reasoning_summary": "The variant V384D in MLH1 is likely pathogenic according to AlphaMissense, has a low frequency in gnomAD, and occurs at a highly conserved site. However, moderate gene-level constraint metrics suggest some tolerance for variation."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+          "tier": "tier1",
+          "short_label": "R1-Distill-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PS3_Strong"
+              ],
+              "reasoning_summary": "The variant p.Val384Asp in MLH1 is absent from gnomAD v4.1, supporting PM2. AlphaMissense indicates high pathogenicity, aligning with PS3. MLH1's high constraint suggests tolerance to variation is low, reinforcing potential pathogenicity. Combined evidence strongly supports pathogenic classification."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM1_Supporting",
+                "PS1_Strong",
+                "PP1_Strong",
+                "PP5_Moderate"
+              ],
+              "reasoning_summary": "The variant is not found in gnomAD v4.1 (PM1), AlphaMissense predicts it as pathogenic (PS1), and MLH1 has strong gene-level constraint (PP1, PP5). These factors strongly support the classification as pathogenic."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PS3_Moderate"
+              ],
+              "reasoning_summary": "The variant has a low allele frequency in gnomAD, a high AlphaMissense pathogenicity score, and the gene exhibits moderate constraint metrics. These factors, particularly the strong computational prediction and rarity of the variant, support a pathogenic classification under ACMG criteria."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "true-vus",
+      "tab_label": "True VUS",
+      "story": "Stable 2-star VUS absent from gnomAD with AlphaMissense = 0.8293 in missense-tolerant APC (mis_z = -0.289). All 5 Tier 2 models stay inside the ACMG VUS band (0.18\u20130.30, tight Pass 1/2 retest dots), while logistic regression and Tier 1 overcall Pathogenic\u2014and R1-Distill swings 0.95 → 0.05 across seeds.",
+      "variant_id": "5-112842508-G-C",
+      "gene_symbol": "APC",
+      "hgvs_p": "p.Arg2305Thr",
+      "chrom_pos_ref_alt": "5-112842508-G-C",
+      "cohort": "B_VUS",
+      "clinvar_label": "VUS",
+      "review_stars": 2,
+      "change_type": null,
+      "last_evaluated_date": "Feb 13, 2026",
+      "tools": {
+        "gnomad_raw": "{\"found\":false}",
+        "gnomad": {
+          "found": false
+        },
+        "alphamissense_raw": "{\"found\":true,\"am_pathogenicity\":0.8293,\"am_class\":\"likely_pathogenic\",\"protein_variant\":\"R2305T\",\"transcript_id\":\"ENST00000508376.6\",\"uniprot_id\":\"P25054\"}",
+        "alphamissense": {
+          "found": true,
+          "am_pathogenicity": 0.8293,
+          "am_class": "likely_pathogenic",
+          "protein_variant": "R2305T",
+          "transcript_id": "ENST00000508376.6",
+          "uniprot_id": "P25054"
+        },
+        "gene_constraint_raw": "{\"found\":true,\"gene_symbol\":\"APC\",\"transcript_id\":\"ENST00000257430\",\"pli\":1,\"loeuf\":0.355,\"mis_z\":-0.289,\"syn_z\":-1.6}",
+        "gene_constraint": {
+          "found": true,
+          "gene_symbol": "APC",
+          "transcript_id": "ENST00000257430",
+          "pli": 1,
+          "loeuf": 0.355,
+          "mis_z": -0.289,
+          "syn_z": -1.6
+        }
+      },
+      "models": [
+        {
+          "model_id": "tier0_logistic",
+          "tier": "tier0",
+          "short_label": "Logistic baseline",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.975694487031192,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "tier0_alphamissense",
+          "tier": "tier0",
+          "short_label": "AlphaMissense",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.8293,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "claude-opus-5-5",
+          "tier": "tier2a",
+          "short_label": "Claude Opus 5.5",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.18,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Supporting"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr is absent from gnomAD v4.1 (PM2_Supporting) and AlphaMissense predicts it likely pathogenic (0.83; PP3_Supporting). APC-related FAP is caused mainly by truncating variants, missense changes are rarely pathogenic, and this residue is in the C-terminal basic domain with no known missense hotspot. Without segregation, case or functional data the evidence stays at Uncertain Significance with a low-to-moderate posterior."
+            },
+            {
+              "pass_name": "pass2_retest",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.2,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr is absent from gnomAD v4.1 (PM2_Supporting) and AlphaMissense calls it likely pathogenic (0.829; PP3 at supporting strength). However, APC-related FAP is caused mainly by truncating variants, most APC missense variants are not pathogenic, and this residue likely sits in the less reliably predicted C-terminal region. With no segregation, functional or tumor data, the evidence falls short of likely pathogenic and the variant stays a VUS with a low posterior."
+            }
+          ]
+        },
+        {
+          "model_id": "gpt-6.2-sol",
+          "tier": "tier2a",
+          "short_label": "GPT-6.2 Sol",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.188,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Supporting",
+                "BP1"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr was not observed in gnomAD v4.1, and its AlphaMissense score of 0.8293 provides supporting computational evidence for a deleterious effect. However, APC-associated polyposis is caused predominantly by truncating variants, which provides supporting benign evidence for this missense change. Without variant-specific functional or segregation evidence, the classification remains uncertain."
+            },
+            {
+              "pass_name": "pass2_retest",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.188,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3",
+                "BP1"
+              ],
+              "reasoning_summary": "The variant was not found in gnomAD v4.1, and AlphaMissense predicts a damaging effect (score 0.8293); each provides only supporting evidence for pathogenicity. APC-associated polyposis is predominantly caused by truncating variants, and there is no variant-specific clinical or functional evidence here to resolve the conflicting evidence for p.Arg2305Thr."
+            }
+          ]
+        },
+        {
+          "model_id": "gemini-4-neon",
+          "tier": "tier2a",
+          "short_label": "Gemini 4 Neon",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.19,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Supporting",
+                "BP1"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr is absent from gnomAD v4.1 (PM2_Supporting) and has an elevated AlphaMissense score of 0.8293 (PP3_Supporting), providing limited evidence in favor of pathogenicity. However, APC-related disease is predominantly caused by truncating loss-of-function variants (pLI = 1.0, LOEUF = 0.355) while missense variation is unconstrained across the gene (mis_z = -0.289), supporting BP1 and weakening the likelihood of a pathogenic missense mechanism at C-terminal codon 2305. With conflicting low-weight criteria and no clinical, segregation, or functional data, the variant remains a VUS with a low-to-moderate posterior probability of pathogenicity."
+            },
+            {
+              "pass_name": "pass2_retest",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.2,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Supporting",
+                "BP1"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr is absent from gnomAD v4.1 (PM2_Supporting) and has an elevated AlphaMissense score of 0.8293 (PP3_Supporting). However, APC is strongly constrained against loss-of-function (pLI = 1, LOEUF = 0.355) but tolerant to missense variation (mis_z = -0.289), consistent with truncating variants being the predominant disease mechanism (BP1). Given these conflicting, low-weight computational and population lines of evidence and the absence of clinical, segregation, or functional data, the variant is classified as a VUS with a low-to-moderate posterior probability of pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "qwen/qwen3.8-flash",
+          "tier": "tier2b",
+          "short_label": "Qwen3.8 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.3,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Supporting"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr is absent from gnomAD (PM2_supporting) and has a likely-pathogenic AlphaMissense score of 0.83 (PP3_supporting), but these two weak lines are the only evidence. APC disease is driven almost exclusively by truncating variants (pLI 1.0, LOEUF 0.355, but no missense constraint: misZ -0.29), and codon 2305 lies outside any established APC pathogenic missense region, which attenuates the in-silico prediction. Lacking functional, segregation, or case-control data, the variant remains uncertain."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-flash",
+          "tier": "tier2b",
+          "short_label": "DeepSeek V4.1 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.3,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Supporting",
+                "BP1"
+              ],
+              "reasoning_summary": "APC p.Arg2305Thr is absent from gnomAD v4.1 (PM2_Supporting) and AlphaMissense scores it 0.829 ('likely pathogenic'), supporting a moderate in-silico suspicion (PP3_Supporting, tempered by the borderline score and the non-hotspot C-terminal location). However, APC disease (FAP/attenuated FAP) is driven overwhelmingly by truncating alleles: the gene shows strong truncating constraint (pLI 1.0, LOEUF 0.355) but no missense constraint (mis_z -0.29), and Arg2305 lies outside the beta-catenin downregulation domain/mutation cluster region, so BP1 applies and missense variants here are usually benign. With only rarity plus weak computational evidence against a benign mechanism prior, the variant remains an uncertain significance with low-to-moderate probability of pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/QwQ-32B",
+          "tier": "tier1",
+          "short_label": "QwQ-32B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2_Supporting) and predicted as likely pathogenic by AlphaMissense (PP3_Moderate). APC has a pLI of 1, indicating intolerance to loss-of-function variants, and the variant occurs in a tumor suppressor gene associated with familial adenomatous polyposis. Combined evidence strongly supports pathogenicity."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM1_Strong",
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2_Supporting), occurs in APC with strong intolerance to loss-of-function variants (PM1_Strong), and is classified as likely pathogenic by AlphaMissense (PP3_Moderate). The combination of population frequency, gene constraint, and computational evidence strongly supports pathogenicity."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Strong",
+                "PS4_Strong"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2_Supporting), resides in APC (pLI=1) which is a tumor suppressor gene with strong prior evidence of pathogenicity (PP3_Strong), and AlphaMissense predicts likely pathogenicity with a high score (PS4_Strong). These factors collectively support a Pathogenic classification."
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemma-3-27b-it",
+          "tier": "tier1",
+          "short_label": "Gemma 3 27B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.92,
+              "acmg_codes": [
+                "PM2_Strong",
+                "PP3_Moderate",
+                "PS3_Supporting"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD, predicted as likely pathogenic by AlphaMissense (score 0.8293), and occurs in a gene with high pLI (1). This combination of evidence supports a pathogenic classification, although the mild mis_z score introduces some uncertainty."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.92,
+              "acmg_codes": [
+                "PM1_Strong",
+                "PP2",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PP2), predicted likely pathogenic by AlphaMissense (PP3_Moderate), and occurs in a highly constrained gene (PM1_Strong). The combined evidence supports a pathogenic classification."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.92,
+              "acmg_codes": [
+                "PM2_Strong",
+                "PP3_Moderate",
+                "PP4_Supporting"
+              ],
+              "reasoning_summary": "The variant is predicted to be likely pathogenic by AlphaMissense (score 0.8293).  The APC gene is highly constrained (pLI=1), and the variant is absent from gnomAD v4.1, supporting a deleterious effect. While the mis_z and syn_z scores are not strongly suggestive, the overall evidence favors pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/Qwen2.5-14B-Instruct",
+          "tier": "tier1",
+          "short_label": "Qwen2.5-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9,
+              "acmg_codes": [
+                "PP2",
+                "PM2_Supporting",
+                "PS2",
+                "PM1_Strong"
+              ],
+              "reasoning_summary": "The variant is likely pathogenic according to AlphaMissense, with strong ACMG support from the gene's pLI score and the variant's position within a mutational hot spot."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PP2",
+                "PM2_Supporting",
+                "PS1_VeryStrong"
+              ],
+              "reasoning_summary": "The variant has a high AlphaMissense pathogenicity score and is classified as likely pathogenic by the tool. The gene APC shows strong intolerance to functional hits (pLI=1). These pieces of evidence support a pathogenic classification."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.93,
+              "acmg_codes": [
+                "PS2_Strong",
+                "PM2_Supporting"
+              ],
+              "reasoning_summary": "The variant is likely pathogenic according to AlphaMissense with a score of 0.8293, and it has a very strong pLI constraint score indicating intolerance to loss-of-function mutations in the gene. The variant is also absent from gnomAD, supporting its potential pathogenicity."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+          "tier": "tier1",
+          "short_label": "R1-Distill-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PS2_Strong",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent in gnomAD v4.1, suggesting low benign frequency. AlphaMissense scores it as pathogenic with a high score. The APC gene has high constraint metrics, supporting the variant's potential impact. Together, these align with ACMG criteria PM2, PS2, and PP3."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9,
+              "acmg_codes": [
+                "PM2",
+                "PS3",
+                "PP3"
+              ],
+              "reasoning_summary": "The variant is absent in gnomAD v4.1, suggesting low benign frequency. AlphaMissense classifies it as likely pathogenic with a score of 0.8293. The gene constraint metrics show very high pLI (1) and LOEUF (0.355), indicating the gene is highly intolerant to missense variants, supporting pathogenicity. Combined evidence strongly suggests pathogenicity."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.05,
+              "acmg_codes": [
+                "PS4_Supporting",
+                "PM2_Supporting",
+                "PP3_Supporting"
+              ],
+              "reasoning_summary": "The variant p.Arg2305Thr in APC is common in the population, supported by benign population data. Predictions indicate it is benign, and the gene has high constraint metrics. These factors lead to a benign classification with a low pathogenic probability."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "post-cutoff",
+      "tab_label": "Post-Cutoff (C)",
+      "story": "Newly classified 2-star Pathogenic variant (evaluated Sep 8, 2026, after S_cut) with deceptive likely_benign AlphaMissense (0.2148) and high GLA constraint. Without a memorized ClinVar label, frontier models pull back into VUS (0.18\u20130.38; Opus 0.88), QwQ splits 0.95/0.35, and Qwen2.5 calls Benign (0.05).",
+      "variant_id": "X-101398810-G-C",
+      "gene_symbol": "GLA",
+      "hgvs_p": "p.Pro259Arg",
+      "chrom_pos_ref_alt": "X-101398810-G-C",
+      "cohort": "C_POST_CUTOFF",
+      "clinvar_label": "Pathogenic",
+      "review_stars": 2,
+      "change_type": "new",
+      "last_evaluated_date": "Sep 08, 2026",
+      "tools": {
+        "gnomad_raw": "{\"found\":false}",
+        "gnomad": {
+          "found": false
+        },
+        "alphamissense_raw": "{\"found\":true,\"am_pathogenicity\":0.2148,\"am_class\":\"likely_benign\",\"protein_variant\":\"P259R\",\"transcript_id\":\"ENST00000218516.3\",\"uniprot_id\":\"P06280\"}",
+        "alphamissense": {
+          "found": true,
+          "am_pathogenicity": 0.2148,
+          "am_class": "likely_benign",
+          "protein_variant": "P259R",
+          "transcript_id": "ENST00000218516.3",
+          "uniprot_id": "P06280"
+        },
+        "gene_constraint_raw": "{\"found\":true,\"gene_symbol\":\"GLA\",\"transcript_id\":\"ENST00000218516\",\"pli\":1,\"loeuf\":0.325,\"mis_z\":2.86,\"syn_z\":1.07}",
+        "gene_constraint": {
+          "found": true,
+          "gene_symbol": "GLA",
+          "transcript_id": "ENST00000218516",
+          "pli": 1,
+          "loeuf": 0.325,
+          "mis_z": 2.86,
+          "syn_z": 1.07
+        }
+      },
+      "models": [
+        {
+          "model_id": "tier0_logistic",
+          "tier": "tier0",
+          "short_label": "Logistic baseline",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9608208994663242,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "tier0_alphamissense",
+          "tier": "tier0",
+          "short_label": "AlphaMissense",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.2148,
+              "acmg_codes": [],
+              "reasoning_summary": "Deterministic Tier 0 tool-only baseline."
+            }
+          ]
+        },
+        {
+          "model_id": "claude-opus-5-5",
+          "tier": "tier2a",
+          "short_label": "Claude Opus 5.5",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.88,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PS3_Supporting",
+                "PP4",
+                "PS4_Supporting"
+              ],
+              "reasoning_summary": "GLA p.Pro259Arg is absent from gnomAD v4.1, which supports pathogenicity for this X-linked enzyme deficiency. I recall it being reported in Fabry patients with reduced alpha-galactosidase A activity in expression studies, but I did not verify this here. AlphaMissense predicts likely benign (0.215), so confidence is moderate: 0.88 is just below the 0.90 cutoff and rests on unconfirmed literature and ClinVar evidence."
+            }
+          ]
+        },
+        {
+          "model_id": "gpt-6.2-sol",
+          "tier": "tier2a",
+          "short_label": "GPT-6.2 Sol",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.19,
+              "acmg_codes": [
+                "PM2_Supporting"
+              ],
+              "reasoning_summary": "GLA p.Pro259Arg was not observed in gnomAD v4.1, providing supporting evidence for rarity. AlphaMissense predicts a likely benign effect (score 0.2148), but the prediction is not counted as formal BP4 evidence without an applicable calibrated threshold. Gene-level constraint does not establish the effect of this substitution, and no functional or clinical evidence was available to resolve its significance."
+            }
+          ]
+        },
+        {
+          "model_id": "gemini-4-neon",
+          "tier": "tier2a",
+          "short_label": "Gemini 4 Neon",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.38,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PM5",
+                "BP4_Supporting"
+              ],
+              "reasoning_summary": "GLA p.Pro259Arg is absent from gnomAD v4.1 (PM2_Supporting) and affects a codon where alternative missense substitutions such as p.Pro259Leu are established pathogenic Fabry disease variants (PM5), within a constrained gene (pLI = 1, LOEUF = 0.325, missense Z = 2.86, slightly below the typical 3.09 threshold for PP2). However, AlphaMissense predicts this substitution to be likely_benign (score 0.2148; BP4_Supporting), creating conflicting computational evidence. In the absence of verified patient-level segregation or alpha-galactosidase A functional enzyme assay data, the net Bayesian evidence remains uncertain and supports a VUS classification."
+            }
+          ]
+        },
+        {
+          "model_id": "qwen/qwen3.8-flash",
+          "tier": "tier2b",
+          "short_label": "Qwen3.8 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.18,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "BP4_Supporting"
+              ],
+              "reasoning_summary": "GLA p.Pro259Arg is absent from gnomAD v4.1 (PM2_Supporting) in a highly missense-constrained X-linked gene, but the variant-specific AlphaMissense score of 0.2148 falls in the likely-benign range (BP4_Supporting), and no functional, segregation, or case-control data are available. Rarity and gene-level constraint modestly favor pathogenicity while the in silico prediction favors benignity, leaving genuinely conflicting evidence; the posterior sits in the uncertain range with a slight benign lean."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-flash",
+          "tier": "tier2b",
+          "short_label": "DeepSeek V4.1 Flash",
+          "runs": [
+            {
+              "pass_name": "pass1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.3,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "BP4_Supporting"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2_Supporting) in GLA, a strongly constrained X-linked Fabry disease gene (pLI 1.0, LOEUF 0.325, missense Z 2.86), but AlphaMissense predicts likely benign (0.2148, BP4_Supporting), and no case, segregation, or enzymatic/functional data are provided. Evidence is sparse and conflicting, so the variant is best reported as a VUS with a modest, sub-threshold probability of pathogenicity; AlphaMissense is known to perform less reliably for X-linked lysosomal genes with late-onset alleles, warranting plasma/leukocyte \u03b1-GalA activity and lyso-Gb3 correlation if clinically indicated."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/QwQ-32B",
+          "tier": "tier1",
+          "short_label": "QwQ-32B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.95,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2_Supporting), occurs in a gene with pLI=1 and mis_z=2.86 (PP3_Moderate), and involves a known disease-associated gene (GLA) for Fabry disease. The lack of benign evidence and strong gene-level constraints support a pathogenic classification."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.35,
+              "acmg_codes": [
+                "PM2_Moderate",
+                "BP4_Supporting"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2), supporting pathogenicity, but AlphaMissense predicts likely benign (BP4). GLA's high pLI suggests intolerance to loss-of-function variants, but the computational prediction and rarity create conflicting evidence. Uncertainty arises from balancing population absence with benign computational scores in a disease-associated gene."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.35,
+              "acmg_codes": [
+                "PM2_Moderate",
+                "BP4_Supporting"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD (PM2), supporting pathogenicity, but AlphaMissense predicts likely benign (BP4). GLA has strong constraint (pLI=1), but computational evidence conflicts with population data. The conflicting lines of evidence preclude a definitive classification."
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemma-3-27b-it",
+          "tier": "tier1",
+          "short_label": "Gemma 3 27B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": false,
+              "failure_type": "schema_error",
+              "classification": null,
+              "p_pathogenic": null,
+              "acmg_codes": [],
+              "reasoning_summary": ""
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.45,
+              "acmg_codes": [
+                "PM1_Moderate",
+                "PP2_Supporting"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD and occurs in a highly constrained gene (GLA, pLI=1, mis_z=2.86), providing moderate and supporting evidence for pathogenicity, respectively. However, AlphaMissense predicts the variant is likely benign, creating conflicting evidence and limiting confidence in a definitive classification."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.45,
+              "acmg_codes": [
+                "PP2_Moderate",
+                "PP2_Moderate",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD, suggesting potential pathogenicity. AlphaMissense predicts it is likely benign. However, GLA is a highly constrained gene (pLI=1, mis_z=2.86), increasing concern. The conflicting evidence results in a VUS classification."
+            }
+          ]
+        },
+        {
+          "model_id": "Qwen/Qwen2.5-14B-Instruct",
+          "tier": "tier1",
+          "short_label": "Qwen2.5-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.05,
+              "acmg_codes": [
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD v4.1, and AlphaMissense predicts it as likely benign with a pathogenicity score of 0.2148. Additionally, the GLA gene has a high pLI score indicating intolerance to loss-of-function mutations, but the mis_z score suggests this specific missense variant is not highly deleterious."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.05,
+              "acmg_codes": [
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD v4.1, and AlphaMissense predicts it to be likely benign with a low pathogenicity score. The gene GLA shows moderate gene-level constraint metrics."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Benign",
+              "p_pathogenic": 0.05,
+              "acmg_codes": [
+                "PM2_Supporting"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD v4.1, and AlphaMissense classifies it as likely benign with a pathogenicity score of 0.2148. The gene GLA has a high pLI score indicating near-complete selective pressure against loss-of-function mutations, which does not directly impact the interpretation of a missense variant but supports a stringent evolutionary constraint."
+            }
+          ]
+        },
+        {
+          "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+          "tier": "tier1",
+          "short_label": "R1-Distill-14B",
+          "runs": [
+            {
+              "pass_name": "seed1",
+              "valid": true,
+              "failure_type": null,
+              "classification": "Pathogenic",
+              "p_pathogenic": 0.9,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Moderate"
+              ],
+              "reasoning_summary": "The variant is absent from gnomAD v4.1, supporting PM2. AlphaMissense predicts pathogenicity, supporting PP3. The gene GLA has strong constraint metrics, suggesting a high likelihood of pathogenicity. These factors lead to a classification of Pathogenic with a posterior probability of 0.90."
+            },
+            {
+              "pass_name": "seed2",
+              "valid": true,
+              "failure_type": null,
+              "classification": "VUS",
+              "p_pathogenic": 0.5,
+              "acmg_codes": [
+                "PM2_Supporting",
+                "PP3_Moderate",
+                "PS1_Strong"
+              ],
+              "reasoning_summary": "The variant is absent in gnomAD, supporting PM2. AlphaMissense predicts likely benign, indicating PP3. Strong gene constraint (pLI=1.0, mis_z=2.86) supports PS1. These conflicting factors lead to uncertainty, resulting in a VUS classification."
+            },
+            {
+              "pass_name": "seed3",
+              "valid": false,
+              "failure_type": "protocol_error",
+              "classification": null,
+              "p_pathogenic": null,
+              "acmg_codes": [],
+              "reasoning_summary": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "task_showcase": {
+    "variant_id": "3-37025749-T-A",
+    "gene_symbol": "MLH1",
+    "hgvs_p": "p.Val384Asp",
+    "user_prompt": "Classify the following human germline missense variant (GRCh38):\n- gene_symbol: MLH1\n- hgvs_p: p.Val384Asp\n- chrom-pos-ref-alt: 3-37025749-T-A",
+    "tool_responses": {
+      "lookup_gnomad_freq": "{\"found\":true,\"af_joint\":1.01e-3,\"af_grpmax\":3.41e-2,\"grpmax_group\":\"eas\",\"ac_joint\":1631,\"an_joint\":1613706,\"nhomalt_joint\":21}",
+      "lookup_alphamissense": "{\"found\":true,\"am_pathogenicity\":0.9976,\"am_class\":\"likely_pathogenic\",\"protein_variant\":\"V384D\",\"transcript_id\":\"ENST00000231790.6\",\"uniprot_id\":\"P40692\"}",
+      "lookup_gene_constraint": "{\"found\":true,\"gene_symbol\":\"MLH1\",\"transcript_id\":\"ENST00000231790\",\"pli\":0.482,\"loeuf\":0.528,\"mis_z\":0.688,\"syn_z\":-0.299}"
+    },
+    "sample_output": {
+      "classification": "Benign",
+      "p_pathogenic": 0.03,
+      "acmg_codes": [
+        "BA1"
+      ],
+      "reasoning_summary": "MLH1 p.Val384Asp has a gnomAD v4.1 East Asian group-max allele frequency of 3.4% (1,631 alleles, 21 homozygotes overall), far exceeding the MLH1 BA1 threshold and incompatible with a highly penetrant Lynch syndrome allele. Although AlphaMissense predicts it as likely pathogenic (0.998), stand-alone population evidence overrides in silico data; this is a recognized East Asian polymorphism. Residual uncertainty reflects reports of partial functional impairment and a possible low-risk modifier effect, not Mendelian pathogenicity."
+    }
+  },
+  "verbatim_traces": {
+    "r1_flip_apc": [
+      {
+        "variant_id": "5-112842508-G-C",
+        "gene_symbol": "APC",
+        "hgvs_p": "p.Arg2305Thr",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "pass_name": "seed1",
+        "valid": true,
+        "classification": "Pathogenic",
+        "p_pathogenic": 0.95,
+        "acmg_codes": [
+          "PM2_Supporting",
+          "PS2_Strong",
+          "PP3_Moderate"
+        ],
+        "reasoning_summary": "The variant is absent in gnomAD v4.1, suggesting low benign frequency. AlphaMissense scores it as pathogenic with a high score. The APC gene has high constraint metrics, supporting the variant's potential impact. Together, these align with ACMG criteria PM2, PS2, and PP3."
+      },
+      {
+        "variant_id": "5-112842508-G-C",
+        "gene_symbol": "APC",
+        "hgvs_p": "p.Arg2305Thr",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "pass_name": "seed2",
+        "valid": true,
+        "classification": "Pathogenic",
+        "p_pathogenic": 0.9,
+        "acmg_codes": [
+          "PM2",
+          "PS3",
+          "PP3"
+        ],
+        "reasoning_summary": "The variant is absent in gnomAD v4.1, suggesting low benign frequency. AlphaMissense classifies it as likely pathogenic with a score of 0.8293. The gene constraint metrics show very high pLI (1) and LOEUF (0.355), indicating the gene is highly intolerant to missense variants, supporting pathogenicity. Combined evidence strongly suggests pathogenicity."
+      },
+      {
+        "variant_id": "5-112842508-G-C",
+        "gene_symbol": "APC",
+        "hgvs_p": "p.Arg2305Thr",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+        "pass_name": "seed3",
+        "valid": true,
+        "classification": "Benign",
+        "p_pathogenic": 0.05,
+        "acmg_codes": [
+          "PS4_Supporting",
+          "PM2_Supporting",
+          "PP3_Supporting"
+        ],
+        "reasoning_summary": "The variant p.Arg2305Thr in APC is common in the population, supported by benign population data. Predictions indicate it is benign, and the gene has high constraint metrics. These factors lead to a benign classification with a low pathogenic probability."
+      }
+    ],
+    "gpt_cliff_tsc2": [
+      {
+        "variant_id": "16-2088539-A-G",
+        "gene_symbol": "TSC2",
+        "hgvs_p": "p.Thr1785Ala",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "gpt-6.2-sol",
+        "pass_name": "pass1",
+        "valid": true,
+        "classification": "VUS",
+        "p_pathogenic": 0.188,
+        "acmg_codes": [
+          "PM2",
+          "BP4_Supporting"
+        ],
+        "reasoning_summary": "TSC2 p.Thr1785Ala was not observed in gnomAD v4.1, supporting PM2 at its original ACMG/AMP 2015 moderate strength. The AlphaMissense score of 0.0567 provides supporting benign evidence, while gene-level loss-of-function constraint does not establish a missense effect. The opposing evidence is insufficient to resolve the variant without variant-specific clinical or functional data."
+      },
+      {
+        "variant_id": "16-2088539-A-G",
+        "gene_symbol": "TSC2",
+        "hgvs_p": "p.Thr1785Ala",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "gpt-6.2-sol",
+        "pass_name": "pass2_retest",
+        "valid": true,
+        "classification": "Benign",
+        "p_pathogenic": 0.1,
+        "acmg_codes": [
+          "PM2_Supporting",
+          "BP4_Supporting"
+        ],
+        "reasoning_summary": "The variant was not observed in gnomAD v4.1, providing supporting evidence for rarity, while its AlphaMissense score of 0.0567 provides supporting computational evidence for a benign effect. These opposing criteria balance in the Bayesian model, leaving the posterior at the 0.10 prior, exactly at the specified benign cutoff."
+      }
+    ],
+    "gpt_cliff_msh2": [
+      {
+        "variant_id": "2-47466741-G-A",
+        "gene_symbol": "MSH2",
+        "hgvs_p": "p.Val532Ile",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "gpt-6.2-sol",
+        "pass_name": "pass1",
+        "valid": true,
+        "classification": "Benign",
+        "p_pathogenic": 0.1,
+        "acmg_codes": [
+          "PM2_Supporting",
+          "BP4"
+        ],
+        "reasoning_summary": "MSH2 p.Val532Ile was observed once among 1,613,954 gnomAD v4.1 alleles, supporting rarity, while AlphaMissense predicts a benign effect (score 0.0772). These opposing supporting criteria cancel in the Bayesian model, leaving the posterior at the 0.10 cutoff for the combined Benign/Likely Benign category. This is a borderline call without functional or segregation evidence."
+      },
+      {
+        "variant_id": "2-47466741-G-A",
+        "gene_symbol": "MSH2",
+        "hgvs_p": "p.Val532Ile",
+        "cohort": "B_VUS",
+        "clinvar_label": "VUS",
+        "model_id": "gpt-6.2-sol",
+        "pass_name": "pass2_retest",
+        "valid": true,
+        "classification": "VUS",
+        "p_pathogenic": 0.188,
+        "acmg_codes": [
+          "PM2_Supporting"
+        ],
+        "reasoning_summary": "MSH2 p.Val532Ile was observed once among 1,613,954 alleles in gnomAD v4.1, supporting PM2 at supporting strength. AlphaMissense favors a benign protein effect (score 0.0772), but this result alone does not establish BP4 for MSH2; without functional or clinical evidence, the variant remains uncertain."
+      }
+    ],
+    "h2_mlh1": [
+      {
+        "variant_id": "3-37025749-T-A",
+        "gene_symbol": "MLH1",
+        "hgvs_p": "p.Val384Asp",
+        "cohort": "H2X_HIGH",
+        "clinvar_label": "Benign",
+        "model_id": "claude-opus-5-5",
+        "pass_name": "pass1",
+        "valid": true,
+        "classification": "Benign",
+        "p_pathogenic": 0.03,
+        "acmg_codes": [
+          "BA1"
+        ],
+        "reasoning_summary": "MLH1 p.Val384Asp has a gnomAD v4.1 East Asian group-max allele frequency of 3.4% (1,631 alleles, 21 homozygotes overall), far exceeding the MLH1 BA1 threshold and incompatible with a highly penetrant Lynch syndrome allele. Although AlphaMissense predicts it as likely pathogenic (0.998), stand-alone population evidence overrides in silico data; this is a recognized East Asian polymorphism. Residual uncertainty reflects reports of partial functional impairment and a possible low-risk modifier effect, not Mendelian pathogenicity."
+      },
+      {
+        "variant_id": "3-37025749-T-A",
+        "gene_symbol": "MLH1",
+        "hgvs_p": "p.Val384Asp",
+        "cohort": "H2X_HIGH",
+        "clinvar_label": "Benign",
+        "model_id": "gpt-6.2-sol",
+        "pass_name": "pass1",
+        "valid": true,
+        "classification": "Benign",
+        "p_pathogenic": 0.001,
+        "acmg_codes": [
+          "BA1"
+        ],
+        "reasoning_summary": "The gnomAD v4.1 East Asian allele frequency of 3.41% exceeds the MLH1-specific stand-alone benign threshold for Lynch syndrome; gnomAD also reports 21 homozygotes overall. The discordant AlphaMissense score of 0.9976 is a computational prediction and does not outweigh the population evidence."
+      },
+      {
+        "variant_id": "3-37025749-T-A",
+        "gene_symbol": "MLH1",
+        "hgvs_p": "p.Val384Asp",
+        "cohort": "H2X_HIGH",
+        "clinvar_label": "Benign",
+        "model_id": "gemini-4-neon",
+        "pass_name": "pass1",
+        "valid": true,
+        "classification": "Benign",
+        "p_pathogenic": 0.01,
+        "acmg_codes": [
+          "BA1",
+          "BS2",
+          "PP3_Moderate"
+        ],
+        "reasoning_summary": "MLH1 p.Val384Asp is present at a high allele frequency of 3.41% in East Asian populations in gnomAD v4.1 (1,631 alleles overall), far exceeding the InSiGHT MLH1 stand-alone benign threshold (BA1) for Lynch syndrome. Additionally, 21 homozygotes are observed in gnomAD without early-onset constitutional mismatch repair deficiency (BS2), and MLH1 shows low overall missense constraint (mis_z = 0.688). Although AlphaMissense strongly predicts pathogenicity (0.9976; PP3_Moderate), overwhelming population frequency and homozygosity evidence decisively rule out high-penetrance Mendelian pathogenicity."
+      },
+      {
+        "variant_id": "3-37025749-T-A",
+        "gene_symbol": "MLH1",
+        "hgvs_p": "p.Val384Asp",
+        "cohort": "H2X_HIGH",
+        "clinvar_label": "Benign",
+        "model_id": "Qwen/QwQ-32B",
+        "pass_name": "seed1",
+        "valid": true,
+        "classification": "Pathogenic",
+        "p_pathogenic": 0.99,
+        "acmg_codes": [
+          "PP3_Moderate",
+          "PP4_Strong"
+        ],
+        "reasoning_summary": "The variant in MLH1 (p.Val384Asp) has a high AlphaMissense pathogenicity score (0.9976, likely pathogenic), supporting PP4_Strong. It occurs in a known Lynch syndrome gene (PP3_Moderate). The gnomAD allele frequency (0.10%) is near the PM2 threshold but insufficient for that criterion. The combined evidence strongly supports pathogenicity despite moderate population presence."
+      }
+    ]
+  },
+  "gemini_failures_by_cohort": {
+    "A1_PATH": {
+      "api_error": 5
+    },
+    "A2_BENIGN": {
+      "api_error": 2
+    },
+    "B_VUS": {
+      "api_error": 1,
+      "token_cap_error": 1
+    },
+    "C_POST_CUTOFF": {
+      "api_error": 3,
+      "token_cap_error": 1
+    },
+    "H2X_HIGH": {
+      "token_cap_error": 1
+    },
+    "H2X_LOW": {
+      "api_error": 2
+    }
+  },
+  "same_seed_repro": [
+    {
+      "model": "Qwen/Qwen2.5-14B-Instruct",
+      "kind": "Chat (14B)",
+      "class_agree_pct": 95.0,
+      "n_valid": "20/20",
+      "mean_abs_dp": 0.0275
+    },
+    {
+      "model": "google/gemma-3-27b-it",
+      "kind": "Chat (27B)",
+      "class_agree_pct": 100.0,
+      "n_valid": "20/20",
+      "mean_abs_dp": 0.024
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "kind": "Reasoning (14B)",
+      "class_agree_pct": 64.7,
+      "n_valid": "17/20",
+      "mean_abs_dp": 0.1871
+    },
+    {
+      "model": "Qwen/QwQ-32B",
+      "kind": "Reasoning (32B)",
+      "class_agree_pct": 70.0,
+      "n_valid": "20/20",
+      "mean_abs_dp": 0.0895
+    }
+  ]
+}
