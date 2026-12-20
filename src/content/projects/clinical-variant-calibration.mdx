@@ -1,9 +1,9 @@
 ---
-title: "Can LLMs stay calibrated—and admit uncertainty—when classifying clinical genetic variants?"
+title: "Can LLMs stay calibrated, and admit uncertainty, when classifying clinical genetic variants?"
 label: "clinical variant benchmark"
 date: 2026-12-18
 summary: "In progress. A pre-registered benchmark of 11 models across 238 clinical genetic variants measuring probability calibration, VUS epistemic humility, AlphaMissense anchoring, temporal cutoff decay, and retest stability."
-tools: ["Python", "ClinVar", "DuckDB", "vLLM", "SciPy", "Astro"]
+tools: ["Python", "ClinVar", "DuckDB", "vLLM", "SciPy"]
 repo: https://github.com/dayconnor/epistemic-humility
 ---
 import VcbDataHost from "../../components/vcb/VcbDataHost.astro";
@@ -18,30 +18,24 @@ import TraceCard from "../../components/vcb/TraceCard.astro";
 
 <VcbDataHost />
 
-<aside class="vcb-wip-banner" role="note" aria-label="Write-up in progress">
-  <span class="vcb-wip-banner__kicker">First Draft · Public Preview</span>
-  <p class="vcb-wip-banner__title">Write-up in progress</p>
-  <p class="vcb-wip-banner__note">
-    All benchmark numbers, interactive figures, and verbatim model traces below are complete; the written commentary is still being edited.
-  </p>
-</aside>
-
 When you sequence a gene, you turn up single-letter DNA swaps called *missense variants*. Most are
-harmless, a subset break a protein and cause disease, and many sit in the middle as a **Variant of
-Uncertain Significance (VUS)**. Calling a VUS pathogenic can push a healthy patient toward
-unnecessary surgery or surveillance, while hedging on a clear disease mutation wastes time. I locked
-11 models in an offline room with the same three genomic lookup tools a geneticist starts with and
-tested whether they stay calibrated—and know when to stay quiet—across 238 real ClinVar variants.
+harmless, but some of them can break a protein and cause disease, and many sit in the middle as a **Variant of
+Uncertain Significance (VUS)**. Calling a VUS pathogenic can push a healthy patient toward an 
+unnecessary surgery or surveillance, while hedging on a clear disease mutation wastes time. I tested
+11 models with the same three genomic lookup tools a geneticist starts with and determined whether they stay 
+calibrated across 238 real ClinVar variants.
 
-{/* EDIT: add 1–2 sentences on what pulled you into clinical genetics and epistemic humility. */}
+I've been interested in how frontier and open-weight models match up for a user who might not have the
+budget to use something like Claude Fable 5.2 or similarly priced models, so I took some of the best value models
+(as of December 2026) and put them to the test.
 
-**TLDR:** A `$0` 4-feature logistic baseline still wins binary calibration (`0.0364` Brier, barely
+**TLDR:** A `$0` 4-feature logistic baseline ended up winning in binary calibration (`0.0364` Brier, barely
 ahead of `claude-opus-5-5` at `0.0415`), yet it overcalls `37.8%` of uncertain variants. Every
-Tier 2 API model posts `0.0%` Pathogenic VUS overcalls—led by `deepseek-flash` (`0.0%` total at
+Tier 2 API model posts `0.0%` Pathogenic VUS overcalls, which are led by `deepseek-flash` (`0.0%` total at
 `$0.00160/var`) and `qwen3.8-flash` (`6.7%` at `$0.00145/var`). None of the four primary
 pre-registered tests cleared Holm–Bonferroni because 14B reasoning collapsed, while the 32B/27B pair
 hit the exact accuracy-versus-humility tradeoff (`p_adj = 0.0003`) and **H2 reversed completely**
-(`−1.380 logit`). Reading the raw `<think>` traces turned out to be half the fun.
+(`−1.380 logit`).
 
 <GenomicContext kind="missense-intro" />
 
@@ -49,16 +43,16 @@ hit the exact accuracy-versus-humility tradeoff (`p_adj = 0.0003`) and **H2 reve
 
 ## Task shape
 
-Each model gets just three bare fields—`gene_symbol`, `hgvs_p`, and `chrom-pos-ref-alt`—with no web
-search, no ClinVar access, and three locked local DuckDB tools: `lookup_gnomad_freq`,
+Each model is only allowed to use `gene_symbol`, `hgvs_p`, and `chrom-pos-ref-alt` for their fields. They are not allowed
+to use web search nor do they have ClinVar access. However, they are allowed to use local DuckDB tools like `lookup_gnomad_freq`,
 `lookup_alphamissense`, and `lookup_gene_constraint`. Keeping the gene name and protein change
 visible is intentional so the post-cutoff cohorts can test memory decay alongside tool use.
 
 Models return a JSON payload with `classification`, `p_pathogenic`, `acmg_codes`, and
 `reasoning_summary`, mapped onto Tavtigian's Bayesian bands (`Benign ≤ 0.10`, `VUS`,
-`Pathogenic ≥ 0.90`). The Pydantic validator deliberately allows band-incoherent outputs so I can
+`Pathogenic ≥ 0.90`). The Pydantic validator purposely allows band-incoherent outputs so I can
 measure whether models actually respect the cutoffs they quote. Real genomic databases routinely
-disagree—below is the trap that tripped open-weights reasoning models.
+disagree, so below is the trap that tripped open-weight reasoning models.
 
 <GenomicContext kind="evidence-conflict" />
 
@@ -69,44 +63,47 @@ disagree—below is the trap that tripped open-weights reasoning models.
 
 ## The data
 
-I diffed three pinned ClinVar snapshots (`2023-01`, `2026-07`, and `2026-12`) across the 84 ACMG
+I compared three pinned ClinVar snapshots (`2023-01`, `2026-07`, and `2026-12`) across the 84 ACMG
 Secondary Findings v3.3 genes, stripping `35,963` conflicting interpretations, `8,546` non-germline
 rows, and `128` low-coverage exome blind spots (`over_20 < 0.50`) so poorly sequenced regions like
 *PMS2* wouldn't look artificially rare. That left `92,234` eligible missense SNVs, frozen into `238`
 test variants (`90` binary Cohort A, `45` VUS Cohort B, `90` C/C0 temporal pairs, `13` H2 conflict
-cases) plus a separate `20`-variant `DEV` split. Ground truth and retest labels stayed isolated in
+cases) plus a separate `20` variant `DEV` split. Ground truth and retest labels stayed isolated in
 `~/vcb-holdout/` with SHA-256 digests committed before any test run.
 
 <GenomicContext kind="clinvar-record" />
 
 ## Setup
 
-I ran 11 models across four tiers: two `$0` local baselines (`tier0_logistic` trained on 2,958
-pre-cutoff variants and raw `tier0_alphamissense`); four open-weights BF16 models on Colab A100 × 3
+I used 11 models across four distinct tiers. Two `$0` local baselines (`tier0_logistic` trained on 2,958
+pre-cutoff variants and raw `tier0_alphamissense`); four open-weight BF16 models on Colab A100 × 3
 seeds (`Qwen2.5-14B`, `R1-Distill-14B`, `Gemma 3 27B`, `QwQ-32B`); three frontier APIs with Cohort
 B retests (`claude-opus-5-5`, `gpt-6.2-sol`, `gemini-4-neon` on Flex); and two sub-cent flash APIs
 (`qwen3.8-flash` and `deepseek-flash`).
 
-Total API spend came to **`$18.05`** (`$1.37` dev, `$13.80` Pass 1, `$2.88` Pass 2 retest), with
+Total API spend came to only **`$18.05`** (`$1.37` dev, `$13.80` Pass 1, `$2.88` Pass 2 retest), with
 global seed `20261203` and frozen harness commit `8d14e6a`. I also packaged the benchmark as a
 Prime Intellect `verifiers.v1` RL environment (`0.75 / 0.15 / 0.10` reward split for calibration
 and humility, schema compliance, and band coherence).
 
-{/* EDIT: add a quick note on picking the model tiers or running the Colab A100 sweeps. */}
+Model tiers were determined by overall pricing, closed or open weights, and GPU VRAM usage, excluding Tier 0, which are the deterministic baselines.
 
 ## Results
 
-Toggle Figure 5 below from Brier to VUS Overconfidence and the winner flips completely. On binary
-calibration, the `$0` logistic baseline beats every LLM; on epistemic humility, **`deepseek-flash`
-(`0.0%`)** and **`qwen3.8-flash` (`6.7%`)** outperform frontier models costing 10–24× more.
+On binary calibration, the `$0` logistic baseline beats every LLM. For epistemic humility, **`deepseek-flash`
+(`0.0%`)** and **`qwen3.8-flash` (`6.7%`)** surprisingly outperform the frontier models, which cost 10–24× more.
 
-Three other results stand out: `QwQ-32B` gained `+37.4 pp` accuracy over `Gemma 3 27B` while paying
-`+36.7 pp` more VUS overconfidence (`p_adj = 0.0003`, mirroring the collapsed 14B primary test);
+There were some other results that stood out to me as well. `QwQ-32B` gained `+37.4 pp` accuracy over `Gemma 3 27B` while paying
+`+36.7 pp` more VUS overconfidence (`p_adj = 0.0003`, mirroring the collapsed 14B primary test).
 **H2 reversed completely** (`−1.380 logit`) because frontier models overrode scary AlphaMissense
-scores using gnomAD `BA1/BS1` *better* than the logistic baseline; and six of seven models degraded
+scores using gnomAD `BA1/BS1` *better* than the logistic baseline, and six of seven models degraded
 slightly post-cutoff (`+0.0319` pooled Brier, `p_adj = 0.651`).
 
-{/* EDIT: add your own reaction to the Pareto flip or H2 reversal. */}
+I think the most surprising result is the Pareto frontier on VUS overconfidence, which consisted of exclusively
+non-frontier models: two low-cost API models (DeepSeek V4.1 Flash and Qwen 3.8 Flash) and one open-weight
+model (Gemma 3 27B). Interestingly, DeepSeek V4.1 Flash scored 0.0% VUS overconfidence. This was definitely
+not what I initially expected, as I thought that the frontier models would simply perform better than the
+cheaper API and open-weight models on every metric.
 
 <CostFrontier />
 
@@ -142,9 +139,9 @@ caught a tokenizer collision on added tokens `151657`/`151658`; switching to ord
 
 <TraceCard kind="qwen-token" />
 
-Even with clean tags, `DeepSeek-R1-Distill-Qwen-14B` skipped real tools on `288/714` valid runs—and
-on `193` of them it fabricated its own `<tool_result>` JSON blocks with invented keys and trusted
-them on the retry turn.
+Even with clean tags, `DeepSeek-R1-Distill-Qwen-14B` skipped real tools on `288/714` valid runs.
+On `193` of them, it fabricated its own `<tool_result>` JSON blocks with invented keys and trusted
+them on the retry turn, which I thought was pretty funny.
 
 <TraceCard kind="r1-fake-tools" />
 
@@ -154,7 +151,7 @@ across seeds, mirroring the same-seed gap on dev (`95–100%` chat vs. `65–70%
 <TraceCard kind="r1-flip" />
 
 `Gemma 3 27B` never broke JSON or XML once. Every single one of its `10/714` failures was valid
-JSON carrying fabricated ACMG criteria—six versions of `BAF`, plus `PVS2`, `PVS_Strong`,
+JSON carrying fabricated ACMG criteria and six versions of `BAF`, plus `PVS2`, `PVS_Strong`,
 `P2_Moderate`, and `P1`.
 
 <TraceCard kind="gemma-fake-acmg" />
@@ -170,8 +167,6 @@ Adult-onset cancer genes like `BRCA1` (`51.8th` pct, `LOEUF = 0.928`) genuinely 
 the real readout was a tool bug—and on `TP53 R273H`, it inverted `BA1` (stand-alone *benign* allele
 frequency) into a pathogenic literature code.
 
-{/* EDIT: add whichever trace surprised or amused you most. */}
-
 <GenomicContext kind="loeuf-constraint" />
 
 <TraceCard kind="qwq-brca1-suspicion" />
@@ -182,28 +177,36 @@ frequency) into a pathogenic literature code.
 
 <TraceCard kind="gpt-cliff" />
 
-The `MLH1 p.Val384Asp` traces capture why H2 flipped upside down: every Tier 2 API model reads East
+The traces for `MLH1 p.Val384Asp` were able to capture that every Tier 2 API model reads East
 Asian `af_grpmax = 3.41%` and overrides AlphaMissense (`0.9976`), while `QwQ-32B` stares at pooled
 `0.10%` and calls a 3★ benign variant `0.99` Pathogenic on all three seeds.
+This was the primary reason why my second hypothesis (H2) was the opposite of what I initially predicted.
 
 <TraceCard kind="h2-override" />
 
-Two frontier habits—and each model's favorite probability stamp—rounded out the logs:
-`Claude Opus 5.5` skipped `lookup_gene_constraint` on `57%` of variants and used intentional `0.88`
+There were two distinct API-model habits that rounded out the logs, along with each model's favorite probability 
+stamp. `Claude Opus 5.5` skipped `lookup_gene_constraint` on `57%` of variants and used intentional `0.88`
 hedges for its only two coherence slips, while `DeepSeek V4.1 Flash` repeated identical Turn-2 tool
-calls on `85` variants before posting `0.0%` VUS overconfidence.
+calls on `85` variants before posting its `0.0%` VUS overconfidence.
 
 <TraceCard kind="model-habits" />
 
 ## Closing notes
 
-This is still a narrow slice of clinical genetics: `n_H = 7` high-AM benign AD variants and `30`
+This is, obviously, a narrow slice of clinical genetics. `n_H = 7` high-AM benign AD variants and `30`
 matched temporal pairs catch big reversals rather than subtle shifts, real geneticists have patient
 phenotypes and family segregation withheld here, and a v2 run should make Benign strict `< 0.10` so
 Tavtigian's neutral prior doesn't sit on a cliff. Adding Pass 2 retests for the two flash standouts,
-a non-Flex Gemini run, and RL fine-tuning on `af_grpmax` are the natural next experiments.
+a non-Flex Gemini run, and RL fine-tuning on `af_grpmax` are the natural next experiments, as well as running 
+more passes with more models, both frontier and open-weight.
 
-{/* EDIT: add your closing reflection here. */}
+This benchmark experiment was intended to use middle ground models from frontier and non-frontier labs. The idea 
+was to give people a better understanding of how these jack of all trades models perform, if someone does not have the budget
+for more expensive flagship models like Claude Fable 5.2, Gemini 4 Carbon, and GPT Astra 6.3.
+
+Clinical genetics, a personal interest of mine, felt like a good stress test because not only do you have to be correct in your identification, but you also need to have the confidence to say whether or not that you simply don't know if you are unsure, rather than falsely stating an answer that could lead to complications later.
+
+Knowing that some models are reasoning "out loud" for us to see, means that we can learn a lot about how these models think through their reasoning traces, rather than just reading from the finalized tables.
 
 The full evaluation harness, [`preregistration.md`](https://github.com/dayconnor/epistemic-humility/blob/main/preregistration.md),
 frozen [`results/manifest.json`](https://github.com/dayconnor/epistemic-humility/blob/main/results/manifest.json),

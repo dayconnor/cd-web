@@ -137,15 +137,26 @@ function rugColor(mode: string): string {
 
             <g class="vcb-ov-layer" data-layer="callouts">
               {/* DNA double helix callout */}
-              <circle cx="385" cy="165" r="8" fill="var(--chart-s2)" stroke="var(--ground)" stroke-width="3" />
               <polyline
                 points="393,160 510,92 610,92"
                 fill="none"
-                stroke="var(--chart-s2)"
-                stroke-width="3"
-                stroke-dasharray="9 6"
+                stroke="var(--ground)"
+                stroke-width="8.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
-              <rect x="610" y="46" width="388" height="86" rx="4" fill="var(--ground)" stroke="var(--rule-strong)" stroke-width="2.2" />
+              <polyline
+                points="393,160 510,92 610,92"
+                fill="none"
+                stroke="var(--ink)"
+                stroke-width="3"
+                stroke-dasharray="10 6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="385" cy="165" r="8.5" fill="var(--ink)" stroke="var(--ground)" stroke-width="4" />
+              <rect x="610" y="46" width="388" height="86" rx="4" fill="none" stroke="var(--ground)" stroke-width="8" />
+              <rect x="610" y="46" width="388" height="86" rx="4" fill="var(--ground)" stroke="var(--ink)" stroke-width="2.6" />
               <text x="632" y="84" font-family="var(--serif)" font-size="28" font-weight="600" fill="var(--ink)">
                 DNA double helix
               </text>
@@ -154,20 +165,41 @@ function rugColor(mode: string): string {
               </text>
 
               {/* Arg273 contact pocket reticle */}
-              <circle cx="492" cy="438" r="62" fill="var(--chart-alert)" fill-opacity="0.08" stroke="var(--chart-alert)" stroke-width="3.5" stroke-dasharray="10 6" />
-              <circle cx="492" cy="438" r="16" fill="none" stroke="var(--chart-alert)" stroke-width="3.2" />
-              <line x1="492" y1="362" x2="492" y2="386" stroke="var(--chart-alert)" stroke-width="2.8" />
-              <line x1="492" y1="490" x2="492" y2="514" stroke="var(--chart-alert)" stroke-width="2.8" />
-              <line x1="416" y1="438" x2="440" y2="438" stroke="var(--chart-alert)" stroke-width="2.8" />
-              <line x1="544" y1="438" x2="568" y2="438" stroke="var(--chart-alert)" stroke-width="2.8" />
+              <circle cx="492" cy="438" r="62" fill="var(--ground)" fill-opacity="0.16" stroke="var(--ground)" stroke-width="9" />
+              <circle cx="492" cy="438" r="62" fill="none" stroke="var(--ink)" stroke-width="3.6" stroke-dasharray="11 7" stroke-linecap="round" />
+              <circle cx="492" cy="438" r="16" fill="none" stroke="var(--ground)" stroke-width="8" />
+              <circle cx="492" cy="438" r="16" fill="none" stroke="var(--ink)" stroke-width="3.2" />
+              <g fill="none" stroke="var(--ground)" stroke-width="7.5" stroke-linecap="round">
+                <line x1="492" y1="362" x2="492" y2="386" />
+                <line x1="492" y1="490" x2="492" y2="514" />
+                <line x1="416" y1="438" x2="440" y2="438" />
+                <line x1="544" y1="438" x2="568" y2="438" />
+              </g>
+              <g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round">
+                <line x1="492" y1="362" x2="492" y2="386" />
+                <line x1="492" y1="490" x2="492" y2="514" />
+                <line x1="416" y1="438" x2="440" y2="438" />
+                <line x1="544" y1="438" x2="568" y2="438" />
+              </g>
               <polyline
                 points="538,482 622,748 656,748"
                 fill="none"
-                stroke="var(--chart-alert)"
-                stroke-width="3"
-                stroke-dasharray="9 6"
+                stroke="var(--ground)"
+                stroke-width="8.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
-              <rect x="656" y="704" width="400" height="94" rx="4" fill="var(--ground)" stroke="var(--chart-alert)" stroke-width="2.6" />
+              <polyline
+                points="538,482 622,748 656,748"
+                fill="none"
+                stroke="var(--ink)"
+                stroke-width="3.2"
+                stroke-dasharray="10 6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <rect x="656" y="704" width="400" height="94" rx="4" fill="none" stroke="var(--ground)" stroke-width="8" />
+              <rect x="656" y="704" width="400" height="94" rx="4" fill="var(--ground)" stroke="var(--ink)" stroke-width="3" />
               <text x="678" y="744" font-family="var(--serif)" font-size="27" font-weight="600" fill="var(--chart-alert)">
                 p.Arg273His contact pocket
               </text>
@@ -176,15 +208,26 @@ function rugColor(mode: string): string {
               </text>
 
               {/* p53 core domain scaffold callout */}
-              <circle cx="455" cy="675" r="8" fill="var(--ink-soft)" stroke="var(--ground)" stroke-width="3" />
               <polyline
                 points="447,680 370,750 328,750"
                 fill="none"
-                stroke="var(--ink-soft)"
-                stroke-width="2.8"
-                stroke-dasharray="8 5"
+                stroke="var(--ground)"
+                stroke-width="8.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               />
-              <rect x="18" y="706" width="312" height="88" rx="4" fill="var(--ground)" stroke="var(--rule-strong)" stroke-width="2.2" />
+              <polyline
+                points="447,680 370,750 328,750"
+                fill="none"
+                stroke="var(--ink)"
+                stroke-width="3"
+                stroke-dasharray="10 6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="455" cy="675" r="8.5" fill="var(--ink)" stroke="var(--ground)" stroke-width="4" />
+              <rect x="18" y="706" width="312" height="88" rx="4" fill="none" stroke="var(--ground)" stroke-width="8" />
+              <rect x="18" y="706" width="312" height="88" rx="4" fill="var(--ground)" stroke="var(--ink)" stroke-width="2.6" />
               <text x="40" y="745" font-family="var(--serif)" font-size="27" font-weight="600" fill="var(--ink)">
                 p53 core domain
               </text>
@@ -199,11 +242,13 @@ function rugColor(mode: string): string {
     </div>
 
     <figcaption class="vcb-fig__cap">
-      <strong>Figure 1:</strong> Crystal structure of the human p53 core domain bound to DNA
-      (Cho et al., <cite>Science</cite> 1994; PDB <code>1TUP</code>; Wikimedia Commons, CC BY-SA 3.0).
-      A single DNA letter swap (<code>17-7673802-C-T</code>) turns arginine 273 into histidine right
+      <strong>Figure 1:</strong> Crystal structure of the human p53 core domain bound to DNA. A
+      single DNA letter swap (<code>17-7673802-C-T</code>) turns arginine 273 into histidine right
       at the contact pocket (AlphaMissense <code>0.9889</code>), and all 11 models call it Pathogenic
-      (<code>0.92–0.999</code>). Click the image to zoom.
+      (<code>0.92–0.999</code>).
+      <span class="vcb-fig__source">
+        Source: Cho et al., <cite>Science</cite> 1994 · PDB <code>1TUP</code> · Wikimedia Commons, CC BY-SA 3.0
+      </span>
     </figcaption>
   </figure>
 )}
@@ -292,10 +337,13 @@ function rugColor(mode: string): string {
     <figcaption class="vcb-fig__cap">
       <strong>Figure 3:</strong> Why ancestry-max frequency matters. On <code>MLH1 p.Val384Asp</code>,
       AlphaMissense screams <code>0.9976</code>, yet gnomAD v4.1 finds it in <code>3.41%</code> of East
-      Asian chromosomes (<code>21</code> homozygotes)—far past the <code>0.1%</code> InSiGHT{" "}
-      <code>BA1</code> benign cutoff. Toggle <em>Global trap</em> to see the 34× dilution that fooled{" "}
-      <code>QwQ-32B</code>. UMAP reproduced from Karczewski et al., <cite>Nature</cite> 2020
-      (<code>s41586-020-2308-7</code>, Fig. 1a, CC BY 4.0).
+      Asian chromosomes (<code>21</code> homozygotes), far past the <code>0.1%</code> InSiGHT{" "}
+      <code>BA1</code> benign cutoff. 
+      Toggle <em>Global trap</em> to see the 34× dilution that fooled{" "}
+      <code>QwQ-32B</code>.
+      <span class="vcb-fig__source">
+        Source: UMAP reproduced from Karczewski et al., <cite>Nature</cite> 2020 · <code>s41586-020-2308-7</code>, Fig. 1a · CC BY 4.0
+      </span>
     </figcaption>
   </figure>
 )}
@@ -385,8 +433,10 @@ function rugColor(mode: string): string {
       what is stripped into <code>~/vcb-holdout/</code> before any run (garnet), and the{" "}
       <code>8,546</code> non-germline somatic rows excluded alongside <code>35,963</code> conflicting
       interpretations. Funnel: <code>9.36M</code> snapshot rows → <code>92,234</code> eligible missense
-      SNVs → <code>238</code> frozen test variants (+ <code>20</code> dev). Reproduced from Landrum
-      et al., <cite>Nucleic Acids Research</cite> 2024 (<code>PMC11701624</code>, US Public Domain).
+      SNVs → <code>238</code> frozen test variants (+ <code>20</code> dev).
+      <span class="vcb-fig__source">
+        Source: Reproduced from Landrum et al., <cite>Nucleic Acids Research</cite> 2024 · <code>PMC11701624</code> · US Public Domain
+      </span>
     </figcaption>
   </figure>
 )}
@@ -511,10 +561,12 @@ function rugColor(mode: string): string {
 
     <figcaption class="vcb-fig__cap">
       <strong>Figure 7:</strong> All 84 ACMG SF v3.3 genes plotted at their gnomAD v4.1.2 MANE Select
-      LOEUF percentiles over Karczewski et al., <cite>Nature</cite> 2020 (<code>s41586-020-2308-7</code>,
-      Fig. 3a, CC BY 4.0). Hover any tick for exact metrics. Notice <code>{loeufHigh50} / 84</code> genes
+      LOEUF percentiles. Hover any tick for exact metrics. Notice <code>{loeufHigh50} / 84</code> genes
       sit above the 50th percentile—adult-onset cancer genes like <code>BRCA1</code> (<code>51.8th</code>
       pct, <code>pLI = 5.52e-38</code>) genuinely carry near-zero <code>pLI</code>.
+      <span class="vcb-fig__source">
+        Source: LOEUF deciles from Karczewski et al., <cite>Nature</cite> 2020 · <code>s41586-020-2308-7</code>, Fig. 3a · CC BY 4.0
+      </span>
     </figcaption>
   </figure>
 )}

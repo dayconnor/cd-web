@@ -144,6 +144,18 @@
   font-weight: 600;
 }
 
+.vcb-fig__source {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--ink-faint);
+}
+
+.vcb-fig__source code {
+  font-size: 0.82rem;
+}
+
 .vcb-inline-facts {
   margin: -0.35rem 0 1.1rem;
   font-family: var(--serif);
@@ -666,35 +678,47 @@
 
 /* ------------------------------------------------------- Task Showcase -- */
 
-.vcb-task-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem 1.5rem;
+.vcb-task-plate .vcb-plate__head {
+  gap: 0.75rem 1.25rem;
+  align-items: baseline;
+  margin-bottom: 1.35rem;
+}
+
+.vcb-task-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .vcb-task-panel {
   border: 0;
+  border-top: 1px solid var(--rule);
   background: transparent;
-  padding: 0;
+  padding: 1.35rem 0;
 }
 
-.vcb-task-panel--wide {
-  grid-column: 1 / -1;
-  padding-top: 0.95rem;
-  border-top: 1px solid var(--rule);
+.vcb-task-panel:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.vcb-task-panel:last-child {
+  padding-bottom: 0.25rem;
+}
+
+.vcb-task-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  margin: 0 0 0.75rem;
 }
 
 .vcb-task-panel__label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0 0 0.45rem;
   font-family: var(--serif);
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-weight: 500;
   font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--accent);
 }
 
@@ -703,18 +727,19 @@
   font-variant-caps: normal;
   letter-spacing: 0;
   color: var(--ink-faint);
-  font-size: 0.88rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
 }
 
 .vcb-code {
   margin: 0;
-  padding: 0.58rem 0.82rem;
+  padding: 0.85rem 1.05rem;
   border: 0;
   border-left: 1.5px solid var(--rule-strong);
   background: var(--surface-elev);
   font-family: var(--mono);
-  font-size: 13.5px;
-  line-height: 1.54;
+  font-size: 13px;
+  line-height: 1.62;
   color: var(--ink-prose);
   overflow-x: auto;
   white-space: pre-wrap;
@@ -722,39 +747,75 @@
 }
 
 .vcb-tool-json-list {
-  display: grid;
-  gap: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.vcb-tool-json-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .vcb-schema-list {
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 0.45rem;
+  display: flex;
+  flex-direction: column;
   font-size: 0.98rem;
-  line-height: 1.48;
+  line-height: 1.52;
 }
 
 .vcb-schema-item {
+  display: grid;
+  grid-template-columns: minmax(11rem, 13.5rem) minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
   margin: 0;
-  padding: 0.25rem 0 0.42rem;
-  border: 0;
+  padding: 0.62rem 0;
   border-bottom: 1px solid var(--rule);
   background: transparent;
   color: var(--ink-soft);
 }
 
-.vcb-schema-item:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.vcb-schema-item:first-child {
+  padding-top: 0.15rem;
 }
 
-.vcb-schema-list code {
-  font-size: 13.5px;
+.vcb-schema-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.1rem;
+}
+
+.vcb-schema-item dt {
+  margin: 0;
+}
+
+.vcb-schema-item dd {
+  margin: 0;
+}
+
+.vcb-schema-list dt code {
+  font-size: 13px;
   color: var(--accent);
   border: 0;
   padding: 0;
   background: transparent;
+}
+
+.vcb-schema-list dd code {
+  font-size: 13px;
+  color: var(--ink-prose);
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+@media (max-width: 600px) {
+  .vcb-schema-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ----------------------------------------------- Multi-panel Sub-grids -- */
@@ -1540,7 +1601,6 @@
 
 @media (max-width: 780px) {
   .vcb-tool-strip,
-  .vcb-task-grid,
   .vcb-genomic-grid,
   .vcb-conflict-grid,
   .vcb-clinvar-grid,
