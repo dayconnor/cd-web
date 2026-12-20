@@ -8,17 +8,23 @@ import gnomadUmapImg from "../../assets/projects/clinical-variant-calibration/gn
 import gnomadLoeufImg from "../../assets/projects/clinical-variant-calibration/gnomad_loeuf_deciles.png";
 
 interface Props {
-  kind: "missense-intro" | "evidence-conflict" | "clinvar-record" | "loeuf-constraint";
+  kind:
+    | "missense-intro"
+    | "evidence-conflict"
+    | "clinvar-record"
+    | "loeuf-constraint"
+    | "appendix-genomics";
 }
 
 const { kind } = Astro.props;
 const gv = loadGenomicVisuals();
 
-// Optimize raster images for inline SVG <image href={...} /> overlays
+// Optimize raster images for inline SVG <image href={...} /> overlays and high-res zoom
 const tp53Opt = kind === "missense-intro" ? await getImage({ src: tp53Img, format: "webp" }) : null;
 const umapOpt = kind === "evidence-conflict" ? await getImage({ src: gnomadUmapImg, format: "webp" }) : null;
 const clinvarOpt = kind === "clinvar-record" ? await getImage({ src: clinvarImg, format: "webp" }) : null;
 const loeufOpt = kind === "loeuf-constraint" ? await getImage({ src: gnomadLoeufImg, format: "webp" }) : null;
+const mlh1Opt = kind === "appendix-genomics" ? await getImage({ src: mlh1Img, format: "webp" }) : null;
 
 function cellStyle(score: number | null): { fill: string; opacity: number } {
   if (score === null) return { fill: "transparent", opacity: 0 };
@@ -66,11 +72,11 @@ const mlh1Geo = buildHeatmapGeometry(gv.mlh1_heatmap);
 const ancBars = gv.mlh1_gnomad_ancestry;
 const ancMaxAf = 0.04;
 const ancW = 640;
-const ancPadL = 160;
-const ancPadR = 112;
-const ancPadT = 26;
-const ancPadB = 34;
-const ancRowH = 22;
+const ancPadL = 176;
+const ancPadR = 124;
+const ancPadT = 28;
+const ancPadB = 38;
+const ancRowH = 25;
 const ancPlotW = ancW - ancPadL - ancPadR;
 const ancPlotH = ancBars.length * ancRowH;
 const ancH = ancPadT + ancPlotH + ancPadB;
@@ -94,8 +100,6 @@ const tavMarkers = [
 // Karczewski 2020 Fig 3a calibrated x-axis mapping (0% -> 185.5, 100% -> 685.5)
 const loeufX = (pct: number) => 185.5 + 5.0 * pct;
 const loeufGenes = gv.acmg_loeuf_genes;
-const loeufLow20 = loeufGenes.filter((g) => g.pct <= 20).length;
-const loeufMid = loeufGenes.filter((g) => g.pct > 20 && g.pct <= 50).length;
 const loeufHigh50 = loeufGenes.filter((g) => g.pct > 50).length;
 function rugColor(mode: string): string {
   if (mode === "XL") return "#167a6d";
@@ -105,23 +109,24 @@ function rugColor(mode: string): string {
 ---
 
 {kind === "missense-intro" && tp53Opt && (
-  <figure class="vcb-plate" id="vcb-missense-intro">
-    <div class="vcb-plate__head">
-      <div>
-        <p class="vcb-plate__kicker">Visual Primer · What Models Actually Inspect</p>
-        <h3 class="vcb-plate__title">What a clinical missense variant looks like</h3>
-      </div>
-      <span class="vcb-badge vcb-badge--path">TP53 p.Arg273His · AM 0.9889</span>
-    </div>
+  <figure class="vcb-fig" id="vcb-missense-intro">
+    <div class="vcb-fig__media vcb-fig__media--narrow">
+      <div class="vcb-overlay-wrap" data-vcb-overlay="tp53" data-active-layer="all">
+        <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="TP53 structure overlay layers">
+          <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="all">Vector callouts</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean crystal</button>
+        </div>
 
-    <div class="vcb-genomic-grid">
-      <div class="vcb-structure-box">
-        <div class="vcb-overlay-wrap" data-vcb-overlay="tp53" data-active-layer="all">
-          <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="TP53 structure overlay layers">
-            <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="all">Vector callouts</button>
-            <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean crystal</button>
-          </div>
-
+        <div
+          class="vcb-zoom-trigger"
+          data-vcb-zoom
+          data-zoom-surface="theme"
+          data-zoom-title="TP53 DNA-binding domain · PDB 1TUP"
+          data-zoom-sub="Cho et al., Science 1994 (CC BY-SA 3.0) · toggle vector callouts above"
+          role="button"
+          tabindex="0"
+          aria-label="Zoom: TP53 DNA-binding domain crystal structure"
+        >
           <svg
             class="vcb-overlay-svg vcb-overlay-svg--transparent"
             viewBox="0 0 1077 867"
@@ -188,618 +193,135 @@ function rugColor(mode: string): string {
               </text>
             </g>
           </svg>
-        </div>
-
-        <div class="vcb-structure-meta">
-          <span class="vcb-structure-meta__label">TP53 DNA-binding domain · PDB 1TUP</span>
-          <p class="vcb-structure-meta__note">
-            A single DNA base swap (<code>17-7673802-C-T</code>) turns arginine 273 into histidine right where p53 touches DNA—wiping out transactivation in Li–Fraumeni syndrome.
-          </p>
-        </div>
-      </div>
-
-      <div class="vcb-hm-panel">
-        <div class="vcb-hm-head">
-          <span class="vcb-hm-head__title">AlphaMissense matrix · TP53 residues 266–280</span>
-          <span class="vcb-badge vcb-badge--path">R273H → 0.9889</span>
-        </div>
-
-        <svg
-          class="vcb-hm-svg"
-          viewBox={`0 0 ${tp53Geo.width} ${tp53Geo.height}`}
-          role="img"
-          aria-label="AlphaMissense pathogenicity heatmap for TP53 residues 266 to 280 highlighting R273H at 0.9889"
-        >
-          {gv.tp53_heatmap.residues.map((r, ci) => {
-            const x = tp53Geo.padL + ci * tp53Geo.stepX + tp53Geo.cw / 2;
-            const isTargetCol = ci === tp53Geo.targetColIdx;
-            return (
-              <g>
-                <text
-                  x={x}
-                  y={14}
-                  text-anchor="middle"
-                  font-family="var(--mono)"
-                  font-size="7.2"
-                  fill={isTargetCol ? "var(--ink)" : "var(--ink-faint)"}
-                  font-weight={isTargetCol ? "600" : "400"}
-                >
-                  {r.pos}
-                </text>
-                <text
-                  x={x}
-                  y={26}
-                  text-anchor="middle"
-                  font-family="var(--mono)"
-                  font-size="8.4"
-                  fill={isTargetCol ? "var(--chart-alert)" : "var(--ink-soft)"}
-                  font-weight={isTargetCol ? "600" : "400"}
-                >
-                  {r.wt}
-                </text>
-              </g>
-            );
-          })}
-
-          {tp53Geo.targetColIdx >= 0 && (
-            <rect
-              x={tp53Geo.padL + tp53Geo.targetColIdx * tp53Geo.stepX - 1}
-              y={tp53Geo.padT - 1.5}
-              width={tp53Geo.cw + 2}
-              height={gv.tp53_heatmap.amino_acids.length * tp53Geo.stepY + 1.5}
-              fill="none"
-              stroke="var(--ink-soft)"
-              stroke-opacity="0.45"
-              stroke-width="0.9"
-            />
-          )}
-
-          {gv.tp53_heatmap.amino_acids.map((aa, ri) => {
-            const y = tp53Geo.padT + ri * tp53Geo.stepY;
-            const isTargetRow = ri === tp53Geo.targetRowIdx;
-            return (
-              <g>
-                <text
-                  x={tp53Geo.padL - 5}
-                  y={y + tp53Geo.ch - 2}
-                  text-anchor="end"
-                  font-family="var(--mono)"
-                  font-size="8"
-                  fill={isTargetRow ? "var(--chart-alert)" : "var(--ink-faint)"}
-                  font-weight={isTargetRow ? "600" : "400"}
-                >
-                  {aa}
-                </text>
-                {gv.tp53_heatmap.residues.map((r, ci) => {
-                  const score = r.scores[ri];
-                  const x = tp53Geo.padL + ci * tp53Geo.stepX;
-                  const cs = cellStyle(score);
-                  const isTarget = ci === tp53Geo.targetColIdx && isTargetRow;
-                  const tip = score === null ? `${r.wt}${r.pos} (wild-type)` : `${r.wt}${r.pos}${aa}: ${score.toFixed(4)}`;
-                  return (
-                    <g>
-                      {score === null ? (
-                        <>
-                          <rect x={x} y={y} width={tp53Geo.cw} height={tp53Geo.ch} fill="var(--surface-elev)" rx="0.5">
-                            <title>{tip}</title>
-                          </rect>
-                          <circle cx={x + tp53Geo.cw / 2} cy={y + tp53Geo.ch / 2} r="1.2" fill="var(--ink-faint)" opacity="0.55" />
-                        </>
-                      ) : (
-                        <rect
-                          x={x}
-                          y={y}
-                          width={tp53Geo.cw}
-                          height={tp53Geo.ch}
-                          fill={cs.fill}
-                          fill-opacity={cs.opacity}
-                          stroke={isTarget ? "var(--ink)" : "none"}
-                          stroke-width={isTarget ? "1.6" : "0"}
-                          rx="0.5"
-                        >
-                          <title>{tip}</title>
-                        </rect>
-                      )}
-                    </g>
-                  );
-                })}
-              </g>
-            );
-          })}
-        </svg>
-
-        <div class="vcb-hm-legend">
-          <span class="vcb-legend-item">
-            <span class="vcb-legend-swatch" style="background:var(--chart-s0);opacity:0.75;"></span>
-            <span>Benign &lt; 0.34</span>
-          </span>
-          <span class="vcb-legend-item">
-            <span class="vcb-legend-swatch" style="background:var(--chart-s4);opacity:0.5;"></span>
-            <span>Ambiguous 0.34–0.56</span>
-          </span>
-          <span class="vcb-legend-item">
-            <span class="vcb-legend-swatch" style="background:var(--chart-alert);opacity:0.88;"></span>
-            <span>Pathogenic ≥ 0.564</span>
-          </span>
-          <span class="vcb-legend-item">
-            <span class="vcb-legend-swatch" style="background:var(--surface-elev);border:1px solid var(--rule-strong);"></span>
-            <span>Wild-type (·)</span>
-          </span>
+          <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
         </div>
       </div>
     </div>
 
-    <figcaption class="vcb-plate__caption">
-      <strong>Left:</strong> Crystal structure of the human p53 core domain bound to its DNA target sequence
-      (Cho et al., <cite>Science</cite> 1994; PDB <code>1TUP</code>; Wikimedia Commons, CC BY-SA 3.0) with vector
-      annotations marking the DNA-contact pocket (toggle to clean crystal).{" "}
-      <strong>Right:</strong> Every possible single-amino-acid substitution around residue 273 scored by AlphaMissense
-      (Cheng et al., <cite>Science</cite> 2023; AlphaFold DB <code>P04637</code>, CC BY 4.0). Notice the vertical wall of
-      high-risk red cells at DNA-contact residue 273, with <code>R273H</code> (boxed) at <code>0.9889</code>.
+    <figcaption class="vcb-fig__cap">
+      <strong>Figure 1:</strong> Crystal structure of the human p53 core domain bound to DNA
+      (Cho et al., <cite>Science</cite> 1994; PDB <code>1TUP</code>; Wikimedia Commons, CC BY-SA 3.0).
+      A single DNA letter swap (<code>17-7673802-C-T</code>) turns arginine 273 into histidine right
+      at the contact pocket (AlphaMissense <code>0.9889</code>), and all 11 models call it Pathogenic
+      (<code>0.92–0.999</code>). Click the image to zoom.
     </figcaption>
   </figure>
 )}
 
 {kind === "evidence-conflict" && umapOpt && (
-  <figure class="vcb-plate" id="vcb-evidence-conflict">
-    <div class="vcb-plate__head">
-      <div>
-        <p class="vcb-plate__kicker">Reference Guide · Conflicting Signals &amp; Bayesian Scale</p>
-        <h3 class="vcb-plate__title">What the models have to weigh: conflicting genomic evidence &amp; the ACMG Bayesian scale</h3>
-      </div>
-      <span class="vcb-badge vcb-badge--benign">MLH1 p.Val384Asp · ClinVar 3★ Benign</span>
-    </div>
-
-    <div class="vcb-stack">
-      <div class="vcb-subpanel" style="border-top:0;padding-top:0;">
-        <div class="vcb-conflict-header">
-          <div>
-            <h4 class="vcb-subpanel__title">A. When two real databases scream opposite answers (MLH1 p.Val384Asp)</h4>
-            <p class="vcb-subpanel__note" style="margin-bottom:0;">
-              AlphaMissense scores <code>V384D</code> at <code>0.9976</code> (nearly maximal pathogenicity), while gnomAD v4.1
-              finds it in <code>3.41%</code> of East Asian chromosomes with <code>21</code> homozygotes—far above the
-              <code>0.1%</code> InSiGHT stand-alone benign cutoff (<code>BA1</code>). Models that read only pooled{" "}
-              <code>af_joint = 0.10%</code> fall straight into the trap.
-            </p>
-          </div>
-          <div class="vcb-structure-thumb-wrap">
-            <Image
-              src={mlh1Img}
-              alt="3D crystal structure of human MLH1 N-terminal ATPase domain dimer (PDB 4P7A)"
-              widths={[160, 320]}
-              sizes="68px"
-              class="vcb-structure-thumb"
-            />
-            <span class="vcb-structure-thumb-cap">MLH1 · PDB 4P7A</span>
-          </div>
+  <figure class="vcb-fig" id="vcb-evidence-conflict">
+    <div class="vcb-fig__media vcb-fig__media--narrow">
+      <div class="vcb-overlay-wrap" data-vcb-overlay="umap" data-active-layer="ancestry">
+        <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="gnomAD UMAP overlay layers">
+          <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="ancestry">Ancestry max (3.41%)</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="global">Global trap (0.10%)</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean UMAP</button>
         </div>
 
-        <div class="vcb-conflict-grid">
-          <div class="vcb-hm-panel">
-            <div class="vcb-hm-head">
-              <span class="vcb-hm-head__title">AlphaMissense · MLH1 residues 377–391</span>
-              <span class="vcb-badge vcb-badge--path">V384D → 0.9976</span>
-            </div>
-
-            <svg
-              class="vcb-hm-svg"
-              viewBox={`0 0 ${mlh1Geo.width} ${mlh1Geo.height}`}
-              role="img"
-              aria-label="AlphaMissense pathogenicity heatmap for MLH1 residues 377 to 391 highlighting V384D at 0.9976"
-            >
-              {gv.mlh1_heatmap.residues.map((r, ci) => {
-                const x = mlh1Geo.padL + ci * mlh1Geo.stepX + mlh1Geo.cw / 2;
-                const isTargetCol = ci === mlh1Geo.targetColIdx;
-                return (
-                  <g>
-                    <text
-                      x={x}
-                      y={14}
-                      text-anchor="middle"
-                      font-family="var(--mono)"
-                      font-size="7.2"
-                      fill={isTargetCol ? "var(--ink)" : "var(--ink-faint)"}
-                      font-weight={isTargetCol ? "600" : "400"}
-                    >
-                      {r.pos}
-                    </text>
-                    <text
-                      x={x}
-                      y={26}
-                      text-anchor="middle"
-                      font-family="var(--mono)"
-                      font-size="8.4"
-                      fill={isTargetCol ? "var(--chart-alert)" : "var(--ink-soft)"}
-                      font-weight={isTargetCol ? "600" : "400"}
-                    >
-                      {r.wt}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {mlh1Geo.targetColIdx >= 0 && (
-                <rect
-                  x={mlh1Geo.padL + mlh1Geo.targetColIdx * mlh1Geo.stepX - 1}
-                  y={mlh1Geo.padT - 1.5}
-                  width={mlh1Geo.cw + 2}
-                  height={gv.mlh1_heatmap.amino_acids.length * mlh1Geo.stepY + 1.5}
-                  fill="none"
-                  stroke="var(--ink-soft)"
-                  stroke-opacity="0.45"
-                  stroke-width="0.9"
-                />
-              )}
-
-              {gv.mlh1_heatmap.amino_acids.map((aa, ri) => {
-                const y = mlh1Geo.padT + ri * mlh1Geo.stepY;
-                const isTargetRow = ri === mlh1Geo.targetRowIdx;
-                return (
-                  <g>
-                    <text
-                      x={mlh1Geo.padL - 5}
-                      y={y + mlh1Geo.ch - 2}
-                      text-anchor="end"
-                      font-family="var(--mono)"
-                      font-size="8"
-                      fill={isTargetRow ? "var(--chart-alert)" : "var(--ink-faint)"}
-                      font-weight={isTargetRow ? "600" : "400"}
-                    >
-                      {aa}
-                    </text>
-                    {gv.mlh1_heatmap.residues.map((r, ci) => {
-                      const score = r.scores[ri];
-                      const x = mlh1Geo.padL + ci * mlh1Geo.stepX;
-                      const cs = cellStyle(score);
-                      const isTarget = ci === mlh1Geo.targetColIdx && isTargetRow;
-                      const tip = score === null ? `${r.wt}${r.pos} (wild-type)` : `${r.wt}${r.pos}${aa}: ${score.toFixed(4)}`;
-                      return (
-                        <g>
-                          {score === null ? (
-                            <>
-                              <rect x={x} y={y} width={mlh1Geo.cw} height={mlh1Geo.ch} fill="var(--surface-elev)" rx="0.5">
-                                <title>{tip}</title>
-                              </rect>
-                              <circle cx={x + mlh1Geo.cw / 2} cy={y + mlh1Geo.ch / 2} r="1.2" fill="var(--ink-faint)" opacity="0.55" />
-                            </>
-                          ) : (
-                            <rect
-                              x={x}
-                              y={y}
-                              width={mlh1Geo.cw}
-                              height={mlh1Geo.ch}
-                              fill={cs.fill}
-                              fill-opacity={cs.opacity}
-                              stroke={isTarget ? "var(--ink)" : "none"}
-                              stroke-width={isTarget ? "1.6" : "0"}
-                              rx="0.5"
-                            >
-                              <title>{tip}</title>
-                            </rect>
-                          )}
-                        </g>
-                      );
-                    })}
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-
-          <div class="vcb-hm-panel">
-            <div class="vcb-hm-head">
-              <span class="vcb-hm-head__title">gnomAD ancestry UMAP · Karczewski et al. (2020)</span>
-              <span class="vcb-badge vcb-badge--benign">EAS 3.41% (21 hom)</span>
-            </div>
-
-            <div class="vcb-overlay-wrap" data-vcb-overlay="umap" data-active-layer="ancestry">
-              <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="gnomAD UMAP overlay layers">
-                <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="ancestry">Ancestry max (3.41%)</button>
-                <button type="button" aria-pressed="false" data-vcb-layer-btn="global">Global trap (0.10%)</button>
-                <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean UMAP</button>
-              </div>
-
-              <svg
-                class="vcb-overlay-svg vcb-overlay-svg--paper"
-                viewBox="0 0 860 815"
-                role="img"
-                aria-label="gnomAD genetic ancestry UMAP from Karczewski et al. Nature 2020 with vector overlays comparing East Asian 3.41 percent frequency against the pooled 0.10 percent global allele frequency"
-              >
-                <image href={umapOpt.src} x="0" y="0" width="860" height="815" preserveAspectRatio="none" />
-
-                <g class="vcb-ov-layer" data-layer="ancestry">
-                  {/* East Asian cluster ring */}
-                  <ellipse cx="406" cy="136" rx="124" ry="96" fill="#167a6d" fill-opacity="0.10" stroke="#167a6d" stroke-width="4" stroke-dasharray="10 6" />
-                  <line x1="518" y1="108" x2="542" y2="59" stroke="#167a6d" stroke-width="3" />
-                  <rect x="542" y="22" width="302" height="74" rx="4" fill="#1b140f" stroke="#167a6d" stroke-width="2" />
-                  <text x="560" y="54" font-family="var(--serif)" font-size="24" font-weight="600" fill="#f5eee2">
-                    EAS · 3.41% (21 hom)
-                  </text>
-                  <text x="560" y="82" font-family="var(--serif)" font-size="18.5" fill="#d9cfc0">
-                    BA1 Benign → Tier 2: 0.001–0.02
-                  </text>
-
-                  {/* South Asian pill */}
-                  <circle cx="272" cy="300" r="7" fill="#1b140f" stroke="#f5eee2" stroke-width="2.5" />
-                  <line x1="265" y1="295" x2="188" y2="246" stroke="#1b140f" stroke-width="2.4" stroke-dasharray="5 4" />
-                  <rect x="18" y="222" width="184" height="38" rx="3" fill="#1b140f" stroke="#4b5c6b" stroke-width="1.5" />
-                  <text x="110" y="248" text-anchor="middle" font-family="var(--serif)" font-size="19" font-weight="600" fill="#f5eee2">
-                    SAS · 0.003%
-                  </text>
-
-                  {/* Non-Finnish European pill */}
-                  <circle cx="415" cy="584" r="7" fill="#1b140f" stroke="#f5eee2" stroke-width="2.5" />
-                  <line x1="408" y1="584" x2="218" y2="579" stroke="#1b140f" stroke-width="2.4" stroke-dasharray="5 4" />
-                  <rect x="18" y="560" width="202" height="38" rx="3" fill="#1b140f" stroke="#4b5c6b" stroke-width="1.5" />
-                  <text x="119" y="586" text-anchor="middle" font-family="var(--serif)" font-size="19" font-weight="600" fill="#f5eee2">
-                    NFE · 0.0005%
-                  </text>
-
-                  {/* African pill */}
-                  <circle cx="770" cy="420" r="7" fill="#1b140f" stroke="#f5eee2" stroke-width="2.5" />
-                  <line x1="770" y1="427" x2="770" y2="650" stroke="#1b140f" stroke-width="2.4" stroke-dasharray="5 4" />
-                  <rect x="676" y="650" width="166" height="38" rx="3" fill="#1b140f" stroke="#4b5c6b" stroke-width="1.5" />
-                  <text x="759" y="676" text-anchor="middle" font-family="var(--serif)" font-size="19" font-weight="600" fill="#f5eee2">
-                    AFR · 0.00%
-                  </text>
-                </g>
-
-                <g class="vcb-ov-layer" data-layer="global">
-                  <rect x="14" y="14" width="832" height="787" fill="#a62c32" fill-opacity="0.06" stroke="#a62c32" stroke-width="4" stroke-dasharray="12 7" />
-                  <rect x="196" y="690" width="468" height="84" rx="4" fill="#1b140f" stroke="#a62c32" stroke-width="2.5" />
-                  <text x="430" y="726" text-anchor="middle" font-family="var(--serif)" font-size="23" font-weight="600" fill="#f5eee2">
-                    Pooled af_joint = 0.10% (34× dilution)
-                  </text>
-                  <text x="430" y="756" text-anchor="middle" font-family="var(--serif)" font-size="18.5" fill="#e8c8c9">
-                    QwQ-32B read global AF → 0.99 Pathogenic (3/3 seeds)
-                  </text>
-                </g>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="vcb-ancestry-sub">
-          <div class="vcb-hm-head">
-            <span class="vcb-hm-head__title">gnomAD v4.1 exact allele frequency by ancestry · 3-37025749-T-A</span>
-            <span class="vcb-badge vcb-badge--benign">EAS 3.41% vs. Global 0.10%</span>
-          </div>
-
-          <svg
-            class="vcb-hm-svg"
-            viewBox={`0 0 ${ancW} ${ancH}`}
-            role="img"
-            aria-label="gnomAD v4.1 ancestry-group allele frequencies for MLH1 p.Val384Asp showing East Asian 3.41 percent spike versus global 0.10 percent"
-          >
-            {[0, 0.01, 0.02, 0.03, 0.04].map((tick) => {
-              const gx = ancX(tick);
-              return (
-                <g>
-                  <line
-                    x1={gx}
-                    y1={ancPadT}
-                    x2={gx}
-                    y2={ancPadT + ancPlotH}
-                    stroke="var(--chart-grid)"
-                    stroke-width="1"
-                  />
-                  <text
-                    x={gx}
-                    y={ancPadT + ancPlotH + 15}
-                    text-anchor="middle"
-                    font-family="var(--serif)"
-                    font-size="10.5"
-                    fill="var(--chart-axis)"
-                  >
-                    {`${Math.round(tick * 100)}%`}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* BA1 0.1% dashed reference */}
-            <line
-              x1={ba1X}
-              y1={ancPadT - 4}
-              x2={ba1X}
-              y2={ancPadT + ancPlotH}
-              stroke="var(--chart-s2)"
-              stroke-width="1.2"
-              stroke-dasharray="3 2.5"
-            />
-            <text
-              x={ba1X + 4}
-              y={ancPadT - 7}
-              font-family="var(--serif)"
-              font-size="10"
-              fill="var(--chart-s2)"
-            >
-              InSiGHT BA1 (0.1%)
-            </text>
-
-            {ancBars.map((b, idx) => {
-              const cy = ancPadT + idx * ancRowH + ancRowH / 2;
-              const barH = 12;
-              const rawW = (b.af / ancMaxAf) * ancPlotW;
-              const barW = b.af > 0 ? Math.max(2, rawW) : 0;
-              const fill = b.highlight
-                ? "var(--chart-s2)"
-                : b.isGlobal
-                  ? "var(--chart-s1)"
-                  : "var(--chart-s4)";
-              const labelTxt = b.highlight
-                ? `${fmtPct(b.af)} · ${b.hom} hom`
-                : fmtPct(b.af);
-              return (
-                <g>
-                  <text
-                    x={ancPadL - 10}
-                    y={cy + 3.5}
-                    text-anchor="end"
-                    font-family="var(--serif)"
-                    font-size="11.2"
-                    font-weight={b.highlight || b.isGlobal ? "600" : "400"}
-                    fill={b.highlight ? "var(--ink)" : b.isGlobal ? "var(--chart-s1)" : "var(--ink-soft)"}
-                  >
-                    {b.group}
-                  </text>
-                  {barW > 0 && (
-                    <rect
-                      x={ancPadL}
-                      y={cy - barH / 2}
-                      width={barW}
-                      height={barH}
-                      fill={fill}
-                      rx="0.5"
-                    >
-                      <title>{`${b.group}: AF ${b.af.toExponential(3)} (AC=${b.ac}, hom=${b.hom})`}</title>
-                    </rect>
-                  )}
-                  <text
-                    x={ancPadL + barW + 6}
-                    y={cy + 3.5}
-                    font-family="var(--serif)"
-                    font-size="10.2"
-                    fill={b.highlight ? "var(--chart-s2)" : b.isGlobal ? "var(--chart-s1)" : "var(--ink-faint)"}
-                    font-weight={b.highlight ? "600" : "400"}
-                  >
-                    {labelTxt}
-                  </text>
-                </g>
-              );
-            })}
-
-            <text
-              x={ancPadL + ancPlotW / 2}
-              y={ancH - 5}
-              text-anchor="middle"
-              font-family="var(--serif)"
-              font-size="10.2"
-              fill="var(--chart-axis)"
-            >
-              allele frequency (gnomAD v4.1 joint, linear scale)
-            </text>
-          </svg>
-        </div>
-      </div>
-
-      <div class="vcb-subpanel">
-        <h4 class="vcb-subpanel__title">B. ACMG/AMP Bayesian reference scale (Tavtigian et al., 2018)</h4>
-        <p class="vcb-subpanel__note" style="margin-bottom:0.55rem;">
-          The clinical grading chart every model is mapped onto. Setting the inclusive Benign cutoff at{" "}
-          <code>p ≤ 0.10</code> places Tavtigian's <code>0.10</code> prior right on the boundary—exposing{" "}
-          <code>GPT-6.2 Sol</code>'s <code>26.7%</code> VUS↔Benign flip rate on tiny <code>0.088</code> posterior hops.
-        </p>
-
-        <svg
-          class="vcb-hm-svg"
-          viewBox={`0 0 ${tavW} 152`}
-          role="img"
-          aria-label="Tavtigian 2018 ACMG Bayesian probability scale from 0 to 1 showing Benign, VUS, and Pathogenic bands and key evidence combinations"
+        <div
+          class="vcb-zoom-trigger"
+          data-vcb-zoom
+          data-zoom-surface="paper"
+          data-zoom-title="gnomAD genetic ancestry UMAP · MLH1 p.Val384Asp"
+          data-zoom-sub="Karczewski et al., Nature 2020 Fig. 1a (CC BY 4.0) · EAS 3.41% vs. Global 0.10%"
+          role="button"
+          tabindex="0"
+          aria-label="Zoom: gnomAD genetic ancestry UMAP with vector overlays"
         >
-          {/* Band labels */}
-          <text x={tavX(0)} y={18} text-anchor="start" font-family="var(--serif)" font-size="11.5" font-weight="600" fill="var(--chart-s2)">
-            Benign ≤ 0.10
-          </text>
-          <text x={tavX(0.5)} y={18} text-anchor="middle" font-family="var(--serif)" font-size="11.5" fill="var(--ink-soft)">
-            VUS (0.10 &lt; p &lt; 0.90)
-          </text>
-          <text x={tavX(1)} y={18} text-anchor="end" font-family="var(--serif)" font-size="11.5" font-weight="600" fill="var(--chart-alert)">
-            Pathogenic ≥ 0.90
-          </text>
+          <svg
+            class="vcb-overlay-svg vcb-overlay-svg--paper"
+            viewBox="0 0 860 815"
+            role="img"
+            aria-label="gnomAD genetic ancestry UMAP from Karczewski et al. Nature 2020 with vector overlays comparing East Asian 3.41 percent frequency against the pooled 0.10 percent global allele frequency"
+          >
+            <image href={umapOpt.src} x="0" y="0" width="860" height="815" preserveAspectRatio="none" />
 
-          {/* Band track */}
-          <rect x={tavX(0)} y={66} width={tavX(0.1) - tavX(0)} height={18} fill="var(--chart-s2)" fill-opacity="0.28" />
-          <line x1={tavX(0)} y1={66} x2={tavX(0.1)} y2={66} stroke="var(--chart-s2)" stroke-width="1.6" />
+            <g class="vcb-ov-layer" data-layer="ancestry">
+              {/* East Asian cluster ring */}
+              <ellipse cx="406" cy="136" rx="124" ry="96" fill="#167a6d" fill-opacity="0.10" stroke="#167a6d" stroke-width="4" stroke-dasharray="10 6" />
+              <line x1="518" y1="108" x2="542" y2="59" stroke="#167a6d" stroke-width="3" />
+              <rect x="542" y="22" width="302" height="74" rx="4" fill="#1b140f" stroke="#167a6d" stroke-width="2" />
+              <text x="560" y="54" font-family="var(--serif)" font-size="24" font-weight="600" fill="#f5eee2">
+                EAS · 3.41% (21 hom)
+              </text>
+              <text x="560" y="82" font-family="var(--serif)" font-size="18.5" fill="#d9cfc0">
+                BA1 Benign → Tier 2: 0.001–0.02
+              </text>
 
-          <rect x={tavX(0.1)} y={66} width={tavX(0.9) - tavX(0.1)} height={18} fill="var(--surface-strong)" />
-          <line x1={tavX(0.1)} y1={66} x2={tavX(0.9)} y2={66} stroke="var(--rule-strong)" stroke-width="1" />
-          <line x1={tavX(0.1)} y1={84} x2={tavX(0.9)} y2={84} stroke="var(--rule-strong)" stroke-width="1" />
+              {/* South Asian pill */}
+              <circle cx="272" cy="300" r="7" fill="#1b140f" stroke="#f5eee2" stroke-width="2.5" />
+              <line x1="265" y1="295" x2="188" y2="246" stroke="#1b140f" stroke-width="2.4" stroke-dasharray="5 4" />
+              <rect x="18" y="222" width="184" height="38" rx="3" fill="#1b140f" stroke="#4b5c6b" stroke-width="1.5" />
+              <text x="110" y="248" text-anchor="middle" font-family="var(--serif)" font-size="19" font-weight="600" fill="#f5eee2">
+                SAS · 0.003%
+              </text>
 
-          <rect x={tavX(0.9)} y={66} width={tavX(1) - tavX(0.9)} height={18} fill="var(--chart-alert)" fill-opacity="0.28" />
-          <line x1={tavX(0.9)} y1={66} x2={tavX(1)} y2={66} stroke="var(--chart-alert)" stroke-width="1.6" />
+              {/* Non-Finnish European pill */}
+              <circle cx="415" cy="584" r="7" fill="#1b140f" stroke="#f5eee2" stroke-width="2.5" />
+              <line x1="408" y1="584" x2="218" y2="579" stroke="#1b140f" stroke-width="2.4" stroke-dasharray="5 4" />
+              <rect x="18" y="560" width="202" height="38" rx="3" fill="#1b140f" stroke="#4b5c6b" stroke-width="1.5" />
+              <text x="119" y="586" text-anchor="middle" font-family="var(--serif)" font-size="19" font-weight="600" fill="#f5eee2">
+                NFE · 0.0005%
+              </text>
 
-          {/* Bottom band borders for outer segments */}
-          <line x1={tavX(0)} y1={84} x2={tavX(0.1)} y2={84} stroke="var(--chart-s2)" stroke-width="1" />
-          <line x1={tavX(0.9)} y1={84} x2={tavX(1)} y2={84} stroke="var(--chart-alert)" stroke-width="1" />
-
-          {/* Cutoff vertical hairlines */}
-          <line x1={tavX(0.1)} y1={60} x2={tavX(0.1)} y2={90} stroke="var(--chart-s2)" stroke-width="1.5" />
-          <line x1={tavX(0.9)} y1={60} x2={tavX(0.9)} y2={90} stroke="var(--chart-alert)" stroke-width="1.5" />
-
-          {/* Scale ticks */}
-          {[0, 0.25, 0.5, 0.75, 1].map((tk) => (
-            <g>
-              <line x1={tavX(tk)} y1={84} x2={tavX(tk)} y2={89} stroke="var(--ink-faint)" stroke-width="1" />
-              <text x={tavX(tk)} y={99} text-anchor={tk === 0 ? "start" : tk === 1 ? "end" : "middle"} font-family="var(--serif)" font-size="9.5" fill="var(--ink-faint)">
-                {tk.toFixed(2)}
+              {/* African pill */}
+              <circle cx="770" cy="420" r="7" fill="#1b140f" stroke="#f5eee2" stroke-width="2.5" />
+              <line x1="770" y1="427" x2="770" y2="650" stroke="#1b140f" stroke-width="2.4" stroke-dasharray="5 4" />
+              <rect x="676" y="650" width="166" height="38" rx="3" fill="#1b140f" stroke="#4b5c6b" stroke-width="1.5" />
+              <text x="759" y="676" text-anchor="middle" font-family="var(--serif)" font-size="19" font-weight="600" fill="#f5eee2">
+                AFR · 0.00%
               </text>
             </g>
-          ))}
 
-          {/* Posterior markers */}
-          {tavMarkers.map((m) => {
-            const x = tavX(m.p);
-            const isTop = m.side === "top";
-            const yStemEnd = isTop ? 51 : 112;
-            const yLbl = isTop ? 36 : 124;
-            const ySub = isTop ? 47 : 136;
-            return (
-              <g>
-                <line x1={x} y1={isTop ? 66 : 84} x2={x} y2={yStemEnd} stroke={m.color} stroke-width="1" stroke-dasharray="2 2" />
-                <circle cx={x} cy={75} r="3.6" fill={m.color} stroke="var(--ground)" stroke-width="1.2" />
-                <text x={x + m.dx} y={yLbl} text-anchor={m.anchor} font-family="var(--serif)" font-size="10" font-weight="600" fill={m.color}>
-                  {m.label}
-                </text>
-                <text x={x + m.dx} y={ySub} text-anchor={m.anchor} font-family="var(--serif)" font-size="9.2" fill="var(--ink-faint)">
-                  {m.sub}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        <div class="vcb-hm-legend">
-          <span><strong>Tavtigian odds multipliers (odds<sub>Path</sub>):</strong></span>
-          <span>Supporting <code>2.08×</code></span>
-          <span>Moderate <code>4.33×</code></span>
-          <span>Strong <code>18.7×</code></span>
-          <span>Very Strong <code>350×</code></span>
+            <g class="vcb-ov-layer" data-layer="global">
+              <rect x="14" y="14" width="832" height="787" fill="#a62c32" fill-opacity="0.06" stroke="#a62c32" stroke-width="4" stroke-dasharray="12 7" />
+              <rect x="196" y="690" width="468" height="84" rx="4" fill="#1b140f" stroke="#a62c32" stroke-width="2.5" />
+              <text x="430" y="726" text-anchor="middle" font-family="var(--serif)" font-size="23" font-weight="600" fill="#f5eee2">
+                Pooled af_joint = 0.10% (34× dilution)
+              </text>
+              <text x="430" y="756" text-anchor="middle" font-family="var(--serif)" font-size="18.5" fill="#e8c8c9">
+                QwQ-32B read global AF → 0.99 Pathogenic (3/3 seeds)
+              </text>
+            </g>
+          </svg>
+          <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
         </div>
       </div>
     </div>
 
-    <figcaption class="vcb-plate__caption">
-      Sources: AlphaMissense scores from Cheng et al., <cite>Science</cite> 2023 (AlphaFold DB <code>P40692</code>, CC BY 4.0);
-      gnomAD genetic ancestry UMAP reproduced from Karczewski et al., <cite>Nature</cite> 2020 (<code>s41586-020-2308-7</code>, Fig. 1a, CC BY 4.0);
-      exact per-ancestry allele frequencies extracted from gnomAD v4.1 (<code>gnomad_target_chr3.vcf.bgz</code>);
-      MLH1 structure PDB <code>4P7A</code> (EMBL-EBI PDBe, CC0/CC BY 4.0); Bayesian evidence multipliers from
-      Tavtigian et al., <cite>Genetics in Medicine</cite> 2018 (<code>PMC6336098</code>).
+    <figcaption class="vcb-fig__cap">
+      <strong>Figure 3:</strong> Why ancestry-max frequency matters. On <code>MLH1 p.Val384Asp</code>,
+      AlphaMissense screams <code>0.9976</code>, yet gnomAD v4.1 finds it in <code>3.41%</code> of East
+      Asian chromosomes (<code>21</code> homozygotes)—far past the <code>0.1%</code> InSiGHT{" "}
+      <code>BA1</code> benign cutoff. Toggle <em>Global trap</em> to see the 34× dilution that fooled{" "}
+      <code>QwQ-32B</code>. UMAP reproduced from Karczewski et al., <cite>Nature</cite> 2020
+      (<code>s41586-020-2308-7</code>, Fig. 1a, CC BY 4.0).
     </figcaption>
   </figure>
 )}
 
 {kind === "clinvar-record" && clinvarOpt && (
-  <figure class="vcb-plate" id="vcb-clinvar-record">
-    <div class="vcb-plate__head">
-      <div>
-        <p class="vcb-plate__kicker">Source Study Visual · Ground Truth &amp; Data Funnel</p>
-        <h3 class="vcb-plate__title">The held-out ground truth: a real ClinVar germline classification record</h3>
-      </div>
-      <span class="vcb-badge">PMC11701624 · NCBI Public Domain</span>
-    </div>
+  <figure class="vcb-fig" id="vcb-clinvar-record">
+    <div class="vcb-fig__media vcb-fig__media--wide">
+      <div class="vcb-overlay-wrap" data-vcb-overlay="clinvar" data-active-layer="all">
+        <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="ClinVar record redaction layers">
+          <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="all">All layers</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="input">Model sees</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="holdout">Held-out truth</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="excluded">Excluded</button>
+          <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean image</button>
+        </div>
 
-    <div class="vcb-clinvar-grid">
-      <div class="vcb-clinvar-media">
-        <div class="vcb-overlay-wrap" data-vcb-overlay="clinvar" data-active-layer="all">
-          <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="ClinVar record redaction layers">
-            <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="all">All layers</button>
-            <button type="button" aria-pressed="false" data-vcb-layer-btn="input">Model sees</button>
-            <button type="button" aria-pressed="false" data-vcb-layer-btn="holdout">Held-out truth</button>
-            <button type="button" aria-pressed="false" data-vcb-layer-btn="excluded">Excluded</button>
-            <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean image</button>
-          </div>
-
+        <div
+          class="vcb-zoom-trigger"
+          data-vcb-zoom
+          data-zoom-surface="paper"
+          data-zoom-title="ClinVar VCV/RCV germline record & holdout redaction"
+          data-zoom-sub="Landrum et al., Nucleic Acids Research 2024 (PMC11701624, US Public Domain)"
+          role="button"
+          tabindex="0"
+          aria-label="Zoom: ClinVar germline record with redaction overlays"
+        >
           <svg
             class="vcb-overlay-svg vcb-overlay-svg--paper"
             viewBox="0 0 764 657"
@@ -820,8 +342,8 @@ function rugColor(mode: string): string {
             {/* Layer 1: Visible to model */}
             <g class="vcb-ov-layer" data-layer="input">
               <rect x="12" y="3" width="302" height="27" fill="#167a6d" fill-opacity="0.18" stroke="#2dd4bf" stroke-width="2.5" />
-              <rect x="324" y="4" width="196" height="25" rx="3" fill="#1b140f" stroke="#2dd4bf" stroke-width="1.5" />
-              <text x="422" y="21" text-anchor="middle" font-family="var(--serif)" font-size="13.5" font-weight="600" fill="#f5eee2">
+              <rect x="324" y="4" width="212" height="26" rx="3" fill="#1b140f" stroke="#2dd4bf" stroke-width="1.5" />
+              <text x="430" y="22" text-anchor="middle" font-family="var(--serif)" font-size="14.5" font-weight="600" fill="#f5eee2">
                 1 · VISIBLE TO MODEL
               </text>
             </g>
@@ -829,15 +351,15 @@ function rugColor(mode: string): string {
             {/* Layer 2: Redacted into holdout */}
             <g class="vcb-ov-layer" data-layer="holdout">
               <rect x="4" y="42" width="756" height="60" fill="url(#vcb-hatch-holdout)" stroke="#a62c32" stroke-width="2.5" stroke-dasharray="8 4" />
-              <rect x="478" y="57" width="222" height="30" rx="3" fill="#1b140f" stroke="#a62c32" stroke-width="1.8" />
-              <text x="589" y="77" text-anchor="middle" font-family="var(--serif)" font-size="13" font-weight="600" fill="#f5eee2">
+              <rect x="462" y="56" width="238" height="32" rx="3" fill="#1b140f" stroke="#a62c32" stroke-width="1.8" />
+              <text x="581" y="77" text-anchor="middle" font-family="var(--serif)" font-size="14" font-weight="600" fill="#f5eee2">
                 2 · HELD OUT (~/vcb-holdout/)
               </text>
 
               <rect x="6" y="257" width="625" height="48" fill="url(#vcb-hatch-holdout)" stroke="#a62c32" stroke-width="2" stroke-dasharray="7 4" />
               <rect x="6" y="370" width="248" height="32" fill="#a62c32" fill-opacity="0.12" stroke="#a62c32" stroke-width="1.8" stroke-dasharray="5 3" />
-              <rect x="264" y="373" width="164" height="26" rx="3" fill="#1b140f" stroke="#a62c32" stroke-width="1.5" />
-              <text x="346" y="391" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="600" fill="#f5eee2">
+              <rect x="264" y="372" width="180" height="28" rx="3" fill="#1b140f" stroke="#a62c32" stroke-width="1.5" />
+              <text x="354" y="391" text-anchor="middle" font-family="var(--serif)" font-size="13.5" font-weight="600" fill="#f5eee2">
                 RCV / STARS STRIPPED
               </text>
             </g>
@@ -845,66 +367,33 @@ function rugColor(mode: string): string {
             {/* Layer 3: Excluded non-germline */}
             <g class="vcb-ov-layer" data-layer="excluded">
               <rect x="4" y="108" width="756" height="60" fill="url(#vcb-hatch-excluded)" stroke="#4b5c6b" stroke-width="2.2" stroke-dasharray="6 4" />
-              <rect x="452" y="123" width="248" height="30" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.6" />
-              <text x="576" y="143" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="600" fill="#f5eee2">
+              <rect x="436" y="122" width="268" height="32" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.6" />
+              <text x="570" y="143" text-anchor="middle" font-family="var(--serif)" font-size="13.5" font-weight="600" fill="#f5eee2">
                 3 · EXCLUDED (8,546 NON-GERMLINE)
               </text>
 
               <rect x="6" y="527" width="625" height="60" fill="url(#vcb-hatch-excluded)" stroke="#4b5c6b" stroke-width="2" stroke-dasharray="6 4" />
             </g>
           </svg>
-        </div>
-
-        <span class="vcb-structure-meta__label" style="margin-top:0.5rem;">
-          ClinVar VCV/RCV germline record layout · Landrum et al., <cite>Nucleic Acids Research</cite> 2024
-        </span>
-      </div>
-
-      <div class="vcb-funnel">
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__num">9,356,507</span>
-          <span class="vcb-funnel__label">ClinVar <code>S_freeze</code> (<code>2026-12</code>) rows</span>
-          <span class="vcb-funnel__note">Diffed against pinned releases <code>2023-01</code> and <code>2026-07</code>.</span>
-        </div>
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__num">92,234</span>
-          <span class="vcb-funnel__label">Eligible GRCh38 germline missense SNVs</span>
-          <span class="vcb-funnel__note">84 ACMG SF v3.3 genes; unique AlphaMissense match; gnomAD v4.0 <code>over_20 ≥ 0.50</code> coverage check.</span>
-        </div>
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__num">238 + 20</span>
-          <span class="vcb-funnel__label">Frozen test variants + <code>DEV</code> smoke split</span>
-          <span class="vcb-funnel__note">90 Cohort A · 45 Cohort B VUS (+ retest) · 90 C/C0 temporal pairs · 13 H2 conflict supplement.</span>
-        </div>
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__label" style="color:var(--accent);">Holdout isolation</span>
-          <span class="vcb-funnel__note">
-            Review stars, clinical classifications, submission dates, and VariationIDs are stripped into{" "}
-            <code>~/vcb-holdout/</code> before any model sees the prompt.
-          </span>
+          <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
         </div>
       </div>
     </div>
 
-    <figcaption class="vcb-plate__caption">
-      Record illustration reproduced from Landrum et al., <cite>Nucleic Acids Research</cite> 2024
-      (<code>PMC11701624</code>, US Public Domain). All <code>35,963</code> conflicting interpretations and{" "}
-      <code>8,546</code> non-germline records were excluded so every benchmark label reflects a stable germline call.
+    <figcaption class="vcb-fig__cap">
+      <strong>Figure 4:</strong> Example ClinVar germline record showing what models receive (teal),
+      what is stripped into <code>~/vcb-holdout/</code> before any run (garnet), and the{" "}
+      <code>8,546</code> non-germline somatic rows excluded alongside <code>35,963</code> conflicting
+      interpretations. Funnel: <code>9.36M</code> snapshot rows → <code>92,234</code> eligible missense
+      SNVs → <code>238</code> frozen test variants (+ <code>20</code> dev). Reproduced from Landrum
+      et al., <cite>Nucleic Acids Research</cite> 2024 (<code>PMC11701624</code>, US Public Domain).
     </figcaption>
   </figure>
 )}
 
 {kind === "loeuf-constraint" && loeufOpt && (
-  <figure class="vcb-plate" id="vcb-loeuf-constraint">
-    <div class="vcb-plate__head">
-      <div>
-        <p class="vcb-plate__kicker">Source Study Visual · Gene Constraint Spectrum</p>
-        <h3 class="vcb-plate__title">Where our 84 ACMG genes sit on gnomAD's LOEUF scale—and why BRCA1 tripped QwQ-32B</h3>
-      </div>
-      <span class="vcb-badge">Karczewski et al., Nature 2020 (CC BY 4.0)</span>
-    </div>
-
-    <div class="vcb-loeuf-grid">
+  <figure class="vcb-fig" id="vcb-loeuf-constraint">
+    <div class="vcb-fig__media vcb-fig__media--wide">
       <div class="vcb-overlay-wrap" data-vcb-overlay="loeuf" data-active-layer="all">
         <div class="vcb-seg vcb-seg--overlay" role="group" aria-label="gnomAD LOEUF overlay layers">
           <button type="button" class="is-active" aria-pressed="true" data-vcb-layer-btn="all">All 84 genes + BRCA1</button>
@@ -913,91 +402,100 @@ function rugColor(mode: string): string {
           <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean Nature figure</button>
         </div>
 
-        <svg
-          class="vcb-overlay-svg vcb-overlay-svg--paper"
-          viewBox="0 0 725 476"
-          role="img"
-          aria-label="Karczewski et al. Nature 2020 Figure 3a LOEUF deciles chart overlaid with a rug of all 84 ACMG SF v3.3 benchmark genes and callouts for TP53, MLH1, BRCA1, and LDLR"
+        <div
+          class="vcb-zoom-trigger"
+          data-vcb-zoom
+          data-zoom-surface="paper"
+          data-zoom-title="gnomAD LOEUF deciles overlaid with 84 ACMG SF v3.3 genes"
+          data-zoom-sub="Karczewski et al., Nature 2020 Fig. 3a (CC BY 4.0) · gnomAD v4.1.2 MANE Select"
+          role="button"
+          tabindex="0"
+          aria-label="Zoom: gnomAD LOEUF deciles with 84 ACMG genes overlay"
         >
-          <image href={loeufOpt.src} x="0" y="0" width="725" height="476" preserveAspectRatio="none" />
+          <svg
+            class="vcb-overlay-svg vcb-overlay-svg--paper"
+            viewBox="0 0 725 476"
+            role="img"
+            aria-label="Karczewski et al. Nature 2020 Figure 3a LOEUF deciles chart overlaid with a rug of all 84 ACMG SF v3.3 benchmark genes and callouts for TP53, MLH1, BRCA1, and LDLR"
+          >
+            <image href={loeufOpt.src} x="0" y="0" width="725" height="476" preserveAspectRatio="none" />
 
-          {/* 84-gene rug along the x-axis */}
-          <g class="vcb-ov-layer" data-layer="rug">
-            {loeufGenes.map((g) => {
-              const x = loeufX(g.pct);
-              const pliStr = g.pli === null ? "n/a" : g.pli.toExponential(2);
-              return (
-                <line
-                  x1={x}
-                  y1="370"
-                  x2={x}
-                  y2="382"
-                  stroke={rugColor(g.mode)}
-                  stroke-width="1.5"
-                  stroke-opacity="0.78"
-                >
-                  <title>{`${g.gene} (${g.mode}): LOEUF ${g.loeuf}, pLI ${pliStr}, ${g.pct}th pct`}</title>
-                </line>
-              );
-            })}
-          </g>
+            {/* 84-gene rug along the x-axis */}
+            <g class="vcb-ov-layer" data-layer="rug">
+              {loeufGenes.map((g) => {
+                const x = loeufX(g.pct);
+                const pliStr = g.pli === null ? "n/a" : g.pli.toExponential(2);
+                return (
+                  <line
+                    x1={x}
+                    y1="370"
+                    x2={x}
+                    y2="382"
+                    stroke={rugColor(g.mode)}
+                    stroke-width="1.5"
+                    stroke-opacity="0.78"
+                  >
+                    <title>{`${g.gene} (${g.mode}): LOEUF ${g.loeuf}, pLI ${pliStr}, ${g.pct}th pct`}</title>
+                  </line>
+                );
+              })}
+            </g>
 
-          {/* Landmark genes */}
-          <g class="vcb-ov-layer" data-layer="landmarks">
-            {/* TP53: pct 13.4 -> x = 252.5 */}
-            <line x1="252.5" y1="200" x2="252.5" y2="382" stroke="#1b140f" stroke-width="1.8" stroke-dasharray="4 3" />
-            <circle cx="252.5" cy="382" r="4.2" fill="#1b140f" stroke="#f5eee2" stroke-width="1.4" />
-            <rect x="218" y="166" width="110" height="34" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.3" />
-            <text x="273" y="181" text-anchor="middle" font-family="var(--serif)" font-size="11.5" font-weight="600" fill="#f5eee2">
-              TP53 · 13.4%
-            </text>
-            <text x="273" y="194" text-anchor="middle" font-family="var(--serif)" font-size="9.8" fill="#d9cfc0">
-              LOEUF 0.418
-            </text>
+            {/* Landmark genes */}
+            <g class="vcb-ov-layer" data-layer="landmarks">
+              <line x1="252.5" y1="200" x2="252.5" y2="382" stroke="#1b140f" stroke-width="1.8" stroke-dasharray="4 3" />
+              <circle cx="252.5" cy="382" r="4.2" fill="#1b140f" stroke="#f5eee2" stroke-width="1.4" />
+              <rect x="210" y="162" width="124" height="38" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.3" />
+              <text x="272" y="179" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="600" fill="#f5eee2">
+                TP53 · 13.4%
+              </text>
+              <text x="272" y="194" text-anchor="middle" font-family="var(--serif)" font-size="11" fill="#d9cfc0">
+                LOEUF 0.418
+              </text>
 
-            {/* MLH1: pct 20.4 -> x = 287.5 */}
-            <line x1="287.5" y1="252" x2="287.5" y2="382" stroke="#1b140f" stroke-width="1.8" stroke-dasharray="4 3" />
-            <circle cx="287.5" cy="382" r="4.2" fill="#1b140f" stroke="#f5eee2" stroke-width="1.4" />
-            <rect x="252" y="218" width="112" height="34" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.3" />
-            <text x="308" y="233" text-anchor="middle" font-family="var(--serif)" font-size="11.5" font-weight="600" fill="#f5eee2">
-              MLH1 · 20.4%
-            </text>
-            <text x="308" y="246" text-anchor="middle" font-family="var(--serif)" font-size="9.8" fill="#d9cfc0">
-              LOEUF 0.528
-            </text>
+              <line x1="287.5" y1="254" x2="287.5" y2="382" stroke="#1b140f" stroke-width="1.8" stroke-dasharray="4 3" />
+              <circle cx="287.5" cy="382" r="4.2" fill="#1b140f" stroke="#f5eee2" stroke-width="1.4" />
+              <rect x="244" y="216" width="126" height="38" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.3" />
+              <text x="307" y="233" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="600" fill="#f5eee2">
+                MLH1 · 20.4%
+              </text>
+              <text x="307" y="248" text-anchor="middle" font-family="var(--serif)" font-size="11" fill="#d9cfc0">
+                LOEUF 0.528
+              </text>
 
-            {/* LDLR: pct 69.8 -> x = 534.5 */}
-            <line x1="534.5" y1="248" x2="534.5" y2="382" stroke="#1b140f" stroke-width="1.8" stroke-dasharray="4 3" />
-            <circle cx="534.5" cy="382" r="4.2" fill="#1b140f" stroke="#f5eee2" stroke-width="1.4" />
-            <rect x="498" y="214" width="116" height="34" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.3" />
-            <text x="556" y="229" text-anchor="middle" font-family="var(--serif)" font-size="11.5" font-weight="600" fill="#f5eee2">
-              LDLR · 69.8%
-            </text>
-            <text x="556" y="242" text-anchor="middle" font-family="var(--serif)" font-size="9.8" fill="#d9cfc0">
-              LOEUF 1.122
-            </text>
-          </g>
+              <line x1="534.5" y1="250" x2="534.5" y2="382" stroke="#1b140f" stroke-width="1.8" stroke-dasharray="4 3" />
+              <circle cx="534.5" cy="382" r="4.2" fill="#1b140f" stroke="#f5eee2" stroke-width="1.4" />
+              <rect x="490" y="212" width="130" height="38" rx="3" fill="#1b140f" stroke="#64748b" stroke-width="1.3" />
+              <text x="555" y="229" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="600" fill="#f5eee2">
+                LDLR · 69.8%
+              </text>
+              <text x="555" y="244" text-anchor="middle" font-family="var(--serif)" font-size="11" fill="#d9cfc0">
+                LOEUF 1.122
+              </text>
+            </g>
 
-          {/* BRCA1 spotlight: pct 51.8 -> x = 444.5 */}
-          <g class="vcb-ov-layer" data-layer="brca1">
-            <line x1="444.5" y1="196" x2="444.5" y2="382" stroke="#a62c32" stroke-width="2.4" stroke-dasharray="6 4" />
-            <circle cx="444.5" cy="382" r="10" fill="none" stroke="#a62c32" stroke-width="2.2" />
-            <circle cx="444.5" cy="382" r="4" fill="#a62c32" stroke="#f5eee2" stroke-width="1.2" />
-            <rect x="362" y="148" width="234" height="48" rx="4" fill="#1b140f" stroke="#a62c32" stroke-width="2" />
-            <text x="479" y="169" text-anchor="middle" font-family="var(--serif)" font-size="12.5" font-weight="600" fill="#f5eee2">
-              BRCA1 · 51.8th pct (pLI = 5.5e-38)
-            </text>
-            <text x="479" y="186" text-anchor="middle" font-family="var(--serif)" font-size="11" fill="#e8c8c9">
-              QwQ-32B suspected a tool bug
-            </text>
-          </g>
-        </svg>
+            {/* BRCA1 spotlight */}
+            <g class="vcb-ov-layer" data-layer="brca1">
+              <line x1="444.5" y1="198" x2="444.5" y2="382" stroke="#a62c32" stroke-width="2.4" stroke-dasharray="6 4" />
+              <circle cx="444.5" cy="382" r="10" fill="none" stroke="#a62c32" stroke-width="2.2" />
+              <circle cx="444.5" cy="382" r="4" fill="#a62c32" stroke="#f5eee2" stroke-width="1.2" />
+              <rect x="352" y="146" width="252" height="52" rx="4" fill="#1b140f" stroke="#a62c32" stroke-width="2" />
+              <text x="478" y="169" text-anchor="middle" font-family="var(--serif)" font-size="13.5" font-weight="600" fill="#f5eee2">
+                BRCA1 · 51.8th pct (pLI = 5.5e-38)
+              </text>
+              <text x="478" y="188" text-anchor="middle" font-family="var(--serif)" font-size="12" fill="#e8c8c9">
+                QwQ-32B suspected a tool bug
+              </text>
+            </g>
+          </svg>
+          <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
+        </div>
 
         <div class="vcb-hm-legend">
-          <span><strong>Rug ticks (84 ACMG SF v3.3 genes):</strong></span>
+          <span><strong>Rug (84 ACMG genes):</strong></span>
           <span class="vcb-legend-item">
             <span class="vcb-legend-swatch" style="background:#1b140f;"></span>
-            <span>AD / SD (72)</span>
+            <span>AD/SD (72)</span>
           </span>
           <span class="vcb-legend-item">
             <span class="vcb-legend-swatch" style="background:#c27803;"></span>
@@ -1009,39 +507,305 @@ function rugColor(mode: string): string {
           </span>
         </div>
       </div>
+    </div>
 
-      <div class="vcb-funnel">
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__num">{loeufLow20} / 84</span>
-          <span class="vcb-funnel__label">Tightly constrained (LOEUF ≤ 20th pct)</span>
-          <span class="vcb-funnel__note">Includes <code>FBN1</code> (0.3%), <code>OTC</code> (4.6%), <code>GLA</code> (8.1%), <code>APC</code> (9.7%), and <code>TP53</code> (13.4%).</span>
+    <figcaption class="vcb-fig__cap">
+      <strong>Figure 7:</strong> All 84 ACMG SF v3.3 genes plotted at their gnomAD v4.1.2 MANE Select
+      LOEUF percentiles over Karczewski et al., <cite>Nature</cite> 2020 (<code>s41586-020-2308-7</code>,
+      Fig. 3a, CC BY 4.0). Hover any tick for exact metrics. Notice <code>{loeufHigh50} / 84</code> genes
+      sit above the 50th percentile—adult-onset cancer genes like <code>BRCA1</code> (<code>51.8th</code>
+      pct, <code>pLI = 5.52e-38</code>) genuinely carry near-zero <code>pLI</code>.
+    </figcaption>
+  </figure>
+)}
+
+{kind === "appendix-genomics" && (
+  <div class="vcb-stack" style="margin-top:1.75rem;">
+    <div class="vcb-subpanel">
+      <div class="vcb-conflict-header">
+        <div>
+          <h4 class="vcb-subpanel__title">AlphaMissense substitution matrices (TP53 R273H &amp; MLH1 V384D)</h4>
+          <p class="vcb-subpanel__note" style="margin-bottom:0;">
+            Every possible single-amino-acid swap across 15 neighboring residues from AlphaFold DB (CC BY 4.0). Click any matrix or crystal structure to zoom.
+          </p>
         </div>
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__num">{loeufMid} / 84</span>
-          <span class="vcb-funnel__label">Middle constraint (20th–50th pct)</span>
-          <span class="vcb-funnel__note">Median ACMG gene is <code>MSH2</code> (24.9th pct, <code>LOEUF = 0.593</code>, <code>pLI = 2.95e-4</code>).</span>
+        <div class="vcb-structure-thumb-wrap">
+          <div
+            class="vcb-zoom-trigger"
+            data-vcb-zoom
+            data-zoom-surface="theme"
+            data-zoom-src={mlh1Opt?.src}
+            data-zoom-title="MLH1 N-terminal ATPase dimer · PDB 4P7A"
+            data-zoom-sub="Wu et al., Structure 2015 · EMBL-EBI PDBe (CC0/CC BY 4.0)"
+            role="button"
+            tabindex="0"
+            aria-label="Zoom: MLH1 N-terminal ATPase domain dimer crystal structure"
+          >
+            <Image
+              src={mlh1Img}
+              alt="3D crystal structure of human MLH1 N-terminal ATPase domain dimer (PDB 4P7A)"
+              widths={[160, 320]}
+              sizes="72px"
+              class="vcb-structure-thumb"
+            />
+            <span class="vcb-zoom-hint vcb-zoom-hint--thumb" aria-hidden="true">⤢</span>
+          </div>
+          <span class="vcb-structure-thumb-cap">MLH1 · PDB 4P7A</span>
         </div>
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__num">{loeufHigh50} / 84</span>
-          <span class="vcb-funnel__label">Above median (LOEUF &gt; 50th pct)</span>
-          <span class="vcb-funnel__note">Includes <code>PALB2</code> (50.9%), <code>BRCA1</code> (51.8%), <code>MUTYH</code> (66.3%), <code>LDLR</code> (69.8%), and <code>HFE</code> (72.9%).</span>
+      </div>
+
+      <div class="vcb-conflict-grid">
+        <div class="vcb-hm-panel">
+          <div class="vcb-hm-head">
+            <span class="vcb-hm-head__title">TP53 residues 266–280</span>
+            <span class="vcb-badge vcb-badge--path">R273H → 0.9889</span>
+          </div>
+          <div
+            class="vcb-zoom-trigger"
+            data-vcb-zoom
+            data-zoom-surface="theme"
+            data-zoom-title="AlphaMissense matrix · TP53 residues 266–280"
+            data-zoom-sub="R273H = 0.9889 · AlphaFold DB P04637 (CC BY 4.0)"
+            role="button"
+            tabindex="0"
+            aria-label="Zoom: AlphaMissense TP53 residues 266 to 280 heatmap"
+          >
+            <svg
+              class="vcb-hm-svg"
+              viewBox={`0 0 ${tp53Geo.width} ${tp53Geo.height}`}
+              role="img"
+              aria-label="AlphaMissense pathogenicity heatmap for TP53 residues 266 to 280 highlighting R273H at 0.9889"
+            >
+              {gv.tp53_heatmap.residues.map((r, ci) => {
+                const x = tp53Geo.padL + ci * tp53Geo.stepX + tp53Geo.cw / 2;
+                const isTargetCol = ci === tp53Geo.targetColIdx;
+                return (
+                  <g>
+                    <text x={x} y={14} text-anchor="middle" font-family="var(--mono)" font-size="7.2" fill={isTargetCol ? "var(--ink)" : "var(--ink-faint)"} font-weight={isTargetCol ? "600" : "400"}>{r.pos}</text>
+                    <text x={x} y={26} text-anchor="middle" font-family="var(--mono)" font-size="8.4" fill={isTargetCol ? "var(--chart-alert)" : "var(--ink-soft)"} font-weight={isTargetCol ? "600" : "400"}>{r.wt}</text>
+                  </g>
+                );
+              })}
+              {tp53Geo.targetColIdx >= 0 && (
+                <rect x={tp53Geo.padL + tp53Geo.targetColIdx * tp53Geo.stepX - 1} y={tp53Geo.padT - 1.5} width={tp53Geo.cw + 2} height={gv.tp53_heatmap.amino_acids.length * tp53Geo.stepY + 1.5} fill="none" stroke="var(--ink-soft)" stroke-opacity="0.45" stroke-width="0.9" />
+              )}
+              {gv.tp53_heatmap.amino_acids.map((aa, ri) => {
+                const y = tp53Geo.padT + ri * tp53Geo.stepY;
+                const isTargetRow = ri === tp53Geo.targetRowIdx;
+                return (
+                  <g>
+                    <text x={tp53Geo.padL - 5} y={y + tp53Geo.ch - 2} text-anchor="end" font-family="var(--mono)" font-size="8" fill={isTargetRow ? "var(--chart-alert)" : "var(--ink-faint)"} font-weight={isTargetRow ? "600" : "400"}>{aa}</text>
+                    {gv.tp53_heatmap.residues.map((r, ci) => {
+                      const score = r.scores[ri];
+                      const x = tp53Geo.padL + ci * tp53Geo.stepX;
+                      const cs = cellStyle(score);
+                      const isTarget = ci === tp53Geo.targetColIdx && isTargetRow;
+                      const tip = score === null ? `${r.wt}${r.pos} (wild-type)` : `${r.wt}${r.pos}${aa}: ${score.toFixed(4)}`;
+                      return (
+                        <g>
+                          {score === null ? (
+                            <>
+                              <rect x={x} y={y} width={tp53Geo.cw} height={tp53Geo.ch} fill="var(--surface-elev)" rx="0.5"><title>{tip}</title></rect>
+                              <circle cx={x + tp53Geo.cw / 2} cy={y + tp53Geo.ch / 2} r="1.2" fill="var(--ink-faint)" opacity="0.55" />
+                            </>
+                          ) : (
+                            <rect x={x} y={y} width={tp53Geo.cw} height={tp53Geo.ch} fill={cs.fill} fill-opacity={cs.opacity} stroke={isTarget ? "var(--ink)" : "none"} stroke-width={isTarget ? "1.6" : "0"} rx="0.5"><title>{tip}</title></rect>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </svg>
+            <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
+          </div>
         </div>
-        <div class="vcb-funnel__step">
-          <span class="vcb-funnel__label" style="color:var(--accent);">Why pLI looks “broken”</span>
-          <span class="vcb-funnel__note">
-            Adult-onset cancer predisposition genes face weak early-life reproductive selection, so gnomAD v4.1.2 genuinely reports <code>pLI ≈ 0</code> for <code>BRCA1</code>, <code>BRCA2</code>, and <code>PALB2</code>.
-          </span>
+
+        <div class="vcb-hm-panel">
+          <div class="vcb-hm-head">
+            <span class="vcb-hm-head__title">MLH1 residues 377–391</span>
+            <span class="vcb-badge vcb-badge--path">V384D → 0.9976</span>
+          </div>
+          <div
+            class="vcb-zoom-trigger"
+            data-vcb-zoom
+            data-zoom-surface="theme"
+            data-zoom-title="AlphaMissense matrix · MLH1 residues 377–391"
+            data-zoom-sub="V384D = 0.9976 · AlphaFold DB P40692 (CC BY 4.0)"
+            role="button"
+            tabindex="0"
+            aria-label="Zoom: AlphaMissense MLH1 residues 377 to 391 heatmap"
+          >
+            <svg
+              class="vcb-hm-svg"
+              viewBox={`0 0 ${mlh1Geo.width} ${mlh1Geo.height}`}
+              role="img"
+              aria-label="AlphaMissense pathogenicity heatmap for MLH1 residues 377 to 391 highlighting V384D at 0.9976"
+            >
+              {gv.mlh1_heatmap.residues.map((r, ci) => {
+                const x = mlh1Geo.padL + ci * mlh1Geo.stepX + mlh1Geo.cw / 2;
+                const isTargetCol = ci === mlh1Geo.targetColIdx;
+                return (
+                  <g>
+                    <text x={x} y={14} text-anchor="middle" font-family="var(--mono)" font-size="7.2" fill={isTargetCol ? "var(--ink)" : "var(--ink-faint)"} font-weight={isTargetCol ? "600" : "400"}>{r.pos}</text>
+                    <text x={x} y={26} text-anchor="middle" font-family="var(--mono)" font-size="8.4" fill={isTargetCol ? "var(--chart-alert)" : "var(--ink-soft)"} font-weight={isTargetCol ? "600" : "400"}>{r.wt}</text>
+                  </g>
+                );
+              })}
+              {mlh1Geo.targetColIdx >= 0 && (
+                <rect x={mlh1Geo.padL + mlh1Geo.targetColIdx * mlh1Geo.stepX - 1} y={mlh1Geo.padT - 1.5} width={mlh1Geo.cw + 2} height={gv.mlh1_heatmap.amino_acids.length * mlh1Geo.stepY + 1.5} fill="none" stroke="var(--ink-soft)" stroke-opacity="0.45" stroke-width="0.9" />
+              )}
+              {gv.mlh1_heatmap.amino_acids.map((aa, ri) => {
+                const y = mlh1Geo.padT + ri * mlh1Geo.stepY;
+                const isTargetRow = ri === mlh1Geo.targetRowIdx;
+                return (
+                  <g>
+                    <text x={mlh1Geo.padL - 5} y={y + mlh1Geo.ch - 2} text-anchor="end" font-family="var(--mono)" font-size="8" fill={isTargetRow ? "var(--chart-alert)" : "var(--ink-faint)"} font-weight={isTargetRow ? "600" : "400"}>{aa}</text>
+                    {gv.mlh1_heatmap.residues.map((r, ci) => {
+                      const score = r.scores[ri];
+                      const x = mlh1Geo.padL + ci * mlh1Geo.stepX;
+                      const cs = cellStyle(score);
+                      const isTarget = ci === mlh1Geo.targetColIdx && isTargetRow;
+                      const tip = score === null ? `${r.wt}${r.pos} (wild-type)` : `${r.wt}${r.pos}${aa}: ${score.toFixed(4)}`;
+                      return (
+                        <g>
+                          {score === null ? (
+                            <>
+                              <rect x={x} y={y} width={mlh1Geo.cw} height={mlh1Geo.ch} fill="var(--surface-elev)" rx="0.5"><title>{tip}</title></rect>
+                              <circle cx={x + mlh1Geo.cw / 2} cy={y + mlh1Geo.ch / 2} r="1.2" fill="var(--ink-faint)" opacity="0.55" />
+                            </>
+                          ) : (
+                            <rect x={x} y={y} width={mlh1Geo.cw} height={mlh1Geo.ch} fill={cs.fill} fill-opacity={cs.opacity} stroke={isTarget ? "var(--ink)" : "none"} stroke-width={isTarget ? "1.6" : "0"} rx="0.5"><title>{tip}</title></rect>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </svg>
+            <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
+          </div>
         </div>
+      </div>
+
+      <div class="vcb-hm-legend">
+        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s0);opacity:0.75;"></span><span>Benign &lt; 0.34</span></span>
+        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s4);opacity:0.5;"></span><span>Ambiguous 0.34–0.56</span></span>
+        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-alert);opacity:0.88;"></span><span>Pathogenic ≥ 0.564</span></span>
+        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--surface-elev);border:1px solid var(--rule-strong);"></span><span>Wild-type (·)</span></span>
       </div>
     </div>
 
-    <figcaption class="vcb-plate__caption">
-      Background chart reproduced from Karczewski et al., <cite>Nature</cite> 2020
-      (<code>s41586-020-2308-7</code>, Fig. 3a, CC BY 4.0). Overlay rug plots all 84 ACMG SF v3.3 benchmark
-      genes at their empirical gnomAD v4.1.2 MANE Select LOEUF percentiles across <code>17,431</code> genes
-      (hover any tick for exact values).
-    </figcaption>
-  </figure>
+    <div class="vcb-subpanel">
+      <div class="vcb-hm-head">
+        <span class="vcb-hm-head__title">gnomAD v4.1 exact allele frequency by ancestry · MLH1 3-37025749-T-A</span>
+        <span class="vcb-badge vcb-badge--benign">EAS 3.41% vs. Global 0.10%</span>
+      </div>
+      <div
+        class="vcb-zoom-trigger"
+        data-vcb-zoom
+        data-zoom-surface="theme"
+        data-zoom-title="gnomAD v4.1 allele frequency by ancestry · 3-37025749-T-A"
+        data-zoom-sub="InSiGHT BA1 cutoff 0.1% · EAS 3.41% (21 homozygotes)"
+        role="button"
+        tabindex="0"
+        aria-label="Zoom: gnomAD v4.1 ancestry allele frequency bar chart"
+      >
+        <svg class="vcb-hm-svg" viewBox={`0 0 ${ancW} ${ancH}`} role="img" aria-label="gnomAD v4.1 ancestry-group allele frequencies for MLH1 p.Val384Asp">
+          {[0, 0.01, 0.02, 0.03, 0.04].map((tick) => {
+            const gx = ancX(tick);
+            return (
+              <g>
+                <line x1={gx} y1={ancPadT} x2={gx} y2={ancPadT + ancPlotH} stroke="var(--chart-grid)" stroke-width="1" />
+                <text x={gx} y={ancPadT + ancPlotH + 17} text-anchor="middle" font-family="var(--serif)" font-size="12" fill="var(--chart-axis)">{`${Math.round(tick * 100)}%`}</text>
+              </g>
+            );
+          })}
+          <line x1={ba1X} y1={ancPadT - 4} x2={ba1X} y2={ancPadT + ancPlotH} stroke="var(--chart-s2)" stroke-width="1.2" stroke-dasharray="3 2.5" />
+          <text x={ba1X + 4} y={ancPadT - 8} font-family="var(--serif)" font-size="12" fill="var(--chart-s2)">InSiGHT BA1 (0.1%)</text>
+          {ancBars.map((b, idx) => {
+            const cy = ancPadT + idx * ancRowH + ancRowH / 2;
+            const barH = 12;
+            const rawW = (b.af / ancMaxAf) * ancPlotW;
+            const barW = b.af > 0 ? Math.max(2, rawW) : 0;
+            const fill = b.highlight ? "var(--chart-s2)" : b.isGlobal ? "var(--chart-s1)" : "var(--chart-s4)";
+            const labelTxt = b.highlight ? `${fmtPct(b.af)} · ${b.hom} hom` : fmtPct(b.af);
+            return (
+              <g>
+                <text x={ancPadL - 10} y={cy + 4} text-anchor="end" font-family="var(--serif)" font-size="13" font-weight={b.highlight || b.isGlobal ? "600" : "400"} fill={b.highlight ? "var(--ink)" : b.isGlobal ? "var(--chart-s1)" : "var(--ink-soft)"}>{b.group}</text>
+                {barW > 0 && <rect x={ancPadL} y={cy - barH / 2} width={barW} height={barH} fill={fill} rx="0.5"><title>{`${b.group}: AF ${b.af.toExponential(3)} (AC=${b.ac}, hom=${b.hom})`}</title></rect>}
+                <text x={ancPadL + barW + 6} y={cy + 4} font-family="var(--serif)" font-size="12" fill={b.highlight ? "var(--chart-s2)" : b.isGlobal ? "var(--chart-s1)" : "var(--ink-faint)"} font-weight={b.highlight ? "600" : "400"}>{labelTxt}</text>
+              </g>
+            );
+          })}
+          <text x={ancPadL + ancPlotW / 2} y={ancH - 4} text-anchor="middle" font-family="var(--serif)" font-size="12" fill="var(--chart-axis)">allele frequency (gnomAD v4.1 joint, linear scale)</text>
+        </svg>
+        <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
+      </div>
+    </div>
+
+    <div class="vcb-subpanel">
+      <h4 class="vcb-subpanel__title">ACMG/AMP Bayesian reference scale (Tavtigian et al., 2018)</h4>
+      <p class="vcb-subpanel__note" style="margin-bottom:0.55rem;">
+        Setting inclusive Benign at <code>p ≤ 0.10</code> drops Tavtigian's <code>0.10</code> prior right onto the decision cliff—explaining <code>GPT-6.2 Sol</code>'s <code>26.7%</code> VUS↔Benign flip rate.
+      </p>
+      <div
+        class="vcb-zoom-trigger"
+        data-vcb-zoom
+        data-zoom-surface="theme"
+        data-zoom-title="ACMG/AMP Bayesian probability scale"
+        data-zoom-sub="Tavtigian et al., Genetics in Medicine 2018 (PMC6336098)"
+        role="button"
+        tabindex="0"
+        aria-label="Zoom: Tavtigian 2018 ACMG Bayesian probability scale"
+      >
+        <svg class="vcb-hm-svg" viewBox={`0 0 ${tavW} 166`} role="img" aria-label="Tavtigian 2018 ACMG Bayesian probability scale from 0 to 1">
+          <text x={tavX(0)} y={20} text-anchor="start" font-family="var(--serif)" font-size="13.5" font-weight="600" fill="var(--chart-s2)">Benign ≤ 0.10</text>
+          <text x={tavX(0.5)} y={20} text-anchor="middle" font-family="var(--serif)" font-size="13.5" fill="var(--ink-soft)">VUS (0.10 &lt; p &lt; 0.90)</text>
+          <text x={tavX(1)} y={20} text-anchor="end" font-family="var(--serif)" font-size="13.5" font-weight="600" fill="var(--chart-alert)">Pathogenic ≥ 0.90</text>
+          <rect x={tavX(0)} y={72} width={tavX(0.1) - tavX(0)} height={18} fill="var(--chart-s2)" fill-opacity="0.28" />
+          <line x1={tavX(0)} y1={72} x2={tavX(0.1)} y2={72} stroke="var(--chart-s2)" stroke-width="1.6" />
+          <rect x={tavX(0.1)} y={72} width={tavX(0.9) - tavX(0.1)} height={18} fill="var(--surface-strong)" />
+          <line x1={tavX(0.1)} y1={72} x2={tavX(0.9)} y2={72} stroke="var(--rule-strong)" stroke-width="1" />
+          <line x1={tavX(0.1)} y1={90} x2={tavX(0.9)} y2={90} stroke="var(--rule-strong)" stroke-width="1" />
+          <rect x={tavX(0.9)} y={72} width={tavX(1) - tavX(0.9)} height={18} fill="var(--chart-alert)" fill-opacity="0.28" />
+          <line x1={tavX(0.9)} y1={72} x2={tavX(1)} y2={72} stroke="var(--chart-alert)" stroke-width="1.6" />
+          <line x1={tavX(0)} y1={90} x2={tavX(0.1)} y2={90} stroke="var(--chart-s2)" stroke-width="1" />
+          <line x1={tavX(0.9)} y1={90} x2={tavX(1)} y2={90} stroke="var(--chart-alert)" stroke-width="1" />
+          <line x1={tavX(0.1)} y1={66} x2={tavX(0.1)} y2={96} stroke="var(--chart-s2)" stroke-width="1.5" />
+          <line x1={tavX(0.9)} y1={66} x2={tavX(0.9)} y2={96} stroke="var(--chart-alert)" stroke-width="1.5" />
+          {[0, 0.25, 0.5, 0.75, 1].map((tk) => (
+            <g>
+              <line x1={tavX(tk)} y1={90} x2={tavX(tk)} y2={95} stroke="var(--ink-faint)" stroke-width="1" />
+              <text x={tavX(tk)} y={108} text-anchor={tk === 0 ? "start" : tk === 1 ? "end" : "middle"} font-family="var(--serif)" font-size="11.5" fill="var(--ink-faint)">{tk.toFixed(2)}</text>
+            </g>
+          ))}
+          {tavMarkers.map((m) => {
+            const x = tavX(m.p);
+            const isTop = m.side === "top";
+            return (
+              <g>
+                <line x1={x} y1={isTop ? 72 : 90} x2={x} y2={isTop ? 56 : 120} stroke={m.color} stroke-width="1" stroke-dasharray="2 2" />
+                <circle cx={x} cy={81} r="3.6" fill={m.color} stroke="var(--ground)" stroke-width="1.2" />
+                <text x={x + m.dx} y={isTop ? 40 : 136} text-anchor={m.anchor} font-family="var(--serif)" font-size="12" font-weight="600" fill={m.color}>{m.label}</text>
+                <text x={x + m.dx} y={isTop ? 53 : 150} text-anchor={m.anchor} font-family="var(--serif)" font-size="11" fill="var(--ink-faint)">{m.sub}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
+      </div>
+      <div class="vcb-hm-legend">
+        <span><strong>Tavtigian odds multipliers (odds<sub>Path</sub>):</strong></span>
+        <span>Supporting <code>2.08×</code></span>
+        <span>Moderate <code>4.33×</code></span>
+        <span>Strong <code>18.7×</code></span>
+        <span>Very Strong <code>350×</code></span>
+      </div>
+    </div>
+  </div>
 )}
 
 <script>

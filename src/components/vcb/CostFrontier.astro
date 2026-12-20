@@ -1,12 +1,8 @@
 ---
 ---
 
-<figure class="vcb-plate" id="vcb-frontier">
-  <div class="vcb-plate__head">
-    <div>
-      <p class="vcb-plate__kicker">Figure 3 · Cost vs. Performance Frontier</p>
-      <h3 class="vcb-plate__title">Per-variant API spend against binary calibration and VUS restraint</h3>
-    </div>
+<figure class="vcb-fig" id="vcb-frontier">
+  <div class="vcb-controls">
     <div class="vcb-seg" role="group" aria-label="Frontier Y-axis metric">
       <button type="button" data-fr-metric="brier_score" aria-pressed="true" class="is-active">
         Cohort A Brier ↓
@@ -15,14 +11,20 @@
         Cohort B VUS Overconfidence ↓
       </button>
     </div>
+    <button
+      type="button"
+      class="vcb-zoom-btn"
+      data-vcb-zoom-chart="#vcb-frontier [data-fr-chart]"
+      data-zoom-title="Figure 5 · Cost vs. Performance Frontier"
+      data-zoom-sub="Per-variant API spend against binary calibration and VUS restraint"
+    >Expand ⤢</button>
   </div>
 
   <div class="vcb-chart-host" data-fr-chart></div>
 
-  <figcaption class="vcb-plate__caption">
-    Tier 0 local baselines and Tier 1 open-weights BF16 models (run on Colab A100) sit on the left
-    <code>$0 API</code> rail; Tier 2A/2B API models span a log-scale per-variant dollar axis
-    (<code>$0.00145</code>–<code>$0.03448</code>; total benchmark API spend <code>$18.05</code>).
-    The dashed polyline traces the non-dominated Pareto frontier.
+  <figcaption class="vcb-fig__cap">
+    <strong>Figure 5:</strong> Per-variant API spend against Cohort A Brier and Cohort B VUS
+    overconfidence (dashed line traces the Pareto frontier). Tier 0 baselines and local BF16 models
+    sit on the <code>$0 API</code> rail; total benchmark API spend was <code>$18.05</code>.
   </figcaption>
 </figure>

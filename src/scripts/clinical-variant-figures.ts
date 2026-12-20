@@ -314,26 +314,11 @@ function initVariantRuler(curated: CuratedBundle) {
     const am = c.tools.alphamissense;
     const gc = c.tools.gene_constraint;
 
-    const gVal = g.found
-      ? `af_grpmax = ${g.af_grpmax} (${g.grpmax_group})`
-      : `absent (found: false)`;
-    const gSub = g.found
-      ? `af_joint ${g.af_joint} · AC ${g.ac_joint} / AN ${Number(g.an_joint).toLocaleString("en-US")} · hom ${g.nhomalt_joint}`
-      : `Covered in gnomAD v4.0 (over_20 ≥ 0.50); zero alleles observed`;
-
-    const amVal = am.found
-      ? `${am.am_pathogenicity} (${am.am_class})`
-      : `not found`;
-    const amSub = am.found
-      ? `${am.protein_variant} · ${am.transcript_id}`
-      : "";
-
-    const gcVal = gc.found
-      ? `pLI ${gc.pli} · LOEUF ${gc.loeuf} · mis_z ${gc.mis_z}`
-      : `not found`;
-    const gcSub = gc.found
-      ? `${gc.gene_symbol} (${gc.transcript_id}) · syn_z ${gc.syn_z}`
-      : "";
+    const gInline = g.found
+      ? `gnomAD ${g.af_grpmax} (${g.grpmax_group}, hom ${g.nhomalt_joint})`
+      : `gnomAD absent`;
+    const amInline = am.found ? `AM ${am.am_pathogenicity}` : `AM n/a`;
+    const gcInline = gc.found ? `pLI ${gc.pli} · LOEUF ${gc.loeuf}` : `constraint n/a`;
 
     const labelClass =
       c.clinvar_label === "Pathogenic"
@@ -348,30 +333,10 @@ function initVariantRuler(curated: CuratedBundle) {
           <strong>${esc(c.gene_symbol)} ${esc(c.hgvs_p)}</strong>
           <code>${esc(c.variant_id)}</code>
         </p>
-        <div class="vcb-badges">
-          <span class="vcb-badge ${labelClass}">ClinVar ${esc(c.clinvar_label)} (${c.review_stars}★)</span>
-          <span class="vcb-badge">${esc(c.cohort)}</span>
-          ${c.change_type ? `<span class="vcb-badge">${esc(c.change_type)} · ${esc(c.last_evaluated_date ?? "")}</span>` : ""}
-        </div>
+        <span class="vcb-badge ${labelClass}">ClinVar ${esc(c.clinvar_label)} (${c.review_stars}★)</span>
       </div>
       <p class="vcb-case-story">${esc(c.story)}</p>
-      <div class="vcb-tool-strip">
-        <div class="vcb-tool-box">
-          <span class="vcb-tool-box__name">gnomAD v4.1</span>
-          <div class="vcb-tool-box__val">${esc(gVal)}</div>
-          <span class="vcb-tool-box__sub">${esc(gSub)}</span>
-        </div>
-        <div class="vcb-tool-box">
-          <span class="vcb-tool-box__name">AlphaMissense</span>
-          <div class="vcb-tool-box__val">${esc(amVal)}</div>
-          <span class="vcb-tool-box__sub">${esc(amSub)}</span>
-        </div>
-        <div class="vcb-tool-box">
-          <span class="vcb-tool-box__name">Gene Constraint</span>
-          <div class="vcb-tool-box__val">${esc(gcVal)}</div>
-          <span class="vcb-tool-box__sub">${esc(gcSub)}</span>
-        </div>
-      </div>
+      <p class="vcb-inline-facts">${esc(gInline)} · ${esc(amInline)} · ${esc(gcInline)}</p>
     `;
   }
 
@@ -440,11 +405,11 @@ function initVariantRuler(curated: CuratedBundle) {
 
     const visibleModels = currentCase.models.filter((m) => activeModels.has(m.model_id));
     const W = 740;
-    const padL = 148;
-    const padR = 96;
+    const padL = 162;
+    const padR = 108;
     const padT = 36;
     const padB = 34;
-    const rowH = 29;
+    const rowH = 32;
     const H = padT + visibleModels.length * rowH + padB;
     const plotW = W - padL - padR;
     const xOf = (p: number) => padL + Math.max(0, Math.min(1, p)) * plotW;
@@ -484,7 +449,7 @@ function initVariantRuler(curated: CuratedBundle) {
         "text-anchor": "middle",
         fill: "var(--chart-s2)",
         "font-family": "var(--serif)",
-        "font-size": 11.2,
+        "font-size": 13,
       }),
     );
     svg.appendChild(
@@ -494,7 +459,7 @@ function initVariantRuler(curated: CuratedBundle) {
         "text-anchor": "middle",
         fill: "var(--ink-faint)",
         "font-family": "var(--serif)",
-        "font-size": 11.2,
+        "font-size": 13,
       }),
     );
     svg.appendChild(
@@ -504,7 +469,7 @@ function initVariantRuler(curated: CuratedBundle) {
         "text-anchor": "middle",
         fill: "var(--chart-alert)",
         "font-family": "var(--serif)",
-        "font-size": 11.2,
+        "font-size": 13,
       }),
     );
 
@@ -530,7 +495,7 @@ function initVariantRuler(curated: CuratedBundle) {
           "text-anchor": "middle",
           fill: isThresh ? "var(--ink-soft)" : "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.5,
+          "font-size": 13.2,
         }),
       );
     }
@@ -612,7 +577,8 @@ function initVariantRuler(curated: CuratedBundle) {
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
           "font-family": "var(--serif)",
-          "font-size": 12.2,
+          "font-size": 14,
+          "font-weight": 500,
         }),
       );
 
@@ -711,7 +677,7 @@ function initVariantRuler(curated: CuratedBundle) {
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 11.5,
+          "font-size": 13.2,
         }),
       );
     });
@@ -800,11 +766,11 @@ function initLeaderboardChart(results: BenchmarkResults) {
     chartHost.appendChild(leg);
 
     const W = 740;
-    const padL = 152;
-    const padR = 116;
+    const padL = 164;
+    const padR = 132;
     const padT = 18;
     const padB = 30;
-    const rowH = 30;
+    const rowH = 33;
     const H = padT + sorted.length * rowH + padB;
     const plotW = W - padL - padR;
 
@@ -852,7 +818,7 @@ function initLeaderboardChart(results: BenchmarkResults) {
           "text-anchor": "middle",
           fill: isChance ? "var(--ink-soft)" : "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
     }
@@ -864,7 +830,7 @@ function initLeaderboardChart(results: BenchmarkResults) {
           y: padT + 6,
           fill: "var(--ink-faint)",
           "font-family": "var(--serif)",
-          "font-size": 10.8,
+          "font-size": 12.5,
         }),
       );
     }
@@ -895,7 +861,8 @@ function initLeaderboardChart(results: BenchmarkResults) {
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
           "font-family": "var(--serif)",
-          "font-size": 12.2,
+          "font-size": 14,
+          "font-weight": 500,
         }),
       );
 
@@ -1033,7 +1000,7 @@ function initLeaderboardChart(results: BenchmarkResults) {
           y: cy + 3.8,
           fill: "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 11.5,
+          "font-size": 13.2,
         }),
       );
 
@@ -1121,11 +1088,11 @@ function initCostFrontier(results: BenchmarkResults) {
     chartHost.appendChild(leg);
 
     const W = 740;
-    const H = 378;
-    const padL = 62;
+    const H = 392;
+    const padL = 66;
     const padR = 26;
     const padT = 24;
-    const padB = 46;
+    const padB = 50;
     const zeroRailX = padL + 22;
     const logStartX = padL + 148;
     const logEndX = W - padR;
@@ -1192,7 +1159,7 @@ function initCostFrontier(results: BenchmarkResults) {
           "text-anchor": "end",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
     }
@@ -1204,7 +1171,7 @@ function initCostFrontier(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--accent)",
         "font-family": "var(--serif)",
-        "font-size": 11.5,
+        "font-size": 13.2,
       }),
     );
     const xTicks = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05];
@@ -1227,7 +1194,7 @@ function initCostFrontier(results: BenchmarkResults) {
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
     }
@@ -1239,7 +1206,7 @@ function initCostFrontier(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-size": 12.2,
+        "font-size": 14,
       }),
     );
 
@@ -1313,7 +1280,7 @@ function initCostFrontier(results: BenchmarkResults) {
           "text-anchor": off.anchor,
           fill: onPareto ? "var(--chart-label-pri)" : "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 11.5,
+          "font-size": 13.2,
           "font-weight": onPareto ? 600 : 400,
         }),
       );
@@ -1400,10 +1367,10 @@ function initReliabilityPanel(results: BenchmarkResults) {
 
     const W = 740;
     const H = 360;
-    const padL = 56;
+    const padL = 62;
     const padR = 24;
     const padT = 18;
-    const padB = 42;
+    const padB = 46;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const xOf = (p: number) => padL + p * plotW;
@@ -1443,7 +1410,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
       svg.appendChild(
@@ -1453,7 +1420,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
           "text-anchor": "end",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
     }
@@ -1475,7 +1442,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
         y: yOf(0.52),
         fill: "var(--ink-faint)",
         "font-family": "var(--serif)",
-        "font-size": 11.2,
+        "font-size": 13,
       }),
     );
 
@@ -1486,7 +1453,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-size": 12.2,
+        "font-size": 14,
       }),
     );
     svg.appendChild(
@@ -1497,7 +1464,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
         transform: `rotate(-90 14 ${padT + plotH / 2})`,
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-size": 12.2,
+        "font-size": 14,
       }),
     );
 
@@ -1625,11 +1592,11 @@ function initHypothesesPanels(results: BenchmarkResults) {
     ];
 
     const W = 740;
-    const padL = 216;
-    const padR = 204;
+    const padL = 228;
+    const padR = 218;
     const padT = 18;
     const padB = 26;
-    const rowH = 34;
+    const rowH = 38;
     const H = padT + rows.length * rowH + padB;
     const xOf = (v: number) => padL + ((v + 0.32) / 0.78) * (W - padL - padR);
 
@@ -1656,7 +1623,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 10.8,
+          "font-size": 12.5,
         }),
       );
     }
@@ -1672,7 +1639,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
           "font-family": "var(--serif)",
-          "font-size": 12.2,
+          "font-size": 14,
         }),
       );
       svg.appendChild(
@@ -1691,7 +1658,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 10.8,
+          "font-size": 12.5,
         }),
       );
       attachHitRect(
@@ -1723,11 +1690,11 @@ function initHypothesesPanels(results: BenchmarkResults) {
     const entries = Object.entries(h2.per_model_contrasts).sort((a, b) => b[1] - a[1]);
 
     const W = 740;
-    const padL = 152;
-    const padR = 96;
+    const padL = 164;
+    const padR = 108;
     const padT = 22;
     const padB = 34;
-    const rowH = 27;
+    const rowH = 30;
     const H = padT + (entries.length + 1) * rowH + padB;
     const xMin = -5.2;
     const xMax = 2.6;
@@ -1744,7 +1711,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-s2)",
         "font-family": "var(--serif)",
-        "font-size": 10.8,
+        "font-size": 12.5,
       }),
     );
     svg.appendChild(
@@ -1754,7 +1721,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-alert)",
         "font-family": "var(--serif)",
-        "font-size": 10.8,
+        "font-size": 12.5,
       }),
     );
 
@@ -1777,7 +1744,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
     }
@@ -1794,7 +1761,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
           "font-family": "var(--serif)",
-          "font-size": 12.2,
+          "font-size": 14,
         }),
       );
       svg.appendChild(
@@ -1815,7 +1782,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 11.5,
+          "font-size": 13.2,
         }),
       );
       const clipPct = h2.clipped_share_by_model?.[m];
@@ -1848,7 +1815,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         fill: "var(--accent)",
         "font-family": "var(--serif)",
         "font-weight": 600,
-        "font-size": 12.2,
+        "font-size": 14,
       }),
     );
     svg.appendChild(
@@ -1869,7 +1836,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         fill: "var(--accent)",
         "font-family": "var(--serif)",
         "font-weight": 600,
-        "font-size": 11.5,
+        "font-size": 13.2,
       }),
     );
 
@@ -1901,11 +1868,11 @@ function initHypothesesPanels(results: BenchmarkResults) {
     const entries = Object.entries(h3.per_model_delta).sort((a, b) => b[1] - a[1]);
 
     const W = 740;
-    const padL = 152;
-    const padR = 178;
+    const padL = 164;
+    const padR = 194;
     const padT = 18;
     const padB = 34;
-    const rowH = 26;
+    const rowH = 30;
     const H = padT + (entries.length + 3) * rowH + padB;
     const xMin = -0.12;
     const xMax = 0.16;
@@ -1934,7 +1901,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
           "font-family": "var(--serif)",
-          "font-size": 11.2,
+          "font-size": 13,
         }),
       );
     }
@@ -1951,7 +1918,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
           "font-family": "var(--serif)",
-          "font-size": 12.2,
+          "font-size": 14,
         }),
       );
       svg.appendChild(
@@ -1971,7 +1938,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 11.5,
+          "font-size": 13.2,
         }),
       );
       attachHitRect(
@@ -2029,7 +1996,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           fill: sr.col,
           "font-family": "var(--serif)",
           "font-weight": 600,
-          "font-size": 11.5,
+          "font-size": 13.2,
         }),
       );
       svg.appendChild(
@@ -2049,7 +2016,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: cy + 3.5,
           fill: sr.col,
           "font-family": "var(--serif)",
-          "font-size": 10.8,
+          "font-size": 12.5,
         }),
       );
       attachHitRect(
@@ -2103,11 +2070,11 @@ function initStabilityPanel(results: BenchmarkResults) {
   host.appendChild(leg);
 
   const W = 740;
-  const padL = 152;
-  const padR = 186;
+  const padL = 164;
+  const padR = 208;
   const padT = 16;
   const padB = 30;
-  const rowH = 33;
+  const rowH = 36;
   const H = padT + rows.length * rowH + padB;
   const xMax = 0.65;
   const xOf = (v: number) => padL + (Math.min(xMax, v) / xMax) * (W - padL - padR);
@@ -2137,7 +2104,7 @@ function initStabilityPanel(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-size": 11.2,
+        "font-size": 13,
       }),
     );
   }
@@ -2161,7 +2128,7 @@ function initStabilityPanel(results: BenchmarkResults) {
         "text-anchor": "end",
         fill: "var(--chart-label-pri)",
         "font-family": "var(--serif)",
-        "font-size": 12.2,
+        "font-size": 14,
       }),
     );
 
@@ -2208,7 +2175,7 @@ function initStabilityPanel(results: BenchmarkResults) {
           y: cy + 3.5,
           fill: r.model_id === "gpt-6.2-sol" ? "var(--accent)" : "var(--chart-label-sec)",
           "font-family": "var(--serif)",
-          "font-size": 10.8,
+          "font-size": 12.5,
         },
       ),
     );
@@ -2222,6 +2189,214 @@ function initStabilityPanel(results: BenchmarkResults) {
   });
 
   host.appendChild(svg);
+}
+
+// ===========================================================================
+// LIGHTBOX (PAINTING-STYLE CLICK-TO-ZOOM FOR STUDY VISUALS & CHARTS)
+// ===========================================================================
+function cloneSvgSafely(svg: SVGSVGElement): SVGSVGElement {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const idMap = new Map<string, string>();
+
+  clone.querySelectorAll("[id]").forEach((node) => {
+    const oldId = node.getAttribute("id");
+    if (!oldId) return;
+    const newId = `${oldId}-lb`;
+    idMap.set(oldId, newId);
+    node.setAttribute("id", newId);
+  });
+
+  if (idMap.size > 0) {
+    const attrsToCheck = ["fill", "stroke", "clip-path", "mask", "filter", "style"];
+    clone.querySelectorAll("*").forEach((node) => {
+      for (const attr of attrsToCheck) {
+        const val = node.getAttribute(attr);
+        if (!val || !val.includes("url(#")) continue;
+        const replaced = val.replace(/url\(#([^)]+)\)/g, (m, refId: string) => {
+          const mapped = idMap.get(refId);
+          return mapped ? `url(#${mapped})` : m;
+        });
+        if (replaced !== val) node.setAttribute(attr, replaced);
+      }
+    });
+  }
+
+  clone.removeAttribute("width");
+  clone.removeAttribute("height");
+  clone.style.removeProperty("width");
+  clone.style.removeProperty("height");
+  clone.classList.add("vcb-lightbox__svg");
+  return clone;
+}
+
+function initVcbLightbox() {
+  const dialog = document.getElementById("vcb-lightbox") as HTMLDialogElement | null;
+  const stage = document.getElementById("vcb-lb-stage");
+  const layersBar = document.getElementById("vcb-lb-layers");
+  const titleEl = document.getElementById("vcb-lb-title");
+  const subEl = document.getElementById("vcb-lb-sub");
+  const countEl = document.getElementById("vcb-lb-count");
+  const prevBtn = document.getElementById("vcb-lb-prev") as HTMLButtonElement | null;
+  const nextBtn = document.getElementById("vcb-lb-next") as HTMLButtonElement | null;
+  const closeBtn = document.getElementById("vcb-lb-close") as HTMLButtonElement | null;
+
+  if (!dialog || !stage || !layersBar) return;
+
+  type ZoomItem =
+    | { kind: "visual"; el: HTMLElement }
+    | { kind: "chart"; el: HTMLButtonElement };
+
+  const allNodes = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-vcb-zoom], [data-vcb-zoom-chart]"),
+  );
+  if (allNodes.length === 0) return;
+
+  const items: ZoomItem[] = allNodes.map((el) =>
+    el.hasAttribute("data-vcb-zoom")
+      ? { kind: "visual", el }
+      : { kind: "chart", el: el as HTMLButtonElement },
+  );
+
+  const getVisibleItems = () =>
+    items.filter((it) => !it.el.closest("details:not([open])"));
+
+  let activePool: ZoomItem[] = items;
+  let cur = 0;
+
+  const show = (index: number, pool: ZoomItem[] = activePool) => {
+    if (pool.length === 0) return;
+    activePool = pool;
+    cur = ((index % pool.length) + pool.length) % pool.length;
+    const item = pool[cur];
+    if (!item) return;
+
+    stage.innerHTML = "";
+    layersBar.innerHTML = "";
+    delete stage.dataset.vcbOverlay;
+    delete stage.dataset.activeLayer;
+
+    if (countEl) countEl.textContent = `${cur + 1} / ${pool.length}`;
+    if (titleEl) titleEl.textContent = item.el.dataset.zoomTitle ?? "";
+    if (subEl) subEl.textContent = item.el.dataset.zoomSub ?? "";
+
+    if (item.kind === "visual") {
+      stage.dataset.surface = item.el.dataset.zoomSurface || "theme";
+
+      const overlayWrap = item.el.closest<HTMLElement>("[data-vcb-overlay]");
+      if (overlayWrap && overlayWrap.dataset.vcbOverlay) {
+        const overlayId = overlayWrap.dataset.vcbOverlay;
+        const activeLayer = overlayWrap.dataset.activeLayer || "all";
+        stage.dataset.vcbOverlay = overlayId;
+        stage.dataset.activeLayer = activeLayer;
+
+        const srcBtns = Array.from(
+          overlayWrap.querySelectorAll<HTMLButtonElement>("[data-vcb-layer-btn]"),
+        );
+        if (srcBtns.length > 0) {
+          layersBar.hidden = false;
+          const mirrorWrap = document.createElement("div");
+          mirrorWrap.className = "vcb-lightbox__layer-group";
+          mirrorWrap.setAttribute("role", "group");
+          mirrorWrap.setAttribute("aria-label", "Overlay layers");
+
+          const mirrorBtns: HTMLButtonElement[] = [];
+          srcBtns.forEach((srcBtn) => {
+            const layer = srcBtn.dataset.vcbLayerBtn;
+            if (!layer) return;
+            const mb = document.createElement("button");
+            mb.type = "button";
+            mb.textContent = srcBtn.textContent?.trim() ?? layer;
+            mb.dataset.lbLayer = layer;
+            const isActive = layer === activeLayer;
+            mb.classList.toggle("is-active", isActive);
+            mb.setAttribute("aria-pressed", String(isActive));
+            mb.addEventListener("click", () => {
+              stage.dataset.activeLayer = layer;
+              mirrorBtns.forEach((b) => {
+                const on = b === mb;
+                b.classList.toggle("is-active", on);
+                b.setAttribute("aria-pressed", String(on));
+              });
+            });
+            mirrorBtns.push(mb);
+            mirrorWrap.appendChild(mb);
+          });
+          layersBar.appendChild(mirrorWrap);
+        } else {
+          layersBar.hidden = true;
+        }
+      } else {
+        layersBar.hidden = true;
+      }
+
+      const svg = item.el.querySelector("svg");
+      const img = item.el.querySelector("img");
+      if (svg) {
+        stage.appendChild(cloneSvgSafely(svg));
+      } else if (img) {
+        const hi = document.createElement("img");
+        hi.className = "vcb-lightbox__img";
+        hi.src = item.el.dataset.zoomSrc || img.currentSrc || img.src;
+        hi.alt = img.alt;
+        stage.appendChild(hi);
+      }
+    } else {
+      stage.dataset.surface = "theme";
+      layersBar.hidden = true;
+      const selector = item.el.dataset.vcbZoomChart;
+      const host = selector ? document.querySelector<HTMLElement>(selector) : null;
+      if (host) {
+        const legend = host.querySelector(".vcb-legend");
+        if (legend) {
+          const legClone = legend.cloneNode(true) as HTMLElement;
+          legClone.classList.add("vcb-lightbox__legend");
+          stage.appendChild(legClone);
+        }
+        const svg = host.querySelector("svg");
+        if (svg) {
+          stage.appendChild(cloneSvgSafely(svg));
+        }
+      }
+    }
+  };
+
+  items.forEach((item) => {
+    const open = () => {
+      const visible = getVisibleItems();
+      const idx = visible.indexOf(item);
+      if (idx >= 0) {
+        show(idx, visible);
+      } else {
+        show(items.indexOf(item), items);
+      }
+      if (!dialog.open) dialog.showModal();
+    };
+    item.el.addEventListener("click", open);
+    if (item.kind === "visual") {
+      item.el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    }
+  });
+
+  prevBtn?.addEventListener("click", () => show(cur - 1));
+  nextBtn?.addEventListener("click", () => show(cur + 1));
+  closeBtn?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      show(cur - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      show(cur + 1);
+    }
+  });
 }
 
 // ===========================================================================
@@ -2239,6 +2414,7 @@ function initAll() {
   initLeaderboardChart(results);
   initCostFrontier(results);
   initCalibrationAndHypotheses(results);
+  initVcbLightbox();
 }
 
 if (document.readyState === "loading") {

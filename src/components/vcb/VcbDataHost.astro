@@ -19,6 +19,26 @@ const curatedJson = JSON.stringify(curated).replace(/</g, "\\u003c");
 
 <script id="vcb-benchmark-data" type="application/json" is:inline set:html={resultsJson} />
 <script id="vcb-curated-data" type="application/json" is:inline set:html={curatedJson} />
+
+<dialog class="vcb-lightbox" id="vcb-lightbox" aria-label="Expanded visualization">
+  <div class="vcb-lightbox__inner">
+    <div class="vcb-lightbox__top">
+      <div class="vcb-lightbox__layers" id="vcb-lb-layers" hidden></div>
+      <div class="vcb-lightbox__actions">
+        <button type="button" class="vcb-lightbox__btn" id="vcb-lb-prev" aria-label="Previous visualization">← Prev</button>
+        <span class="vcb-lightbox__count" id="vcb-lb-count"></span>
+        <button type="button" class="vcb-lightbox__btn" id="vcb-lb-next" aria-label="Next visualization">Next →</button>
+        <button type="button" class="vcb-lightbox__btn vcb-lightbox__btn--close" id="vcb-lb-close" aria-label="Close">Close ×</button>
+      </div>
+    </div>
+    <div class="vcb-lightbox__stage" id="vcb-lb-stage"></div>
+    <div class="vcb-lightbox__bar">
+      <strong id="vcb-lb-title"></strong>
+      <span id="vcb-lb-sub"></span>
+    </div>
+  </div>
+</dialog>
+
 <script>
   import "../../scripts/clinical-variant-figures";
 </script>

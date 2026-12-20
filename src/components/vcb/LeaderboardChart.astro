@@ -1,14 +1,7 @@
 ---
 ---
 
-<figure class="vcb-plate" id="vcb-leaderboard">
-  <div class="vcb-plate__head">
-    <div>
-      <p class="vcb-plate__kicker">Figure 2 · Headline Leaderboard</p>
-      <h3 class="vcb-plate__title">Binary calibration (Cohort A) vs. VUS epistemic humility (Cohort B)</h3>
-    </div>
-  </div>
-
+<figure class="vcb-fig" id="vcb-leaderboard">
   <div class="vcb-controls">
     <div class="vcb-seg" role="group" aria-label="Leaderboard metric">
       <button type="button" data-lb-metric="brier" aria-pressed="true" class="is-active">Brier (A)</button>
@@ -17,18 +10,27 @@
       <button type="button" data-lb-metric="auroc" aria-pressed="false">AUROC (A)</button>
     </div>
 
-    <div class="vcb-seg" role="group" aria-label="Cohort B estimator" data-lb-vus-wrap hidden>
-      <button type="button" data-lb-vus="worst_case" aria-pressed="true" class="is-active">Worst-case</button>
-      <button type="button" data-lb-vus="valid_only" aria-pressed="false">Valid-only</button>
+    <div class="vcb-controls" style="margin-bottom:0;gap:0.45rem 1.1rem;">
+      <div class="vcb-seg" role="group" aria-label="Cohort B estimator" data-lb-vus-wrap hidden>
+        <button type="button" data-lb-vus="worst_case" aria-pressed="true" class="is-active">Worst-case</button>
+        <button type="button" data-lb-vus="valid_only" aria-pressed="false">Valid-only</button>
+      </div>
+      <button
+        type="button"
+        class="vcb-zoom-btn"
+        data-vcb-zoom-chart="#vcb-leaderboard [data-lb-chart]"
+        data-zoom-title="Figure 2 · Headline Leaderboard"
+        data-zoom-sub="Binary calibration (Cohort A) vs. VUS epistemic humility (Cohort B)"
+      >Expand ⤢</button>
     </div>
   </div>
 
   <div class="vcb-chart-host" data-lb-chart></div>
 
-  <figcaption class="vcb-plate__caption">
-    Models re-sort best-to-worst on each metric (lower is better for Brier and VUS Overconfidence; higher is
-    better for Accuracy and AUROC). In <strong>VUS Overconfidence (B)</strong>, stacked bars separate upper-tail
-    Pathogenic overcalls (<code>p ≥ 0.90</code>) from lower-tail Benign overcalls (<code>p ≤ 0.10</code>):
-    all 5 Tier 2 API models sit at <code>0.0%</code> upper-tail overcalls.
+  <figcaption class="vcb-fig__cap">
+    <strong>Figure 2:</strong> Models re-sort best-to-worst on each metric (lower is better for Brier
+    and VUS Overconfidence; higher is better for Accuracy and AUROC). In VUS Overconfidence, stacked
+    bars separate Pathogenic overcalls (<code>p ≥ 0.90</code>) from Benign overcalls
+    (<code>p ≤ 0.10</code>)—every Tier 2 API model posts <code>0.0%</code> upper-tail overcalls.
   </figcaption>
 </figure>
