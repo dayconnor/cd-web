@@ -142,7 +142,7 @@ body {
   background: transparent;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-variant-numeric: oldstyle-nums;
   line-height: 1.6;
   font-feature-settings: "kern", "liga", "calt";
@@ -278,7 +278,7 @@ p {
 
 .label {
   font-family: var(--display);
-  font-size: 1.08rem;
+  font-size: 1.24rem;
   font-weight: 400;
   line-height: 1.18;
   font-variant-caps: all-small-caps;
@@ -434,7 +434,7 @@ html[data-phi="on"] .bg-geometry--page {
   justify-content: space-between;
   align-items: baseline;
   gap: 0.85rem 2rem;
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   color: var(--ink-faint);
 }
 
@@ -569,9 +569,10 @@ main:has(> .sheet) {
 
 .kicker {
   margin: 0 0 0.75rem;
-  font-size: 0.88rem;
+  font-size: 1.08rem;
+  font-weight: 500;
   font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-faint);
 }
 
@@ -642,9 +643,10 @@ main:has(> .sheet) {
 }
 
 .details dt {
-  font-size: 0.88rem;
+  font-size: 1.06rem;
+  font-weight: 500;
   font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-faint);
 }
 
@@ -716,7 +718,7 @@ main:has(> .sheet) {
 
 .cover__date {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
@@ -807,7 +809,7 @@ main:has(> .sheet) {
 .cover__tools {
   margin: 0;
   font-family: var(--serif);
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   letter-spacing: 0.015em;
   line-height: 1.6;
   color: var(--ash);
@@ -848,7 +850,7 @@ main:has(> .sheet) {
     top: 3rem;
     width: 13.5rem;
     margin-top: 0.35rem;
-    font-size: 0.9rem;
+    font-size: 0.96rem;
     line-height: 1.48;
     text-align: right;
     scroll-target-group: auto;
@@ -856,10 +858,11 @@ main:has(> .sheet) {
 
   .toc p {
     margin: 0 0 0.8rem;
-    font-size: 0.84rem;
+    font-size: 1.02rem;
+    font-weight: 500;
     font-style: normal;
     font-variant-caps: all-small-caps;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.06em;
     color: var(--ink-faint);
   }
 
@@ -974,7 +977,7 @@ main:has(> .sheet) {
   margin-top: 0;
 }
 
-.prose h3 {
+.prose > h3 {
   margin: 2.3rem 0 0.75rem;
   scroll-margin-top: 2.5rem;
   font-size: 1.22rem;
@@ -1052,7 +1055,7 @@ main:has(> .sheet) {
   border-radius: 0;
   background: var(--surface-elev);
   font-family: var(--mono);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   line-height: 1.58;
   color: var(--ink-prose);
   overflow-x: auto;
@@ -1131,12 +1134,13 @@ main:has(> .sheet) {
   padding-top: 0.65rem;
   border-top: 1px solid var(--rule);
   font-family: var(--serif);
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   line-height: 1.52;
   color: var(--ink-faint);
 }
 
 .folio-plate__num {
+  font-weight: 500;
   font-style: normal;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.08em;
@@ -1199,7 +1203,7 @@ main:has(> .sheet) {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--serif);
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   line-height: 1.52;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -1208,12 +1212,11 @@ main:has(> .sheet) {
   padding: 0.72rem 0.9rem 0.64rem;
   border-bottom: 1px solid var(--rule-strong);
   font-family: var(--serif);
-  font-size: 0.86rem;
-  font-weight: 400;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-align: left;
-  color: var(--accent);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -1275,9 +1278,10 @@ main:has(> .sheet) {
 .pager small {
   display: block;
   margin-bottom: 0.35rem;
-  font-size: 0.86rem;
+  font-size: 1.04rem;
+  font-weight: 500;
   font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-faint);
 }
 
