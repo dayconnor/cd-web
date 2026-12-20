@@ -311,18 +311,18 @@ function renderCalibrationChart(
       x: gx,
       y: y0 + plot + 18,
       fill: AXIS_TEXT,
-      "font-size": 11,
+      "font-size": 12,
       "text-anchor": "middle",
-      "font-family": "var(--mono)",
+      "font-family": "var(--serif)",
     });
     tx.textContent = t.toFixed(1);
     const ty = svgEl("text", {
       x: x0 - 10,
       y: gy + 4,
       fill: AXIS_TEXT,
-      "font-size": 11,
+      "font-size": 12,
       "text-anchor": "end",
-      "font-family": "var(--mono)",
+      "font-family": "var(--serif)",
     });
     ty.textContent = t.toFixed(1);
     svg.append(tx, ty);
@@ -354,18 +354,18 @@ function renderCalibrationChart(
     x: x0 + plot / 2,
     y: y0 + plot + 40,
     fill: AXIS_TEXT,
-    "font-size": 11.5,
+    "font-size": 12.5,
     "text-anchor": "middle",
-    "font-family": "var(--mono)",
+    "font-family": "var(--serif)",
   });
   xTitle.textContent = "mean price (probability)";
   const yTitle = svgEl("text", {
     x: 16,
     y: y0 + plot / 2,
     fill: AXIS_TEXT,
-    "font-size": 11.5,
+    "font-size": 12.5,
     "text-anchor": "middle",
-    "font-family": "var(--mono)",
+    "font-family": "var(--serif)",
     transform: `rotate(-90 16 ${y0 + plot / 2})`,
   });
   yTitle.textContent = "observed win frequency";
@@ -481,9 +481,9 @@ function renderForestChart(
       x: gx,
       y: pad.t + plotH + 17,
       fill: AXIS_TEXT,
-      "font-size": 10.5,
+      "font-size": 11.5,
       "text-anchor": "middle",
-      "font-family": "var(--mono)",
+      "font-family": "var(--serif)",
     });
     lbl.textContent = formatTick(t);
     svg.appendChild(lbl);
@@ -516,9 +516,9 @@ function renderForestChart(
     x: pad.l + plotW / 2,
     y: H - 6,
     fill: AXIS_TEXT,
-    "font-size": 11,
+    "font-size": 12,
     "text-anchor": "middle",
-    "font-family": "var(--mono)",
+    "font-family": "var(--serif)",
   });
   xTitle.textContent = xTitleText;
   svg.appendChild(xTitle);
@@ -551,10 +551,10 @@ function renderForestChart(
       x: pad.l - 10,
       y: cy + 4,
       fill: r.primary ? LABEL_PRI : LABEL_SEC,
-      "font-size": 11,
+      "font-size": 12,
       "font-weight": r.primary ? "600" : "400",
       "text-anchor": "end",
-      "font-family": "var(--sans)",
+      "font-family": "var(--serif)",
     });
     labelEl.textContent = r.label;
     svg.appendChild(labelEl);
@@ -638,9 +638,9 @@ function renderDotChart(
       x: pad.l - 10,
       y: gy + 4,
       fill: AXIS_TEXT,
-      "font-size": 10.5,
+      "font-size": 11.5,
       "text-anchor": "end",
-      "font-family": "var(--mono)",
+      "font-family": "var(--serif)",
     });
     lbl.textContent = formatTick(t);
     svg.appendChild(lbl);
@@ -675,9 +675,9 @@ function renderDotChart(
       x: cx,
       y: pad.t + plotH + 20,
       fill: AXIS_TEXT,
-      "font-size": 11.5,
+      "font-size": 12.5,
       "text-anchor": "middle",
-      "font-family": "var(--mono)",
+      "font-family": "var(--serif)",
     });
     lbl.textContent = band;
     svg.appendChild(lbl);
@@ -687,9 +687,9 @@ function renderDotChart(
     x: 16,
     y: pad.t + plotH / 2,
     fill: AXIS_TEXT,
-    "font-size": 11.5,
+    "font-size": 12.5,
     "text-anchor": "middle",
-    "font-family": "var(--mono)",
+    "font-family": "var(--serif)",
     transform: `rotate(-90 16 ${pad.t + plotH / 2})`,
   });
   yTitle.textContent = yTitleText;

@@ -1,54 +1,65 @@
 /* ==========================================================================
    connor.day — Romantic Chiaroscuro & Golden-Ratio Design System (phi = 1.618)
-   Torchlit dusk (#15100c) and warm vellum (#f6efe0), Newsreader serif in
-   golden typographic proportions (1 : 1.618 : 2.618), directional oil-glaze
-   twilight, and whisper-faint celestial cartography.
+   Torchlit dusk (#15100c) and warm vellum (#f5eee2), Crimson Pro body
+   paired with Baskervville headings and Courier Prime code, directional
+   oil-glaze twilight, and whisper-faint celestial cartography.
    ========================================================================== */
 
 :root,
 html[data-theme="dusk"] {
   --ground: #15100c;
-  --surface-elev: rgba(255, 224, 178, 0.03);
-  --surface-strong: rgba(255, 224, 178, 0.065);
-  --ink: #f6efe2;
-  --ink-soft: #d5c7b4;
-  --ink-prose: #e7dccb;
-  --ink-faint: #b6a694;
-  --rule: rgba(226, 194, 148, 0.19);
-  --rule-strong: rgba(226, 194, 148, 0.38);
-  --accent: #e2b062;
-  --accent-soft: #d6b174;
-  --accent-glow: rgba(226, 176, 98, 0.34);
-  --ash: #9c968e;
+  --surface-elev: rgba(244, 224, 212, 0.03);
+  --surface-strong: rgba(244, 224, 212, 0.065);
+  --ink: #f5eee4;
+  --ink-soft: #d1c3b6;
+  --ink-prose: #e7ddd1;
+  --ink-faint: #a69689;
+  --rule: rgba(219, 195, 180, 0.18);
+  --rule-strong: rgba(219, 195, 180, 0.36);
+  --accent: #d16568;
+  --accent-soft: #c78486;
+  --accent-glow: rgba(180, 56, 62, 0.34);
+  --ash: #9c928b;
   --img-dim: 0.94;
   --vignette: rgba(6, 4, 3, 0.56);
-  --mat-bg: #1b1510;
-  --canvas-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(226, 194, 148, 0.14);
-  --canvas-vignette: inset 0 0 58px rgba(10, 7, 5, 0.46), inset 0 1px 0 rgba(255, 228, 184, 0.12);
+  --mat-bg: #1b1411;
+  --canvas-shadow: 0 18px 44px -26px rgba(0, 0, 0, 0.62);
+  --canvas-vignette: inset 0 0 48px rgba(10, 7, 5, 0.42), inset 0 1px 0 rgba(244, 224, 212, 0.1);
 
   --chart-bg: rgba(19, 15, 11, 0.78);
-  --chart-tip-bg: rgba(20, 16, 12, 0.96);
-  --chart-border: rgba(226, 194, 148, 0.22);
-  --chart-grid: rgba(226, 194, 148, 0.11);
-  --chart-ref: rgba(212, 160, 84, 0.4);
-  --chart-axis: #d5c7b4;
-  --chart-stripe: rgba(255, 224, 178, 0.025);
-  --chart-label-pri: #f6efe2;
-  --chart-label-sec: #d5c7b4;
-  --chart-muted: #b6a694;
-  --chart-s0: #338ced;
-  --chart-s1: #e76624;
-  --chart-s2: #00a888;
-  --chart-s3: #d28e05;
-  --chart-s4: #e24d8b;
+  --chart-tip-bg: rgba(20, 15, 13, 0.96);
+  --chart-border: rgba(219, 195, 180, 0.22);
+  --chart-grid: rgba(219, 195, 180, 0.11);
+  --chart-ref: rgba(209, 101, 104, 0.42);
+  --chart-axis: #d1c3b6;
+  --chart-stripe: rgba(244, 224, 212, 0.025);
+  --chart-label-pri: #f5eee4;
+  --chart-label-sec: #d1c3b6;
+  --chart-muted: #a69689;
 
-  --serif: var(--font-newsreader), Georgia, serif;
-  --display: var(--font-cormorant), var(--serif);
-  --sans: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Decoupled Botanical & Mineral chart colorway (no alarming red in neutral series) */
+  --chart-s0: #5b93d1;
+  --chart-s1: #c9984e;
+  --chart-s2: #4ea088;
+  --chart-s3: #a27eb8;
+  --chart-s4: #939ea8;
+  --chart-alert: #d97248;
+
+  /* Artificial Analysis / creator brand colors (Clinical Variant Benchmark) */
+  --lab-anthropic: #e07b53;
+  --lab-openai: #19b88e;
+  --lab-google: #5a9bf6;
+  --lab-deepseek: #758cff;
+  --lab-qwen: #a37cf5;
+  --lab-baseline: #a3988d;
+
+  --serif: var(--font-crimson-pro), Georgia, serif;
+  --display: var(--font-baskervville), var(--serif);
+  --sans: var(--font-crimson-pro), Georgia, serif;
+  --mono: var(--font-courier-prime), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --phi: 1.618;
-  --col-max: 61.8rem;
+  --col-max: 66rem;
   --pad-x: clamp(1.25rem, 5vw, 3rem);
   --measure: 640px;
   --wide: 820px;
@@ -58,40 +69,51 @@ html[data-theme="dusk"] {
 }
 
 html[data-theme="stone"] {
-  --ground: #f6efe0;
-  --surface-elev: rgba(118, 90, 52, 0.04);
-  --surface-strong: rgba(118, 90, 52, 0.085);
-  --ink: #241c17;
-  --ink-soft: #54473b;
-  --ink-prose: #352b24;
-  --ink-faint: #736352;
-  --rule: rgba(118, 90, 52, 0.18);
-  --rule-strong: rgba(118, 90, 52, 0.36);
-  --accent: #a87624;
-  --accent-soft: #976f2d;
-  --accent-glow: rgba(168, 118, 36, 0.24);
-  --ash: #6d6861;
+  --ground: #f5eee2;
+  --surface-elev: rgba(98, 62, 50, 0.04);
+  --surface-strong: rgba(98, 62, 50, 0.08);
+  --ink: #231915;
+  --ink-soft: #54433c;
+  --ink-prose: #342722;
+  --ink-faint: #77645b;
+  --rule: rgba(102, 68, 56, 0.18);
+  --rule-strong: rgba(102, 68, 56, 0.36);
+  --accent: #802026;
+  --accent-soft: #924044;
+  --accent-glow: rgba(128, 32, 38, 0.22);
+  --ash: #6e635d;
   --img-dim: 1;
-  --vignette: rgba(66, 48, 28, 0.075);
-  --mat-bg: #efe5d1;
-  --canvas-shadow: 0 20px 44px -22px rgba(39, 31, 26, 0.26), 0 0 0 1px rgba(118, 90, 52, 0.22);
-  --canvas-vignette: inset 0 0 38px rgba(39, 31, 26, 0.14), inset 0 1px 0 rgba(255, 250, 240, 0.32);
+  --vignette: rgba(58, 36, 28, 0.07);
+  --mat-bg: #ece3d2;
+  --canvas-shadow: 0 14px 32px -22px rgba(35, 25, 21, 0.18);
+  --canvas-vignette: inset 0 0 34px rgba(35, 25, 21, 0.12), inset 0 1px 0 rgba(255, 250, 244, 0.32);
 
-  --chart-bg: rgba(255, 250, 240, 0.82);
-  --chart-tip-bg: rgba(250, 245, 234, 0.97);
-  --chart-border: rgba(118, 90, 52, 0.24);
-  --chart-grid: rgba(118, 90, 52, 0.13);
-  --chart-ref: rgba(168, 118, 36, 0.42);
-  --chart-axis: #66584a;
-  --chart-stripe: rgba(118, 90, 52, 0.04);
-  --chart-label-pri: #271f1a;
-  --chart-label-sec: #635548;
-  --chart-muted: #8c7b69;
-  --chart-s0: #1f6fc4;
-  --chart-s1: #cc4d12;
-  --chart-s2: #00866b;
-  --chart-s3: #b37400;
-  --chart-s4: #c2326c;
+  --chart-bg: rgba(255, 250, 244, 0.82);
+  --chart-tip-bg: rgba(250, 244, 236, 0.97);
+  --chart-border: rgba(102, 68, 56, 0.24);
+  --chart-grid: rgba(102, 68, 56, 0.13);
+  --chart-ref: rgba(128, 32, 38, 0.42);
+  --chart-axis: #66534b;
+  --chart-stripe: rgba(98, 62, 50, 0.04);
+  --chart-label-pri: #231915;
+  --chart-label-sec: #5c4942;
+  --chart-muted: #847067;
+
+  /* Decoupled Botanical & Mineral chart colorway (Stone) */
+  --chart-s0: #255d96;
+  --chart-s1: #946820;
+  --chart-s2: #1f6e59;
+  --chart-s3: #6c4a82;
+  --chart-s4: #56616c;
+  --chart-alert: #b5451b;
+
+  /* Artificial Analysis / creator brand colors (Stone) */
+  --lab-anthropic: #c4582e;
+  --lab-openai: #0d8a68;
+  --lab-google: #2563c9;
+  --lab-deepseek: #3b52d4;
+  --lab-qwen: #6f42c1;
+  --lab-baseline: #615850;
 
   color-scheme: light;
 }
@@ -120,9 +142,9 @@ body {
   background: transparent;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-variant-numeric: oldstyle-nums;
-  line-height: 1.618;
+  line-height: 1.6;
   font-feature-settings: "kern", "liga", "calt";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -177,14 +199,14 @@ main {
 }
 
 ::selection {
-  background: rgba(212, 160, 84, 0.24);
+  background: rgba(180, 56, 62, 0.24);
   color: var(--ink);
 }
 
 a,
 button {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(212, 160, 84, 0.16);
+  -webkit-tap-highlight-color: rgba(180, 56, 62, 0.16);
 }
 
 a {
@@ -227,7 +249,7 @@ p {
   padding: 0.4rem 0.75rem;
   background: var(--ground);
   border: 1px solid var(--rule-strong);
-  border-radius: 2px;
+  border-radius: 0;
   font-family: var(--mono);
   font-size: 13px;
   color: var(--ink);
@@ -256,11 +278,11 @@ p {
 
 .label {
   font-family: var(--display);
-  font-size: 1.38rem;
-  font-weight: 500;
-  line-height: 1.15;
+  font-size: 1.08rem;
+  font-weight: 400;
+  line-height: 1.18;
   font-variant-caps: all-small-caps;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--ink);
 }
 
@@ -348,7 +370,6 @@ html[data-phi="on"] .bg-geometry--page {
 .bg-glyph {
   font-family: var(--serif);
   font-size: 15px;
-  font-style: italic;
   fill: var(--accent);
   fill-opacity: 0.18;
 }
@@ -372,9 +393,9 @@ html[data-phi="on"] .bg-geometry--page {
   margin: 0;
   width: fit-content;
   font-family: var(--display);
-  font-size: clamp(1.7rem, 2.5vw, 2.1rem);
+  font-size: clamp(1.32rem, 1.9vw, 1.56rem);
   font-weight: 400;
-  line-height: 1.06;
+  line-height: 1.08;
   letter-spacing: -0.01em;
 }
 
@@ -386,7 +407,6 @@ html[data-phi="on"] .bg-geometry--page {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem 1.4rem;
-  font-style: italic;
   font-size: 1rem;
 }
 
@@ -415,7 +435,6 @@ html[data-phi="on"] .bg-geometry--page {
   align-items: baseline;
   gap: 0.85rem 2rem;
   font-size: 0.92rem;
-  font-style: italic;
   color: var(--ink-faint);
 }
 
@@ -482,23 +501,24 @@ html[data-phi="on"] .bg-geometry--page {
 }
 
 .theme-toggle {
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0 0.2rem;
   display: grid;
   place-items: center;
-  border: 1px solid var(--rule-strong);
-  border-radius: 50%;
-  background: var(--mat-bg);
-  color: var(--accent);
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  box-shadow: none;
   cursor: pointer;
-  transition: transform 0.25s var(--ease), border-color 0.25s ease, background-color 0.35s ease, color 0.25s ease;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .theme-toggle:hover {
-  transform: scale(1.07);
-  border-color: var(--accent);
+  border-bottom-color: var(--accent);
+  color: var(--accent);
 }
 
 .theme-icon {
@@ -549,8 +569,9 @@ main:has(> .sheet) {
 
 .kicker {
   margin: 0 0 0.75rem;
-  font-size: 0.92rem;
-  font-style: italic;
+  font-size: 0.88rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
   color: var(--ink-faint);
 }
 
@@ -566,9 +587,8 @@ main:has(> .sheet) {
 .statement {
   margin: 0 0 1.25rem;
   font-family: var(--display);
-  font-size: clamp(2.2rem, 4.3vw, 3.1rem);
-  font-style: italic;
-  line-height: 1.12;
+  font-size: clamp(1.7rem, 3.1vw, 2.28rem);
+  line-height: 1.16;
   letter-spacing: -0.01em;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -599,8 +619,7 @@ main:has(> .sheet) {
   background: transparent;
   color: var(--ink-faint);
   font-family: var(--serif);
-  font-size: 0.95rem;
-  font-style: italic;
+  font-size: 0.96rem;
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
@@ -613,16 +632,19 @@ main:has(> .sheet) {
 
 .details {
   margin: 2.618rem 0 0;
-  padding-top: 1.618rem;
-  border-top: 1px solid var(--rule);
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
   display: grid;
   grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: 0.75rem 1.5rem;
-  font-size: 0.98rem;
+  font-size: 1rem;
 }
 
 .details dt {
-  font-style: italic;
+  font-size: 0.88rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
   color: var(--ink-faint);
 }
 
@@ -695,7 +717,6 @@ main:has(> .sheet) {
 .cover__date {
   margin: 0;
   font-size: 0.92rem;
-  font-style: italic;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
@@ -721,25 +742,24 @@ main:has(> .sheet) {
 .cover__title h1 {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.6rem, 4.6vw, 3.5rem);
+  font-size: clamp(1.88rem, 3.3vw, 2.52rem);
   font-weight: 400;
-  line-height: 1.06;
+  line-height: 1.14;
   letter-spacing: -0.014em;
   color: var(--ink);
 }
 
 .cover__question {
   margin: 1rem 0 0;
-  font-size: clamp(1.18rem, 1.6vw, 1.38rem);
-  font-style: italic;
+  font-size: clamp(1.12rem, 1.45vw, 1.28rem);
   line-height: 1.48;
   color: var(--accent-soft);
 }
 
 .dek {
-  max-width: 41rem;
+  max-width: 44rem;
   margin: 1.35rem 0 0;
-  font-size: 1.06rem;
+  font-size: 1.08rem;
   line-height: 1.68;
   color: var(--ink-soft);
 }
@@ -760,8 +780,7 @@ main:has(> .sheet) {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5rem 1.75rem;
-  font-size: 0.95rem;
-  font-style: italic;
+  font-size: 0.98rem;
 }
 
 .cover__links a {
@@ -787,9 +806,9 @@ main:has(> .sheet) {
 
 .cover__tools {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  letter-spacing: 0.015em;
   line-height: 1.6;
   color: var(--ash);
 }
@@ -816,7 +835,7 @@ main:has(> .sheet) {
 
 @media (min-width: 1040px) {
   .reading {
-    grid-template-columns: minmax(0, 1fr) 12.5rem;
+    grid-template-columns: minmax(0, 1fr) 13.5rem;
   }
 
   .toc {
@@ -827,20 +846,20 @@ main:has(> .sheet) {
     align-self: start;
     position: sticky;
     top: 3rem;
-    width: 12.5rem;
+    width: 13.5rem;
     margin-top: 0.35rem;
-    font-size: 0.88rem;
-    font-style: italic;
-    line-height: 1.45;
+    font-size: 0.9rem;
+    line-height: 1.48;
     text-align: right;
     scroll-target-group: auto;
   }
 
   .toc p {
     margin: 0 0 0.8rem;
+    font-size: 0.84rem;
     font-style: normal;
     font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.09em;
     color: var(--ink-faint);
   }
 
@@ -855,13 +874,15 @@ main:has(> .sheet) {
     display: block;
     padding: 0.32rem 0.9rem 0.32rem 0;
     margin-right: -1px;
-    border-right: 1px solid transparent;
+    border-right: 1.5px solid transparent;
     color: var(--ink-faint);
     text-decoration: none;
+    transition: color 0.16s ease, border-color 0.16s ease;
   }
 
   .toc a:hover {
     color: var(--ink);
+    border-right-color: var(--rule-strong);
   }
 }
 
@@ -876,9 +897,9 @@ main:has(> .sheet) {
 .prose {
   display: grid;
   grid-template-columns: [content-start wide-start] minmax(0, 100%) [content-end wide-end];
-  max-width: 42rem;
-  font-size: 1.12rem;
-  line-height: 1.72;
+  max-width: 42.5rem;
+  font-size: 1.16rem;
+  line-height: 1.64;
   counter-reset: folio-fig;
 }
 
@@ -906,11 +927,11 @@ main:has(> .sheet) {
 .prose > p:first-of-type::first-letter {
   float: left;
   font-family: var(--display);
-  font-size: 3.85rem;
+  font-size: 3.2rem;
   font-style: normal;
-  font-weight: 500;
-  line-height: 0.78;
-  padding: 0.1em 0.14em 0 0;
+  font-weight: 400;
+  line-height: 0.84;
+  padding: 0.08em 0.14em 0 0;
   color: var(--accent);
 }
 
@@ -923,7 +944,7 @@ main:has(> .sheet) {
   justify-content: center;
   gap: 4.5rem;
   overflow: visible;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14' viewBox='0 0 64 16' fill='none'%3E%3Ccircle cx='4' cy='8' r='0.85' fill='%23b8893c' fill-opacity='0.6'/%3E%3Cline x1='7' y1='8' x2='18.5' y2='8' stroke='%23b8893c' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round'/%3E%3Ccircle cx='21.5' cy='8' r='1.05' fill='%23b8893c' fill-opacity='0.78'/%3E%3Cpath d='M32 1.6L34.1 6.3L39.2 8L34.1 9.7L32 14.4L29.9 9.7L24.8 8L29.9 6.3Z' stroke='%23b8893c' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cpath d='M28.4 4.4L30.1 6.1M35.6 4.4L33.9 6.1M28.4 11.6L30.1 9.9M35.6 11.6L33.9 9.9' stroke='%23b8893c' stroke-width='0.65' stroke-opacity='0.65' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='8' r='1.15' fill='%23b8893c'/%3E%3Ccircle cx='42.5' cy='8' r='1.05' fill='%23b8893c' fill-opacity='0.78'/%3E%3Cline x1='45.5' y1='8' x2='57' y2='8' stroke='%23b8893c' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='8' r='0.85' fill='%23b8893c' fill-opacity='0.6'/%3E%3C/svg%3E") no-repeat center;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='14' viewBox='0 0 64 16' fill='none'%3E%3Ccircle cx='4' cy='8' r='0.85' fill='%23a6424a' fill-opacity='0.6'/%3E%3Cline x1='7' y1='8' x2='18.5' y2='8' stroke='%23a6424a' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round'/%3E%3Ccircle cx='21.5' cy='8' r='1.05' fill='%23a6424a' fill-opacity='0.78'/%3E%3Cpath d='M32 1.6L34.1 6.3L39.2 8L34.1 9.7L32 14.4L29.9 9.7L24.8 8L29.9 6.3Z' stroke='%23a6424a' stroke-width='0.9' stroke-linejoin='round'/%3E%3Cpath d='M28.4 4.4L30.1 6.1M35.6 4.4L33.9 6.1M28.4 11.6L30.1 9.9M35.6 11.6L33.9 9.9' stroke='%23a6424a' stroke-width='0.65' stroke-opacity='0.65' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='8' r='1.15' fill='%23a6424a'/%3E%3Ccircle cx='42.5' cy='8' r='1.05' fill='%23a6424a' fill-opacity='0.78'/%3E%3Cline x1='45.5' y1='8' x2='57' y2='8' stroke='%23a6424a' stroke-width='0.75' stroke-opacity='0.6' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='8' r='0.85' fill='%23a6424a' fill-opacity='0.6'/%3E%3C/svg%3E") no-repeat center;
 }
 
 .prose hr::before,
@@ -943,10 +964,9 @@ main:has(> .sheet) {
   margin: 3.4rem 0 1rem;
   scroll-margin-top: 2.5rem;
   font-family: var(--display);
-  font-size: 1.85rem;
-  font-style: italic;
-  line-height: 1.2;
-  letter-spacing: -0.005em;
+  font-size: 1.44rem;
+  line-height: 1.24;
+  letter-spacing: -0.008em;
   color: var(--ink);
 }
 
@@ -957,8 +977,8 @@ main:has(> .sheet) {
 .prose h3 {
   margin: 2.3rem 0 0.75rem;
   scroll-margin-top: 2.5rem;
-  font-size: 1.28rem;
-  font-style: italic;
+  font-size: 1.22rem;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -966,7 +986,7 @@ main:has(> .sheet) {
   position: absolute;
   right: 100%;
   padding-right: 0.55rem;
-  font-family: var(--mono);
+  font-family: var(--serif);
   font-size: 0.6em;
   font-style: normal;
   line-height: 2.2;
@@ -1004,46 +1024,58 @@ main:has(> .sheet) {
 .prose ul > li::marker {
   content: "–  ";
   color: var(--accent);
-  font-family: var(--mono);
+  font-family: var(--serif);
 }
 
 .prose ol > li::marker {
   color: var(--ink-faint);
-  font-family: var(--mono);
-  font-size: 0.8em;
+  font-family: var(--serif);
+  font-size: 0.92em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .prose code {
-  padding: 0.1em 0.38em;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
+  padding: 0.06em 0.24em;
+  border: 0;
+  border-radius: 0;
   background: var(--surface-elev);
   font-family: var(--mono);
-  font-size: 0.76em;
+  font-size: 0.84em;
   color: var(--ink);
 }
 
+.prose pre:not([class*="vcb-"]) {
+  margin: 1.5rem 0 1.85rem;
+  padding: 0.85rem 1.05rem;
+  border: 0;
+  border-left: 1.5px solid var(--rule-strong);
+  border-radius: 0;
+  background: var(--surface-elev);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: var(--ink-prose);
+  overflow-x: auto;
+}
+
+.prose pre:not([class*="vcb-"]) code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  color: inherit;
+}
+
 .prose blockquote {
-  position: relative;
-  margin: 1.5rem 0 1.65rem;
-  padding: 0.2rem 0 0.2rem 1.45rem;
+  margin: 1.5rem 0 1.75rem;
+  padding: 0.15rem 0 0.15rem 1.15rem;
   border-left: 1.5px solid var(--accent);
-  font-style: italic;
+  background: transparent;
   color: var(--ink-soft);
 }
 
-.prose blockquote::before {
-  content: "“";
-  position: absolute;
-  left: 0.38rem;
-  top: -0.35rem;
-  font-family: var(--display);
-  font-size: 2.6rem;
-  font-style: normal;
-  line-height: 1;
-  color: var(--accent);
-  opacity: 0.34;
-  pointer-events: none;
+.prose blockquote p:last-child {
+  margin-bottom: 0;
 }
 
 /* 19th-century scientific folio plates & figures */
@@ -1055,24 +1087,27 @@ main:has(> .sheet) {
 .folio-plate {
   display: block;
   counter-increment: folio-fig;
+  padding: 1.15rem 0 1rem;
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
 }
 
 .folio-plate__mat {
   display: block;
-  padding: 5px;
-  background: var(--mat-bg);
-  border: 1px solid var(--rule);
-  border-radius: 1px;
-  box-shadow: var(--canvas-shadow);
-  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .folio-plate__frame {
   display: block;
   overflow: hidden;
-  border: 1px solid var(--rule-strong);
-  border-radius: 1px;
-  background: #14100d;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
 }
 
 .folio-plate__frame img {
@@ -1092,10 +1127,12 @@ main:has(> .sheet) {
 
 .folio-plate__caption {
   display: block;
-  margin-top: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--rule);
   font-family: var(--serif);
-  font-size: 0.88rem;
-  line-height: 1.48;
+  font-size: 0.92rem;
+  line-height: 1.52;
   color: var(--ink-faint);
 }
 
@@ -1116,15 +1153,15 @@ main:has(> .sheet) {
 }
 
 .folio-plate__text {
-  font-style: italic;
+  font-style: normal;
 }
 
 .prose img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 1px;
-  background: #14100d;
+  border-radius: 0;
+  background: transparent;
   filter: brightness(var(--img-dim));
   border: 1px solid var(--rule);
   transition: filter 0.35s ease;
@@ -1137,43 +1174,41 @@ main:has(> .sheet) {
 .prose iframe {
   display: block;
   width: 100%;
-  margin: 1.75rem 0 2.25rem;
-  padding: 5px;
-  border: 1px solid var(--rule);
-  border-radius: 1px;
-  background: var(--mat-bg);
-  box-shadow: var(--canvas-shadow);
+  margin: 2rem 0 2.4rem;
+  padding: 0.9rem 0;
+  border: 0;
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color-scheme: dark;
 }
 
 /* 19th-century scientific folio double-rule tables */
 .table-wrap {
   margin: 2rem 0 2.35rem;
-  padding-block: 4px;
+  padding-block: 0;
   overflow-x: auto;
-  border-top: 2px solid var(--rule-strong);
-  border-bottom: 2px solid var(--rule-strong);
-  box-shadow:
-    inset 0 3px 0 0 var(--ground),
-    inset 0 4px 0 0 var(--rule),
-    inset 0 -3px 0 0 var(--ground),
-    inset 0 -4px 0 0 var(--rule);
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1.5px solid var(--rule-strong);
+  box-shadow: none;
 }
 
 .table-wrap table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--sans);
-  font-size: 13.75px;
+  font-family: var(--serif);
+  font-size: 0.9rem;
   line-height: 1.52;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .table-wrap th {
   padding: 0.72rem 0.9rem 0.64rem;
   border-bottom: 1px solid var(--rule-strong);
   font-family: var(--serif);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 400;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.08em;
@@ -1187,6 +1222,16 @@ main:has(> .sheet) {
   border-bottom: 1px solid var(--rule);
   color: var(--ink-prose);
   vertical-align: top;
+}
+
+.table-wrap th:first-child,
+.table-wrap td:first-child {
+  padding-left: 0;
+}
+
+.table-wrap th:last-child,
+.table-wrap td:last-child {
+  padding-right: 0;
 }
 
 .table-wrap tr:last-child td {
@@ -1230,15 +1275,16 @@ main:has(> .sheet) {
 .pager small {
   display: block;
   margin-bottom: 0.35rem;
-  font-size: 0.85rem;
-  font-style: italic;
+  font-size: 0.86rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
   color: var(--ink-faint);
 }
 
 .pager span {
-  font-size: 1.32rem;
-  font-style: italic;
-  line-height: 1.25;
+  font-family: var(--display);
+  font-size: 1.12rem;
+  line-height: 1.28;
   color: var(--ink);
   transition: color 0.25s ease;
 }

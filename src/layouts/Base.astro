@@ -86,20 +86,32 @@ const ld = jsonLd
           if (t === "stone" || t === "dusk") {
             document.documentElement.dataset.theme = t;
             var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.content = t === "stone" ? "#f6efe0" : "#15100c";
+            if (m) m.content = t === "stone" ? "#f5eee2" : "#15100c";
           }
         } catch (e) {}
       </script>
     )}
 
-    <Font cssVariable="--font-inter" preload={hero ? [{ weight: 400, style: "normal" }] : false} />
-    <Font
-      cssVariable="--font-newsreader"
-      preload={hero ? [{ weight: 400, style: "normal" }] : [{ weight: 400, style: "normal" }, { weight: 400, style: "italic" }]}
-    />
-    {!hero && <Font cssVariable="--font-cormorant" preload />}
-    {hero && <Font cssVariable="--font-display" preload />}
-    <Font cssVariable="--font-mono" preload />
+    {hero ? (
+      <>
+        <Font cssVariable="--font-inter" preload={[{ weight: 400, style: "normal" }]} />
+        <Font cssVariable="--font-newsreader" preload={[{ weight: 400, style: "normal" }]} />
+        <Font cssVariable="--font-display" preload />
+        <Font cssVariable="--font-mono" preload />
+      </>
+    ) : (
+      <>
+        <Font
+          cssVariable="--font-crimson-pro"
+          preload={[{ weight: 400, style: "normal" }, { weight: 400, style: "italic" }]}
+        />
+        <Font
+          cssVariable="--font-baskervville"
+          preload={[{ weight: 400, style: "normal" }]}
+        />
+        <Font cssVariable="--font-courier-prime" preload={[{ weight: 400, style: "normal" }]} />
+      </>
+    )}
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />

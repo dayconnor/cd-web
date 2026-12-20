@@ -53,12 +53,10 @@ const desolation = empireSeries[empireSeries.length - 1];
 
   .lost-sub {
     margin-top: 0.65rem;
-    font-style: italic;
     color: var(--ink-faint);
   }
 
   .lost-back {
-    font-style: italic;
     margin: 0;
   }
 
@@ -67,12 +65,11 @@ const desolation = empireSeries[empireSeries.length - 1];
   }
 
   .lost-plate__mat {
-    padding: 5px;
-    background: var(--mat-bg);
-    border: 1px solid var(--rule);
-    border-radius: 1px;
-    box-shadow: var(--canvas-shadow);
-    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.4s ease;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .lost-plate__frame {
@@ -81,8 +78,10 @@ const desolation = empireSeries[empireSeries.length - 1];
     max-height: min(46svh, 390px);
     width: 100%;
     overflow: hidden;
-    border: 1px solid var(--rule-strong);
-    border-radius: 1px;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: var(--canvas-shadow);
+    transition: border-color 0.35s ease, box-shadow 0.4s ease;
   }
 
   .lost-plate__frame::after {
@@ -107,7 +106,7 @@ const desolation = empireSeries[empireSeries.length - 1];
   .lost-plate__cap {
     margin-top: 0.65rem;
     text-align: right;
-    font-size: 0.875rem;
+    font-size: 0.92rem;
     color: var(--ink-faint);
   }
 

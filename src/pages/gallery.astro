@@ -221,9 +221,9 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
 
   .salon-title {
     font-family: var(--display);
-    font-size: clamp(2.5rem, 4.4vw, 3.3rem);
+    font-size: clamp(1.85rem, 3.2vw, 2.42rem);
     font-weight: 400;
-    line-height: 1.06;
+    line-height: 1.12;
     letter-spacing: -0.012em;
     color: var(--ink);
   }
@@ -231,8 +231,7 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
   .salon-lead {
     margin: 1.2rem 0 0;
     max-width: 38rem;
-    font-size: 1.06rem;
-    font-style: italic;
+    font-size: 1.08rem;
     line-height: 1.62;
     color: var(--ink-soft);
   }
@@ -248,21 +247,20 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
     background: none;
     border: 0;
     padding: 0 0 0.22rem;
-    border-bottom: 1px solid transparent;
+    border-bottom: 1.5px solid transparent;
     font-family: var(--serif);
-    font-size: 0.96rem;
-    font-style: italic;
+    font-size: 1rem;
     color: var(--ink-faint);
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
   }
 
-  .salon-filters button:hover,
-  .salon-filters button.is-active {
-    color: var(--accent);
+  .salon-filters button:hover {
+    color: var(--ink);
   }
 
   .salon-filters button.is-active {
+    color: var(--ink);
     border-bottom-color: var(--accent);
   }
 
@@ -293,25 +291,26 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
     position: relative;
     display: block;
     width: 100%;
-    padding: 4px;
-    border: 1px solid var(--rule);
-    background: var(--mat-bg);
-    border-radius: 1px;
-    box-shadow: var(--canvas-shadow);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
     cursor: zoom-in;
-    transition: border-color 0.3s ease, box-shadow 0.4s ease;
-  }
-
-  .salon-btn:hover {
-    border-color: var(--rule-strong);
   }
 
   .salon-frame {
     position: relative;
     display: block;
     overflow: hidden;
-    border: 1px solid var(--rule-strong);
-    border-radius: 1px;
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: var(--canvas-shadow);
+    transition: border-color 0.3s ease, box-shadow 0.4s ease;
+  }
+
+  .salon-btn:hover .salon-frame {
+    border-color: var(--rule-strong);
   }
 
   .salon-frame::after {
@@ -343,7 +342,7 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
   .salon-cap cite {
     display: block;
     font-family: var(--display);
-    font-size: 1.18rem;
+    font-size: 1.12rem;
     font-style: italic;
     line-height: 1.25;
     color: var(--ink);
@@ -352,7 +351,7 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
   .salon-artist {
     display: block;
     margin-top: 0.15rem;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     color: var(--ink-faint);
   }
 
@@ -366,19 +365,19 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
     overscroll-behavior: contain;
   }
   .lightbox::backdrop {
-    background: rgba(10, 7, 5, 0.9);
+    background: rgba(10, 7, 5, 0.92);
     backdrop-filter: blur(5px);
   }
   .lightbox-inner {
-    background: var(--mat-bg);
-    border: 1px solid var(--rule-strong);
-    padding: 0.65rem;
-    border-radius: 1px;
-    box-shadow: var(--canvas-shadow);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
   .lightbox-stage {
-    border: 1px solid var(--rule);
-    background: #0e0a08;
+    border: 1px solid rgba(245, 238, 228, 0.16);
+    background: transparent;
   }
   .lightbox img {
     display: block;
@@ -394,15 +393,17 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
     align-items: baseline;
     gap: 0.35rem 1.5rem;
     flex-wrap: wrap;
-    margin-top: 0.75rem;
-    font-size: 0.94rem;
-    color: var(--ink);
+    margin-top: 0.85rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(245, 238, 228, 0.18);
+    font-size: 0.96rem;
+    color: #f5eee4;
   }
   .lightbox-bar cite {
     font-style: italic;
-    color: var(--ink);
+    color: #f5eee4;
   }
   .lightbox-bar span {
-    color: var(--ink-faint);
+    color: #bfb1a4;
   }
 </style>
