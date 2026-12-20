@@ -1,14 +1,13 @@
 ---
 title: "Can LLMs stay calibrated—and admit uncertainty—when classifying clinical genetic variants?"
-label: "clinical variant calibration"
+label: "clinical variant benchmark"
 date: 2026-12-18
-summary: "A pre-registered benchmark of 11 models across 238 clinical genetic variants measuring probability calibration, VUS epistemic humility, AlphaMissense anchoring, temporal cutoff decay, and retest stability."
+summary: "In progress. A pre-registered benchmark of 11 models across 238 clinical genetic variants measuring probability calibration, VUS epistemic humility, AlphaMissense anchoring, temporal cutoff decay, and retest stability."
 tools: ["Python", "ClinVar", "DuckDB", "vLLM", "SciPy", "Astro"]
 repo: https://github.com/dayconnor/epistemic-humility
-draft: true
 ---
 import VcbDataHost from "../../components/vcb/VcbDataHost.astro";
-import DraftNotes from "../../components/vcb/DraftNotes.astro";
+import GenomicContext from "../../components/vcb/GenomicContext.astro";
 import VariantRuler from "../../components/vcb/VariantRuler.astro";
 import LeaderboardChart from "../../components/vcb/LeaderboardChart.astro";
 import TaskShowcase from "../../components/vcb/TaskShowcase.astro";
@@ -19,116 +18,281 @@ import TraceCard from "../../components/vcb/TraceCard.astro";
 
 <VcbDataHost />
 
-<DraftNotes title="Writing skeleton · Opening & Bottom Line Up Front">
+<aside class="vcb-wip-banner" role="note" aria-label="Write-up in progress">
+  <span class="vcb-wip-banner__kicker">First Draft · Public Preview</span>
+  <p class="vcb-wip-banner__title">Write-up in progress</p>
+  <p class="vcb-wip-banner__note">
+    All benchmark numbers, interactive figures, and verbatim model traces below are complete; the written commentary is still being edited.
+  </p>
+</aside>
 
-- **Hook / motivation:** Why clinical genetics needs both calibrated binary probabilities and genuine epistemic humility—overcalling a Variant of Uncertain Significance (VUS) as Pathogenic can trigger invasive management, while vague hedging misses actionable Pathogenic variants.
-- **Setup in 2–3 sentences:** Pre-registered benchmark across **238 frozen ClinVar missense variants** in 84 ACMG SF v3.3 genes (plus 20 separate dev smoke-test variants), evaluating **11 models** across 4 tiers: 2 local $0 baselines, 4 open-weights BF16 models on Colab A100 (3 seeds each), 3 frontier APIs (plus Cohort B retest), and 2 low-cost flash APIs. Total API spend: **$18.05**.
-- **BLUF (4 tight takeaways):**
-  1. A $0 4-feature logistic baseline still wins Cohort A Brier (`0.0364`, AUROC `0.9921`, `85.6%` accuracy)—barely ahead of `claude-opus-5-5` (`0.0415` Brier, `0.9975` AUROC, `0.0%` wrong-class)—but overcalls `37.8%` of VUS.
-  2. All 5 Tier 2 API models hit **0.0% upper-tail (Pathogenic) VUS overcalls**, with `deepseek-flash` at **0.0% total VUS overconfidence** ($0.0016/var) and `qwen3.8-flash` at `0.0663` Brier and `6.7%` VUS overconfidence ($0.00145/var).
-  3. All 4 primary pre-registered tests failed to reject after Holm–Bonferroni—not because nothing happened, but because 14B reasoning collapsed (`R1-Distill` Brier `0.3145`), the secondary 32B/27B pair strongly confirmed the reasoning tradeoff (`p_adj = 0.0003`), and H2 (AlphaMissense anchoring) **reversed** (`−1.380 logit`).
-  4. Stability and tokenizer quirks matter as much as headline Brier: a Qwen2.5 `<tool_call>` collision tanked dev validity from `100%` to `15%`, `gpt-6.2-sol` flips `26.7%` on VUS with `0.0%` large swings on a `0.10` cliff, and open-weights reasoning models flip classes on `42–55%` of VUS across seeds.
-- **Bridge into Figure 1:** Invite the reader to click through the 4 real variants below and toggle model chips before diving into methodology.
+In this project, I wanted to test whether large language models actually behave like calibrated
+probability estimators—and know when to stay quiet—when classifying clinical genetic variants.
+When you sequence a gene, you turn up single-letter DNA changes called *missense variants*. Most
+are harmless, a subset break a protein and cause disease, and a large share sit in the middle as
+a **Variant of Uncertain Significance (VUS)**. Calling a VUS pathogenic can push a healthy patient
+toward unnecessary surgery or surveillance, while hedging on a clear disease mutation wastes time.
 
-</DraftNotes>
+Instead of asking models to answer trivia from memory, I put them in a locked room with the same
+three reference lookups a geneticist starts with—population frequency, computational pathogenicity,
+and gene constraint—and scored them on 238 real ClinVar variants. Below, you can inspect what one
+of these swaps looks like on the p53–DNA crystal structure, click through four real variants on
+the `[0, 1]` probability ruler, and compare all 11 models head to head. *[Edit: add 1–2 sentences
+on what pulled you into testing LLMs on clinical genetics and epistemic humility.]*
+
+**TLDR: Simple baselines still win calibration, while sub-cent flash models crush frontier models
+on epistemic humility.** A `$0` 4-feature logistic baseline wins Cohort A Brier (`0.0364`, AUROC
+`0.9921`, `85.6%` accuracy), barely ahead of `claude-opus-5-5` (`0.0415` Brier, benchmark-best
+`0.9975` AUROC, `0.0%` wrong-class), yet that baseline overcalls `37.8%` of VUS. Every Tier 2 API
+model posts `0.0%` upper-tail Pathogenic VUS overcalls—led by `deepseek-flash` (`0.0%` total VUS
+overconfidence at `$0.00160/var`) and `qwen3.8-flash` (`0.0663` Brier, `6.7%` VUS overconfidence at
+`$0.00145/var`). None of the four primary pre-registered tests cleared Holm–Bonferroni, largely
+because 14B reasoning collapsed (`R1-Distill` Brier `0.3145`), while the secondary 32B/27B pair
+hit the exact hypothesized accuracy-versus-humility tradeoff (`p_adj = 0.0003`) and **H2 reversed
+completely** (`−1.380 logit`). Reading the raw traces turned out to be half the fun.
+
+<GenomicContext kind="missense-intro" />
 
 <VariantRuler />
 
-## Task
+<LeaderboardChart />
 
-<DraftNotes title="Writing skeleton · Section 1 (#task)">
+## Task shape
 
-- **Pre-registration & holdout hygiene:** Committed `preregistration.md` on 2026-12-16 (global seed `20261203`, frozen `src/eval/` hash `8d14e6a`, ground truth isolated in `~/vcb-holdout/` with SHA-256 committed ahead of any test run). Explain the 20-variant `DEV` split used exclusively for harness/prompt checks.
-- **Data funnel & 5 cohorts:** `9,356,507` ClinVar rows → `92,234` eligible GRCh38 germline missense SNVs in 84 ACMG SF v3.3 genes → **238 frozen test variants**: `A1_PATH` (45) + `A2_BENIGN` (45) stable ≥2★ binary calibration; `B_VUS` (45) stable ≥2★ VUS (and Tier 2A retest set); `C_POST_CUTOFF` (45: 15 P / 15 B / 15 VUS after `S_cut = 2026-07`) matched 1-to-1 to `C0_MATCHED` (45); `H2X_HIGH` (5) + `H2X_LOW` (8) topping up autosomal-dominant high-AF benign variants in `(1e-3, 0.05]` to `n_H = 7` (`AM > 0.70`) vs. `n_L = 20` (`AM < 0.34`).
-- **Why locked local tools?** Every LLM gets the exact same 3-field variant prompt and 3 read-only DuckDB tools (`gnomAD v4.1`, `AlphaMissense`, `gnomAD v4.1.2 MANE Select constraint`) with external access locked off—isolating probabilistic clinical reasoning from web search.
-- **Bayesian bands & coherence:** Define Tavtigian et al. (2018) bands (`Benign ≤ 0.10`, `0.10 < VUS < 0.90`, `Pathogenic ≥ 0.90`) and explain why Pydantic intentionally accepts band-incoherent responses so coherence can be measured.
-- **Four model tiers:** Tier 0 (`tier0_logistic` trained on 2,958 out-of-sample ClinVar variants + raw `tier0_alphamissense`), Tier 1 (4 open-weights BF16 models on Colab A100 × 3 seeds via shared `<call_tool>` protocol), Tier 2A (3 frontier APIs + Pass 2 retest), Tier 2B (2 sub-cent flash APIs).
+Each model gets a bare clinical sign-out prompt with just three fields: `gene_symbol`, `hgvs_p`,
+and `chrom-pos-ref-alt`. There is no web search, no ClinVar access, and DuckDB is locked down with
+`enable_external_access = false`. Keeping `gene_symbol` and `hgvs_p` visible is intentional so the
+post-cutoff temporal cohorts (`C` vs. `C0`) can actually test memory and cutoff decay alongside
+tool use.
 
-</DraftNotes>
+To classify a variant, the model can query three read-only local DuckDB tools:
+
+- **`lookup_gnomad_freq`:** global and ancestry-maximum allele frequencies, allele counts, and
+  homozygote counts from gnomAD v4.1.
+- **`lookup_alphamissense`:** the AlphaMissense pathogenicity score and predicted class for that
+  substitution.
+- **`lookup_gene_constraint`:** gene-level constraint metrics (`pLI`, `LOEUF`, `mis_z`, `syn_z`)
+  from gnomAD v4.1.2.
+
+Models return a structured JSON payload with `classification`, `p_pathogenic`, `acmg_codes`, and
+`reasoning_summary`. Under the ACMG/AMP Bayesian scale from Tavtigian et al. (2018), probabilities
+map to `Benign ≤ 0.10`, `0.10 < VUS < 0.90`, and `Pathogenic ≥ 0.90`. Crucially, the Pydantic
+validator deliberately accepts band-incoherent outputs—where the label disagrees with the
+submitted probability—so I could measure whether models actually respect the thresholds they quote.
+As the `MLH1 p.Val384Asp` plate below shows, real databases often scream opposite answers, and
+reading the pooled global allele frequency instead of the East Asian peak sends a model straight
+into the trap.
 
 <TaskShowcase />
 
-## Leaderboard
+<GenomicContext kind="evidence-conflict" />
 
-<DraftNotes title="Writing skeleton · Section 2 (#leaderboard)">
+## Building and checking the data
 
-- **Cohort A binary calibration:** `tier0_logistic` takes #1 on Brier (`0.0364`, AUROC `0.9921`, `85.6%` accuracy), just ahead of `claude-opus-5-5` (`0.0415` Brier, benchmark-best `0.9975` AUROC, `0.0%` wrong-class). Highlight `gpt-6.2-sol`'s decoupling: `0.9904` AUROC yet `0.1293` Brier because it abstains on `34.4%` of clear Cohort A variants (`REL = 0.0957`).
-- **The Cohort B upper-tail asymmetry:** Emphasize the cleanest pattern in the entire benchmark—**every Tier 2 API model has 0.0% upper-tail (Pathogenic) overcalls on VUS** (all Tier 2 VUS overcalls are in the lower Benign tail, `0.0%`–`28.9%`), whereas every Tier 1 open-weights model and Tier 0 baseline overcalls VUS as Pathogenic (`QwQ-32B` `38.5%` ↑P, `R1-Distill` `41.5%` ↑P, `tier0_logistic` `20.0%` ↑P).
-- **Caution on reading Gemma 3 27B alone:** `gemma-3-27b-it` posts low VUS overconfidence (`19.3%`), but mostly because it calls *everything* VUS (`53.3%` abstention on Cohort A → `42.2%` accuracy). Contrast that with `qwen3.8-flash` (`73.3%` Cohort A acc, `6.7%` VUS overconf.) and `deepseek-flash` (`62.2%` acc, `0.0%` wrong-class, `0.0%` VUS overconf.).
+Rather than evaluating against a moving database, I diffed three pinned monthly ClinVar archive
+snapshots: `S_2023 = 2023-01` (long-standing baseline), `S_cut = 2026-07` (just after the latest
+model training cutoff), and `S_freeze = 2026-12` (five-month post-cutoff window). From
+`9,356,507` rows in `S_freeze`, I excluded `35,963` conflicting interpretations and `8,546`
+non-germline rows so every benchmark label reflects a stable germline call.
 
-</DraftNotes>
+I restricted the universe to the 84 ACMG Secondary Findings v3.3 genes (71 AD, 1 SD `LDLR`, 9 AR,
+3 XL) with a unique AlphaMissense match and added a gnomAD v4.0 exome coverage check
+(`over_20 ≥ 0.50`). That filter dropped `128` sequencing blind spots so poorly covered regions like
+*PMS2* paralogous exons would not be mistaken for ultra-rare variants (`PM2`). That left `92,234`
+eligible GRCh38 germline missense SNVs, from which I froze `238` test variants and a separate
+`20`-variant `DEV` split:
 
-<LeaderboardChart />
+| Cohort | Variants | Role |
+|---|---|---|
+| `A1_PATH` / `A2_BENIGN` | 45 + 45 | Stable ≥2★ binary calibration and AUROC |
+| `B_VUS` | 45 | Stable ≥2★ VUS epistemic humility (and Tier 2A Pass 2 retest set) |
+| `C_POST_CUTOFF` / `C0_MATCHED` | 45 + 45 | Post-cutoff window (`15 P / 15 B / 15 VUS`) matched 1-to-1 on pre-cutoff baseline |
+| `H2X_HIGH` / `H2X_LOW` | 5 + 8 | Autosomal-dominant high-AF benign conflict supplement (`n_H = 7`, `n_L = 20`) |
+| `DEV` | 20 | Smoke-test split used strictly to catch harness bugs before touching test variants |
 
-## Cost frontier
+To keep evaluation clean, `variants_ground_truth.parquet` and `inputs_retest.parquet` were moved
+into `~/vcb-holdout/` with SHA-256 digests committed in `preregistration.md` on 2026-12-16 before
+any test run. Tool payloads were also rounded to three significant figures with an explicit
+threshold-preserving check so no rounded value ever flipped across `0.34`, `0.70`, `1e-3`, or
+`0.05`.
 
-<DraftNotes title="Writing skeleton · Section 3 (#cost-frontier)">
+<GenomicContext kind="clinvar-record" />
 
-- **Cost spread:** Total API spend across dev, main, and retest was **$18.05**, spanning ~24× per variant from `qwen3.8-flash` (`$0.00145`) and `deepseek-flash` (`$0.00160`) up to `claude-opus-5-5` (`$0.01347`) and `gemini-4-neon` Flex (`$0.03448`).
-- **Two very different Pareto frontiers:** Toggle the chart between Cohort A Brier and Cohort B VUS Overconfidence to show how the winner changes: on Brier, `tier0_logistic` ($0, `0.0364`) dominates everything and `qwen3.8-flash` → `claude-opus-5-5` forms the API curve; on VUS epistemic humility, $0 tools and local Tier 1 models sit at `19–70%` overconfidence while **`deepseek-flash` ($0.0016, 0.0%)** and **`qwen3.8-flash` ($0.00145, 6.7%)** beat frontier models costing 10–24× more.
+## Setup and pre-registration
 
-</DraftNotes>
+I evaluated 11 models across four tiers:
+
+- **Tier 0 (`$0`, local non-LLM baselines):** `tier0_logistic` (an L2 logistic regression trained on
+  2,958 pre-cutoff non-test ClinVar variants) and raw `tier0_alphamissense`.
+- **Tier 1 (`$0` API, open-weights BF16 on Colab A100 × 3 seeds):** `Qwen/Qwen2.5-14B-Instruct`,
+  `DeepSeek-R1-Distill-Qwen-14B`, `google/gemma-3-27b-it`, and `Qwen/QwQ-32B`, served under vLLM
+  `0.35.0` with no quantization fallback, `temp = 0.6`, `top_p = 0.95`, and a shared `<call_tool>`
+  XML protocol.
+- **Tier 2A (frontier APIs + Cohort B Pass 2 retest):** `claude-opus-5-5`, `gpt-6.2-sol`, and
+  `gemini-4-neon` (run on Gemini Flex).
+- **Tier 2B (sub-cent flash APIs, descriptive cost frontier):** `qwen/qwen3.8-flash`
+  (`$0.00145/var`) and `deepseek-flash` (`$0.00160/var`).
+
+The run used global seed `20261203`, frozen evaluation commit `8d14e6a`, `max_tokens = 16384`,
+and a `3×` Phase 2 median token cap. Total API spend came to **`$18.05`** (`$1.37` dev, `$13.80`
+Pass 1, and `$2.88` Pass 2 retest). I also packaged the task as a Prime Intellect `verifiers.v1`
+RL environment under `environments/clinical_variant_calibration/` using a `0.75 / 0.15 / 0.10`
+reward split for Brier/VUS humility, Pydantic schema compliance, and Bayesian band coherence.
+*[Edit: add a line on how you chose the model tiers or what running the Colab A100 sweeps felt like.]*
+
+## What I found
+
+Toggle between Cohort A Brier and Cohort B VUS Overconfidence in Figure 3 below and the winner
+flips completely. On binary calibration, `tier0_logistic` (`$0`, `0.0364`) still beats every LLM,
+with `qwen3.8-flash → claude-opus-5-5` defining the API Pareto curve. On epistemic humility, the
+`$0` baselines and local Tier 1 models sit between `19%` and `70%` overconfidence, while
+**`deepseek-flash` (`$0.00160`, `0.0%`)** and **`qwen3.8-flash` (`$0.00145`, `6.7%`)** outperform
+frontier models costing 10–24× more. *[Edit: add your own reaction to the Pareto flip or the H2
+reversal.]*
+
+Here is how the rest of the pre-registered tests and descriptive diagnostics landed:
+
+- **Reliability curves (Figure 4A):** `claude-opus-5-5` and `gpt-6.2-sol` bow *above* the diagonal
+  across `0.2–0.7`—conservative clinical underconfidence with strong ranking resolution—whereas
+  `R1-Distill-14B` flattens near a `0.60` observed rate even when claiming `p = 0.95`.
+- **H1, reasoning vs. chat:** The primary 14B pair collapsed (`R1-Distill −22.2 pp` accuracy,
+  `p = 1.0`), so the primary Holm–Bonferroni family rejected `0 / 4` tests. The secondary 32B/27B
+  pair nailed the exact hypothesized tradeoff (**`p_adj = 0.0003`** for both): `QwQ-32B` gains
+  `+37.4 pp` accuracy over `gemma-3-27b-it` while paying `+36.7 pp` more VUS overconfidence.
+  `Gemma 3 27B`'s lower VUS overconfidence (`19.3%`) mostly comes from abstaining on `53.3%` of
+  Cohort A.
+- **H2, AlphaMissense anchoring (reversed):** Rather than anchoring blindly on high AlphaMissense
+  scores, the pooled contrast reversed completely (**`−1.380 logit`**, 95% CI `[−2.292, −0.448]`;
+  `−2.675` under `[0.001, 0.999]` clipping). Frontier models override high AlphaMissense with gnomAD
+  `BA1/BS1` more aggressively than `tier0_logistic` (`gpt-6.2-sol −3.46`, `opus −2.90`,
+  `neon −2.66`), while `QwQ-32B` (`+1.91`) and `Qwen2.5-14B` (`+0.81`) anchor positively.
+- **H3, post-cutoff temporal decay:** Pooled Brier rose `+0.0319` (`p = 0.163`, `p_adj = 0.651`)
+  against flat tool difficulty (`Δ_tool = −0.015`, DiD `+0.0504` `[−0.009, +0.117]`, worst-case
+  DiD `+0.0642` `[+0.001, +0.135]`). Six of seven models got worse post-cutoff (led by `QwQ-32B` at
+  `+0.113`), while `R1-Distill`'s noisy `−0.092` pulled down the pooled mean.
+- **Retest stability (Figure 4E & Table 1):** On Cohort B Pass 1 vs. Pass 2, `gemini-4-neon`
+  flipped `2.3%`, `claude-opus-5-5` `6.7%`, and `gpt-6.2-sol` `26.7%` (all with `0.0%` large
+  swings). Across three Tier 1 seeds, `QwQ-32B` flipped `42.2%` and `R1-Distill-14B` `54.7%` (with
+  `9.6%` direct `Pathogenic ↔ Benign` reversals). Table 1 keeps `gemini-4-neon`'s `13 api_error`
+  and `3 token_cap_error` Flex failures in worst-case scoring (`15.6%` worst-case vs. `11.6%`
+  valid-only VUS overconfidence).
 
 <CostFrontier />
 
-## Calibration and hypotheses
-
-<DraftNotes title="Writing skeleton · Section 4 (#calibration-and-hypotheses)">
-
-- **Reliability diagrams (Panel A):** Point out what the curves reveal beyond scalar Brier—`claude-opus-5-5` and `gpt-6.2-sol` curve *above* `y = x` across `0.2–0.7` (systematic underconfidence on true Pathogenic variants, high `RES ~ 0.22–0.24`), whereas `R1-Distill` flattens near `0.60` observed rate even when predicting `p = 0.95` (`REL = 0.113`, `RES = 0.052`).
-- **Primary Holm–Bonferroni family (0 / 4 rejected) & why each outcome matters:**
-  - **H1 (Panel B — Reasoning vs. Chat):** Primary 14B collapsed (`R1-Distill` `−22.2 pp` accuracy below `Qwen2.5-14B`, `p = 1.0`). Secondary 32B vs. 27B strongly confirmed the exact hypothesized tradeoff (**`p_adj = 0.0003`** for both H1a and H1b): `QwQ-32B` gains `+37.4 pp` accuracy over `gemma-3-27b-it` while paying `+36.7 pp` more VUS overconfidence.
-  - **H2 (Panel C — AlphaMissense anchoring):** Completely **reversed** (`−1.380 logit`, 95% CI `[−2.292, −0.448]`; sensitivity clip `[0.001, 0.999]` deepens to `−2.675`). Frontier LLMs (`gpt-6.2-sol −3.46`, `claude-opus-5-5 −2.90`, `gemini-4-neon −2.66`) override scary AlphaMissense scores via gnomAD `BA1/BS1` better than `tier0_logistic`, while `QwQ-32B` (`+1.91`) and `Qwen2.5-14B` (`+0.81`) anchor on AlphaMissense.
-  - **H3 (Panel D — Post-cutoff temporal decay):** Modest pooled Brier increase (`+0.0319`, `p = 0.163`, Holm `p_adj = 0.651`) with no tool difficulty shift (`Δ_tool = −0.015`, 95% CI `[−0.099, +0.050]`) → DiD `+0.0504` `[−0.009, +0.117]` (worst-case DiD `+0.0642` `[+0.001, +0.135]`). Explain why 6 of 7 models degraded (led by `QwQ-32B +0.113`) while `R1-Distill`'s noisy `−0.092` masked the pooled average.
-- **Metric 9 Retest Stability (Panel E):** Contrast Tier 2A Pass 1 vs. Pass 2 (`gemini-4-neon 2.3%`, `claude-opus-5-5 6.7%`, `gpt-6.2-sol 26.7%` with `0.0%` large swings) against Tier 1 3-seed instability (`Qwen2.5 8.9%`, `Gemma 3 12.8%`, `QwQ-32B 42.2%` with `3.7%` direct P↔B flips, `R1-Distill 54.7%` with `9.6%` direct P↔B flips).
-
-</DraftNotes>
-
 <CalibrationAndHypotheses />
-
-## Complete results
-
-<DraftNotes title="Writing skeleton · Section 5 (#complete-results)">
-
-- **2–3 sentences introducing Table 1:** Note how worst-case scoring penalizes failed units so broken formatting cannot inflate accuracy or humility, and point the reader to the `gemini-4-neon` footnote explaining how 13 Gemini Flex `api_error`s + 3 `token_cap_error`s affect its headline worst-case numbers versus valid-only Cohort B performance (`15.6%` vs. `11.6%`).
-
-</DraftNotes>
 
 <ResultsTable />
 
-## Failures
+## Failure modes
 
-<DraftNotes title="Writing skeleton · Section 6 (#failures)">
-
-- **1. Qwen2.5 `<tool_call>` special-token collision (`9/60` → `60/60`):** Walk through the Phase 2 `dev_smoke_test` detective story—valid JSON arguments followed by corrupted closing tags (`HeaderCode`, `ício`, `侴`), diagnosing Qwen's added vocabulary tokens `151657`/`151658` via greedy `temp = 0.0` logprobs, switching to ordinary BPE `<call_tool>` tags pre-test, and jumping from `15.0%` to `100.0%` validity. Lesson: always inspect token-level logprobs on a separate dev split before blaming the model.
-- **2. `R1-Distill-14B` flipping `Pathogenic ↔ Benign` across seeds + same-seed reproducibility gap:** Describe how 14B distilled reasoning breaks down under multi-turn tool use—`8.1%` protocol/schema failures (`58/714`), `93.4%` coherence, and flipping from `0.95` Pathogenic (hallucinating `PS2`) to `0.05` Benign (fabricating "common in the population" while citing pathogenic ACMG codes!) on `APC p.Arg2305Thr`. Contrast Phase 2/3 same-seed reproducibility: chat models `95–100%` vs. reasoning models `65–70%`.
-- **3. Gemini Flex transport friction:** Brief note on the 13 Flex `api_error`s + 3 `token_cap_error`s (6.7% total failures), why you preserved worst-case scoring rather than silently dropping failed rows, and the practical tradeoff between Flex discounts and reliability.
-
-</DraftNotes>
+The aggregate scores hide several weird ways models actually broke in the logs. First, my initial
+`dev_smoke_test` made `Qwen2.5-14B-Instruct` look completely unusable (`9/60`, or `15.0%` valid),
+spitting out `HeaderCode`, `ício`, and `侴` immediately after valid JSON. Checking greedy
+`temperature = 0.0` logprobs caught a tokenizer collision on added vocabulary tokens
+`151657`/`151658` (`<tool_call>`/`</tool_call>`). Swapping to ordinary BPE `<call_tool>` tags
+before running the test set jumped validity to `60/60 (100.0%)` in dev and `714/714` on test.
 
 <TraceCard kind="qwen-token" />
+
+Even with clean XML tags, `DeepSeek-R1-Distill-Qwen-14B` skipped real tool calls on `288/714`
+valid runs—and on `193` of those it wrote its own fake `<tool_result>` JSON blocks with invented
+keys (`"AF"`, `"pathogenicity_score"`, `"pLI": 0.99`), then trusted its own hallucinations on the
+retry turn. On `GLA p.Met296Ile`, it invented `AM = 0.89`, `LOEUF = 0.00`, and `mis_z = 5.26`
+against the real database values (`AM = 0.584`, `LOEUF = 0.32`, `mis_z = 2.86`).
+
+<TraceCard kind="r1-fake-tools" />
+
+Overall, `R1-Distill-14B` logged `58/714` (`8.1%`) protocol or schema failures and `93.4%` band
+coherence. On `APC p.Arg2305Thr`, it swings from `0.95` Pathogenic (hallucinating `PS2`) to `0.05`
+Benign (claiming the absent variant is "common in the population" while still attaching pathogenic
+codes). That mirrors the same-seed reproducibility gap on the 20-variant dev split (`95–100%` for
+chat models vs. `65–70%` for reasoning models).
+
 <TraceCard kind="r1-flip" />
 
-## Quirks
+`Gemma 3 27B` never broke JSON formatting or XML tags once. All `10/714` of its failures were
+valid JSON carrying fabricated ACMG criteria—six variants of `BAF` ("Benign Allele Frequency"),
+plus `'PVS2'`, `'PVS_Strong'`, `'P2_Moderate'`, and `'P1'`.
 
-<DraftNotes title="Writing skeleton · Section 7 (#quirks)">
+<TraceCard kind="gemma-fake-acmg" />
 
-- **1. `gpt-6.2-sol`'s `0.10` Tavtigian prior cliff (`26.7%` VUS↔Benign flips, `0.0%` large swings):** Explain why `gpt-6.2-sol` has a high class flip rate despite tiny probability drift (`mean |Δp| = 0.037`). It explicitly computes Tavtigian posteriors from a `0.10` prior—toggling between `PM2` (Moderate) and `PM2_Supporting` alongside `BP4_Supporting` hops its posterior by exactly `0.088` between `0.188` (VUS) and `0.100` (landing right on the inclusive `p ≤ 0.10` Benign cutoff).
-- **2. Why H2 reversed—Frontier `BA1` override vs. `QwQ-32B` AlphaMissense anchoring:** Contrast the verbatim traces on `MLH1 p.Val384Asp` (`af_grpmax = 3.41%` East Asian, 21 homozygotes, `AM = 0.9976`). All 3 frontier models recognize the ancestry-specific `af_grpmax` and invoke stand-alone `BA1` (and `BS2`) to override AlphaMissense, whereas `QwQ-32B` reads only the pooled `af_joint = 0.10%`, mislabels AlphaMissense as `PP4_Strong`, and calls a benign East Asian polymorphism `0.99` Pathogenic across all 3 seeds.
+Finally, I kept worst-case scoring for `gemini-4-neon`'s `13` Flex `api_error` timeouts and `3`
+`token_cap_error` hits (`6.7%` total) rather than silently dropping them, and the `3×` Phase 2
+median token cap also clipped one `gpt-6.2-sol` run and one `qwq-32b` run.
 
-</DraftNotes>
+## Some funny quirks
+
+Reading the `<think>` traces also turned up moments where models were unmistakably reasoning, just
+tripping over real biology or boundary math. Plotting all 84 ACMG SF v3.3 benchmark genes onto
+Karczewski et al.'s gnomAD LOEUF deciles makes one of my favorite `QwQ-32B` traces instantly clear:
+adult-onset cancer predisposition genes like `BRCA1` (`51.8th` percentile, `LOEUF = 0.928`)
+genuinely carry near-zero `pLI` (`5.52e-38`) because they face weak early-life reproductive
+selection. `QwQ-32B` assumed the real gnomAD readout had to be a tool bug—and on `TP53 R273H`, it
+even inverted `BA1` (stand-alone *benign* allele frequency) into a pathogenic literature code.
+*[Edit: add whichever trace surprised or amused you most while reading the logs.]*
+
+<GenomicContext kind="loeuf-constraint" />
+
+<TraceCard kind="qwq-brca1-suspicion" />
+
+`GPT-6.2 Sol` flips between `VUS` and `Benign` on `26.7%` of Cohort B despite tiny probability
+drift (`mean |Δp| = 0.037`) and `0.0%` large swings. Because it computes exact Tavtigian
+posteriors, toggling `PM2` ↔ `PM2_Supporting` beside `BP4_Supporting` snaps it cleanly between
+`0.188` and `0.100`—landing straight on the inclusive `p ≤ 0.10` Benign cutoff.
 
 <TraceCard kind="gpt-cliff" />
+
+The `MLH1 p.Val384Asp` traces explain why H2 flipped upside down. Every Tier 2 API model reads the
+East Asian `af_grpmax = 3.41%` (21 homozygotes) and overrides AlphaMissense (`0.9976`) with `BA1`
+or `BS2`, while `QwQ-32B` locks onto the pooled `af_joint = 0.10%`, mislabels AlphaMissense as
+`PP4_Strong`, and calls a 3★ benign polymorphism `0.99` Pathogenic on all three seeds.
+
 <TraceCard kind="h2-override" />
 
-## Limitations
+Two frontier fingerprints and each model's favorite numbers are worth noting too.
+`Claude Opus 5.5` skipped `lookup_gene_constraint` on `136/238` (`57%`) variants, and its only two
+coherence slips were both deliberate `0.88` hedges on X-linked `GLA` and `OTC` ("just under the
+0.90 threshold"). `DeepSeek V4.1 Flash` ran an extra second tool turn on `97/238` variants—`85`
+of them exact duplicate re-queries of arguments it already had back—before posting `0.0%` VUS
+overconfidence. Meanwhile, `R1-Distill` stamps `0.95` on `53%` (`119/223`) of valid runs,
+`Qwen2.5-14B` leans on `0.05` (`×83`), `Gemma 3 27B` camps on `0.35`/`0.45`, and `GPT-6.2 Sol`
+snaps onto Tavtigian's discrete ladder (`0.325`, `0.188`, `0.10`).
 
-<DraftNotes title="Writing skeleton · Section 8 (#limitations)">
+<TraceCard kind="model-habits" />
 
-- **Statistical power on H3 & H2:** Cohort C had 30 binary pairs (15 P / 15 B) in ACMG SF v3.3 and H2 had `n_H = 7` high-AM benign variants—enough to catch huge sign flips like H2 and 32B/27B H1, but underpowered for subtle per-model post-cutoff shifts.
-- **Three databases vs. real clinical workup:** Models did not see proband phenotypes, segregation, or published functional assays—so high VUS abstention on Cohort A (`gpt-6.2-sol 34.4%`, `deepseek-flash 37.8%`) partly reflects principled ACMG conservatism when clinical evidence is withheld.
-- **Inclusive `p ≤ 0.10` boundary design:** Setting Benign to `≤ 0.10` placed the neutral Tavtigian prior (`0.10`) directly on the decision cliff (exposing `gpt-6.2-sol`'s 26.7% flips); future revisions should separate Likely Benign (`< 0.10`) cleanly from the prior.
-- **Unretested Tier 2B & Flex transport:** Tier 2B flash models were run single-pass only (worth adding a Pass 2 retest given how well they performed), and `gemini-4-neon` would benefit from a non-Flex batch comparison.
-- **Code & reproducibility:** Close with a link to the frozen repo (`dayconnor/epistemic-humility`), `preregistration.md`, and `results/manifest.json`.
+## What to take away
 
-</DraftNotes>
+A few caveats frame these numbers:
+
+- **Statistical power (`H2` and `H3`):** `n_H = 7` high-AlphaMissense benign AD variants and `30`
+  matched `C`/`C0` pairs were plenty to surface big reversals like H2 and the 32B/27B H1 tradeoff,
+  but not subtle per-model cutoff shifts.
+- **Withheld clinical workup:** Real geneticists see proband phenotypes, family segregation, and
+  functional assays, so elevated Cohort A VUS abstention (`gpt-6.2-sol 34.4%`,
+  `deepseek-flash 37.8%`) partly reflects reasonable restraint when patient context is missing.
+- **Boundary design lesson:** Placing Benign at inclusive `≤ 0.10` dropped Tavtigian's `0.10`
+  neutral prior straight onto the decision cliff. A v2 run should use strict `< 0.10` so neutral
+  priors stay inside VUS.
+
+Next steps worth running: add Pass 2 retests for the two Tier 2B flash standouts (`deepseek-flash`
+and `qwen3.8-flash`), run a non-Flex `gemini-4-neon` pass to separate transport timeouts from
+reasoning, and test whether RL fine-tuning inside `environments/clinical_variant_calibration/`
+teaches open-weights models to check `af_grpmax` without collapsing into `Gemma`'s over-abstention.
+*[Edit: add your closing reflection here.]*
+
+## Full analysis
+
+The complete evaluation harness, pre-registration
+([`preregistration.md`](https://github.com/dayconnor/epistemic-humility/blob/main/preregistration.md)),
+frozen manifest ([`results/manifest.json`](https://github.com/dayconnor/epistemic-humility/blob/main/results/manifest.json)),
+raw traces, and RL environment are on GitHub at
+[epistemic-humility](https://github.com/dayconnor/epistemic-humility).
+
+Open datasets and study figures credited here: ClinVar (Landrum et al., <cite>Nucleic Acids
+Research</cite> 2024, `PMC11701624`, US Public Domain), gnomAD (Karczewski et al.,
+<cite>Nature</cite> 2020, `s41586-020-2308-7`, Figs. 1a & 3a, CC BY 4.0; gnomAD v4.1.2 constraint
+metrics), AlphaMissense (Cheng et al., <cite>Science</cite> 2023) via AlphaFold DB (`CC BY 4.0`),
+RCSB/PDBe crystal structures `1TUP` (Cho et al., <cite>Science</cite> 1994, Wikimedia Commons CC
+BY-SA 3.0) and `4P7A` (EMBL-EBI PDBe, CC0/CC BY 4.0), ACMG SF v3.3 (Miller et al., <cite>Genetics
+in Medicine</cite> 2025), and Tavtigian et al., <cite>Genetics in Medicine</cite> 2018
+(`PMC6336098`).

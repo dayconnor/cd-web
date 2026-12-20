@@ -4,7 +4,7 @@ import { ogHomePng, ogPng, type ProjectOgInput } from "../../lib/og";
 
 const shortTitles: Record<string, string> = {
   "polymarket-calibration": "Polymarket Calibration",
-  "clinical-variant-calibration": "Clinical Variant Calibration",
+  "clinical-variant-calibration": "Clinical Variant Benchmark",
   "garment-search": "Garment Search",
   bioenergetics: "Thyroid and Metabolic Health",
   "power-outages": "Power Outages",
