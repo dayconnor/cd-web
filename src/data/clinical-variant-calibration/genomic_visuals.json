@@ -1,0 +1,1612 @@
+{
+  "tp53_heatmap": {
+    "gene": "TP53",
+    "uniprot": "P04637",
+    "start": 266,
+    "end": 280,
+    "amino_acids": [
+      "A",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "K",
+      "L",
+      "M",
+      "N",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "V",
+      "W",
+      "Y"
+    ],
+    "target": {
+      "pos": 273,
+      "ref": "R",
+      "alt": "H",
+      "label": "R273H",
+      "score": 0.9889
+    },
+    "residues": [
+      {
+        "pos": 266,
+        "wt": "G",
+        "scores": [
+          0.8482,
+          0.9857,
+          0.9976,
+          0.9988,
+          0.9979,
+          null,
+          0.9995,
+          0.9983,
+          0.9995,
+          0.9963,
+          0.9989,
+          0.9992,
+          0.9995,
+          0.9987,
+          0.9986,
+          0.9729,
+          0.9969,
+          0.9956,
+          0.9978,
+          0.9981
+        ]
+      },
+      {
+        "pos": 267,
+        "wt": "R",
+        "scores": [
+          0.9968,
+          0.9269,
+          0.9988,
+          0.9861,
+          0.9982,
+          0.9913,
+          0.928,
+          0.9929,
+          0.9118,
+          0.9887,
+          0.9967,
+          0.9977,
+          0.9992,
+          0.8812,
+          null,
+          0.9972,
+          0.9958,
+          0.9923,
+          0.9682,
+          0.992
+        ]
+      },
+      {
+        "pos": 268,
+        "wt": "N",
+        "scores": [
+          0.2255,
+          0.1827,
+          0.0926,
+          0.3838,
+          0.6464,
+          0.2289,
+          0.1252,
+          0.4467,
+          0.3993,
+          0.4293,
+          0.4677,
+          null,
+          0.9645,
+          0.3103,
+          0.355,
+          0.0787,
+          0.1962,
+          0.3892,
+          0.766,
+          0.2266
+        ]
+      },
+      {
+        "pos": 269,
+        "wt": "S",
+        "scores": [
+          0.1426,
+          0.0938,
+          0.9234,
+          0.9531,
+          0.7539,
+          0.2576,
+          0.7788,
+          0.4663,
+          0.9767,
+          0.4537,
+          0.5609,
+          0.4728,
+          0.9168,
+          0.887,
+          0.9398,
+          null,
+          0.1301,
+          0.3851,
+          0.8497,
+          0.6829
+        ]
+      },
+      {
+        "pos": 270,
+        "wt": "F",
+        "scores": [
+          0.9956,
+          0.9612,
+          0.9998,
+          0.9995,
+          null,
+          0.9987,
+          0.9957,
+          0.9152,
+          0.9994,
+          0.9944,
+          0.9642,
+          0.9991,
+          0.9999,
+          0.9986,
+          0.9978,
+          0.9952,
+          0.9945,
+          0.882,
+          0.9186,
+          0.8656
+        ]
+      },
+      {
+        "pos": 271,
+        "wt": "E",
+        "scores": [
+          0.8063,
+          0.9833,
+          0.7768,
+          null,
+          0.9936,
+          0.8534,
+          0.9738,
+          0.9811,
+          0.9532,
+          0.9679,
+          0.968,
+          0.9324,
+          0.9819,
+          0.7442,
+          0.959,
+          0.8257,
+          0.9497,
+          0.9457,
+          0.9971,
+          0.9894
+        ]
+      },
+      {
+        "pos": 272,
+        "wt": "V",
+        "scores": [
+          0.9028,
+          0.9792,
+          0.9969,
+          0.9937,
+          0.9706,
+          0.8186,
+          0.9991,
+          0.3344,
+          0.9971,
+          0.9653,
+          0.9572,
+          0.989,
+          0.9955,
+          0.9951,
+          0.9939,
+          0.9577,
+          0.9045,
+          null,
+          0.9995,
+          0.9967
+        ]
+      },
+      {
+        "pos": 273,
+        "wt": "R",
+        "scores": [
+          0.9989,
+          0.9945,
+          0.9994,
+          0.9978,
+          0.9994,
+          0.9981,
+          0.9889,
+          0.9983,
+          0.9578,
+          0.9954,
+          0.9995,
+          0.9995,
+          0.9988,
+          0.9917,
+          null,
+          0.9993,
+          0.9991,
+          0.9978,
+          0.9908,
+          0.9985
+        ]
+      },
+      {
+        "pos": 274,
+        "wt": "V",
+        "scores": [
+          0.9908,
+          0.9942,
+          0.9991,
+          0.9984,
+          0.9915,
+          0.989,
+          0.9997,
+          0.0913,
+          0.9991,
+          0.967,
+          0.984,
+          0.9964,
+          0.9903,
+          0.9988,
+          0.9974,
+          0.989,
+          0.9849,
+          null,
+          0.9997,
+          0.9989
+        ]
+      },
+      {
+        "pos": 275,
+        "wt": "C",
+        "scores": [
+          0.9934,
+          null,
+          0.9997,
+          1.0,
+          0.9978,
+          0.9926,
+          0.9996,
+          0.9992,
+          1.0,
+          0.9964,
+          0.9981,
+          0.9995,
+          0.9996,
+          0.9998,
+          0.9995,
+          0.9933,
+          0.9968,
+          0.9958,
+          0.9994,
+          0.9996
+        ]
+      },
+      {
+        "pos": 276,
+        "wt": "A",
+        "scores": [
+          null,
+          0.9743,
+          0.9993,
+          0.9987,
+          0.9806,
+          0.9785,
+          0.9944,
+          0.9955,
+          0.9985,
+          0.9671,
+          0.9931,
+          0.9931,
+          0.9913,
+          0.9881,
+          0.9704,
+          0.6879,
+          0.97,
+          0.9902,
+          0.9977,
+          0.994
+        ]
+      },
+      {
+        "pos": 277,
+        "wt": "C",
+        "scores": [
+          0.9938,
+          null,
+          0.9997,
+          1.0,
+          0.9904,
+          0.9972,
+          0.9994,
+          0.9977,
+          1.0,
+          0.9962,
+          0.9974,
+          0.9989,
+          0.9995,
+          0.9999,
+          0.9996,
+          0.9837,
+          0.9978,
+          0.9933,
+          0.9979,
+          0.9986
+        ]
+      },
+      {
+        "pos": 278,
+        "wt": "P",
+        "scores": [
+          0.9934,
+          0.9992,
+          0.9999,
+          0.9996,
+          0.9999,
+          0.9989,
+          0.9993,
+          0.9994,
+          0.9995,
+          0.9972,
+          0.9997,
+          0.9998,
+          null,
+          0.9996,
+          0.9968,
+          0.9988,
+          0.9974,
+          0.9982,
+          0.9998,
+          0.9998
+        ]
+      },
+      {
+        "pos": 279,
+        "wt": "G",
+        "scores": [
+          0.9586,
+          0.9923,
+          0.9991,
+          0.9986,
+          0.9979,
+          null,
+          0.9996,
+          0.996,
+          0.9992,
+          0.9962,
+          0.9982,
+          0.9986,
+          0.9982,
+          0.9985,
+          0.9973,
+          0.963,
+          0.9901,
+          0.9895,
+          0.9965,
+          0.9979
+        ]
+      },
+      {
+        "pos": 280,
+        "wt": "R",
+        "scores": [
+          0.9997,
+          0.9993,
+          0.9991,
+          0.9966,
+          0.9998,
+          0.9989,
+          0.9973,
+          0.9996,
+          0.9936,
+          0.9988,
+          0.9999,
+          0.9994,
+          0.9992,
+          0.9983,
+          null,
+          0.9997,
+          0.9997,
+          0.9997,
+          0.9946,
+          0.9991
+        ]
+      }
+    ]
+  },
+  "mlh1_heatmap": {
+    "gene": "MLH1",
+    "uniprot": "P40692",
+    "start": 377,
+    "end": 391,
+    "amino_acids": [
+      "A",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "K",
+      "L",
+      "M",
+      "N",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "V",
+      "W",
+      "Y"
+    ],
+    "target": {
+      "pos": 384,
+      "ref": "V",
+      "alt": "D",
+      "label": "V384D",
+      "score": 0.9976
+    },
+    "residues": [
+      {
+        "pos": 377,
+        "wt": "K",
+        "scores": [
+          0.4355,
+          0.7298,
+          0.6968,
+          0.3009,
+          0.878,
+          0.4815,
+          0.3425,
+          0.5302,
+          null,
+          0.5308,
+          0.3914,
+          0.5823,
+          0.6247,
+          0.1841,
+          0.0701,
+          0.5396,
+          0.2579,
+          0.4643,
+          0.7768,
+          0.7318
+        ]
+      },
+      {
+        "pos": 378,
+        "wt": "V",
+        "scores": [
+          0.2452,
+          0.7061,
+          0.4595,
+          0.4263,
+          0.2056,
+          0.2292,
+          0.6092,
+          0.0793,
+          0.4114,
+          0.1916,
+          0.1793,
+          0.3027,
+          0.3331,
+          0.4007,
+          0.3642,
+          0.2858,
+          0.2399,
+          null,
+          0.7813,
+          0.5254
+        ]
+      },
+      {
+        "pos": 379,
+        "wt": "Y",
+        "scores": [
+          0.3461,
+          0.1205,
+          0.4424,
+          0.7058,
+          0.14,
+          0.3708,
+          0.2232,
+          0.494,
+          0.5603,
+          0.3567,
+          0.5732,
+          0.2054,
+          0.4058,
+          0.4598,
+          0.3361,
+          0.1882,
+          0.3827,
+          0.3167,
+          0.4286,
+          null
+        ]
+      },
+      {
+        "pos": 380,
+        "wt": "A",
+        "scores": [
+          null,
+          0.6219,
+          0.5178,
+          0.5397,
+          0.6663,
+          0.1813,
+          0.7006,
+          0.5108,
+          0.7811,
+          0.3768,
+          0.4836,
+          0.431,
+          0.1814,
+          0.5159,
+          0.7015,
+          0.1093,
+          0.1555,
+          0.238,
+          0.9112,
+          0.7642
+        ]
+      },
+      {
+        "pos": 381,
+        "wt": "H",
+        "scores": [
+          0.3223,
+          0.1521,
+          0.4054,
+          0.4741,
+          0.2521,
+          0.339,
+          null,
+          0.4578,
+          0.3375,
+          0.1898,
+          0.5102,
+          0.1153,
+          0.2374,
+          0.1942,
+          0.1478,
+          0.2068,
+          0.3259,
+          0.3362,
+          0.3068,
+          0.0715
+        ]
+      },
+      {
+        "pos": 382,
+        "wt": "Q",
+        "scores": [
+          0.373,
+          0.6044,
+          0.5255,
+          0.124,
+          0.7464,
+          0.4263,
+          0.1776,
+          0.6197,
+          0.1098,
+          0.1899,
+          0.4345,
+          0.3428,
+          0.7581,
+          null,
+          0.1204,
+          0.3945,
+          0.3398,
+          0.4145,
+          0.6019,
+          0.4567
+        ]
+      },
+      {
+        "pos": 383,
+        "wt": "M",
+        "scores": [
+          0.7621,
+          0.8903,
+          0.9742,
+          0.8671,
+          0.5107,
+          0.9185,
+          0.7423,
+          0.692,
+          0.3237,
+          0.1303,
+          null,
+          0.8584,
+          0.9875,
+          0.4987,
+          0.3668,
+          0.8429,
+          0.6,
+          0.2485,
+          0.7527,
+          0.6835
+        ]
+      },
+      {
+        "pos": 384,
+        "wt": "V",
+        "scores": [
+          0.9747,
+          0.9922,
+          0.9976,
+          0.9884,
+          0.9332,
+          0.9643,
+          0.997,
+          0.1571,
+          0.9893,
+          0.8968,
+          0.9133,
+          0.9909,
+          0.9849,
+          0.989,
+          0.9784,
+          0.983,
+          0.9688,
+          null,
+          0.9977,
+          0.9898
+        ]
+      },
+      {
+        "pos": 385,
+        "wt": "R",
+        "scores": [
+          0.9978,
+          0.9459,
+          0.9991,
+          0.9909,
+          0.9977,
+          0.9954,
+          0.9324,
+          0.9948,
+          0.9458,
+          0.9842,
+          0.9976,
+          0.9986,
+          0.9955,
+          0.9452,
+          null,
+          0.9983,
+          0.9984,
+          0.9952,
+          0.9342,
+          0.9903
+        ]
+      },
+      {
+        "pos": 386,
+        "wt": "T",
+        "scores": [
+          0.5597,
+          0.8656,
+          0.9765,
+          0.9423,
+          0.9429,
+          0.8697,
+          0.924,
+          0.6367,
+          0.8083,
+          0.6351,
+          0.3229,
+          0.8232,
+          0.8949,
+          0.8576,
+          0.7595,
+          0.6682,
+          null,
+          0.3762,
+          0.9751,
+          0.9591
+        ]
+      },
+      {
+        "pos": 387,
+        "wt": "D",
+        "scores": [
+          0.8683,
+          0.9728,
+          null,
+          0.9084,
+          0.9892,
+          0.8928,
+          0.9299,
+          0.9734,
+          0.9817,
+          0.9724,
+          0.9908,
+          0.3884,
+          0.9922,
+          0.971,
+          0.9743,
+          0.5204,
+          0.9007,
+          0.9,
+          0.9978,
+          0.9059
+        ]
+      },
+      {
+        "pos": 388,
+        "wt": "S",
+        "scores": [
+          0.0955,
+          0.0833,
+          0.6566,
+          0.7987,
+          0.2476,
+          0.1393,
+          0.4411,
+          0.3034,
+          0.8976,
+          0.2106,
+          0.346,
+          0.258,
+          0.2565,
+          0.7232,
+          0.8215,
+          null,
+          0.1498,
+          0.2584,
+          0.4129,
+          0.2409
+        ]
+      },
+      {
+        "pos": 389,
+        "wt": "R",
+        "scores": [
+          0.5165,
+          0.2249,
+          0.8272,
+          0.4789,
+          0.7927,
+          0.3283,
+          0.1553,
+          0.5688,
+          0.0936,
+          0.3931,
+          0.4132,
+          0.7167,
+          0.9057,
+          0.1142,
+          null,
+          0.5815,
+          0.3434,
+          0.5758,
+          0.2857,
+          0.6202
+        ]
+      },
+      {
+        "pos": 390,
+        "wt": "E",
+        "scores": [
+          0.2475,
+          0.8863,
+          0.1472,
+          null,
+          0.8789,
+          0.3272,
+          0.7355,
+          0.6127,
+          0.4996,
+          0.5049,
+          0.5986,
+          0.4348,
+          0.9528,
+          0.2499,
+          0.6348,
+          0.3104,
+          0.4315,
+          0.3576,
+          0.9595,
+          0.7881
+        ]
+      },
+      {
+        "pos": 391,
+        "wt": "Q",
+        "scores": [
+          0.6571,
+          0.972,
+          0.9369,
+          0.3692,
+          0.9847,
+          0.6174,
+          0.9296,
+          0.9164,
+          0.44,
+          0.6148,
+          0.7486,
+          0.7951,
+          0.6467,
+          null,
+          0.3933,
+          0.7565,
+          0.7113,
+          0.7761,
+          0.9729,
+          0.9635
+        ]
+      }
+    ]
+  },
+  "mlh1_gnomad_ancestry": [
+    {
+      "group": "EAS (East Asian)",
+      "af": 0.0341431,
+      "ac": 1532,
+      "hom": 21,
+      "highlight": true,
+      "isGlobal": false
+    },
+    {
+      "group": "Global (joint)",
+      "af": 0.00101072,
+      "ac": 1631,
+      "hom": 21,
+      "highlight": false,
+      "isGlobal": true
+    },
+    {
+      "group": "Remaining",
+      "af": 0.00115211,
+      "ac": 72,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "MID (Middle Eastern)",
+      "af": 0.000165017,
+      "ac": 1,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "SAS (South Asian)",
+      "af": 0.000153738,
+      "ac": 14,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "AMR (Admixed American)",
+      "af": 8.34028e-05,
+      "ac": 5,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "FIN (Finnish)",
+      "af": 1.56357e-05,
+      "ac": 1,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "NFE (Non-Finnish European)",
+      "af": 5.08493e-06,
+      "ac": 6,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "AFR (African/African Am.)",
+      "af": 0.0,
+      "ac": 0,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    },
+    {
+      "group": "ASJ (Ashkenazi Jewish)",
+      "af": 0.0,
+      "ac": 0,
+      "hom": 0,
+      "highlight": false,
+      "isGlobal": false
+    }
+  ],
+  "acmg_loeuf_genes": [
+    {
+      "gene": "FBN1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.108,
+      "pli": 1.0,
+      "pct": 0.3
+    },
+    {
+      "gene": "NF2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.172,
+      "pli": 1.0,
+      "pct": 1.6
+    },
+    {
+      "gene": "TSC2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.196,
+      "pli": 1.0,
+      "pct": 2.3
+    },
+    {
+      "gene": "BMPR1A",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.199,
+      "pli": 1.0,
+      "pct": 2.4
+    },
+    {
+      "gene": "RB1",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.197,
+      "pli": 1.0,
+      "pct": 2.4
+    },
+    {
+      "gene": "MEN1",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.204,
+      "pli": 1.0,
+      "pct": 2.7
+    },
+    {
+      "gene": "SMAD4",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.208,
+      "pli": 1.0,
+      "pct": 2.8
+    },
+    {
+      "gene": "TSC1",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.234,
+      "pli": 1.0,
+      "pct": 3.8
+    },
+    {
+      "gene": "RET",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.236,
+      "pli": 1.0,
+      "pct": 3.9
+    },
+    {
+      "gene": "WT1",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.237,
+      "pli": 1.0,
+      "pct": 4.0
+    },
+    {
+      "gene": "OTC",
+      "mode": "XL",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 0.256,
+      "pli": 0.99998,
+      "pct": 4.6
+    },
+    {
+      "gene": "COL3A1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.293,
+      "pli": 1.0,
+      "pct": 6.5
+    },
+    {
+      "gene": "ABCD1",
+      "mode": "XL",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 0.297,
+      "pli": 1.0,
+      "pct": 6.7
+    },
+    {
+      "gene": "CALM1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.301,
+      "pli": 0.99933,
+      "pct": 6.9
+    },
+    {
+      "gene": "STK11",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.305,
+      "pli": 1.0,
+      "pct": 7.1
+    },
+    {
+      "gene": "CALM2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.318,
+      "pli": 0.99886,
+      "pct": 7.8
+    },
+    {
+      "gene": "GLA",
+      "mode": "XL",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 0.325,
+      "pli": 0.9998,
+      "pct": 8.1
+    },
+    {
+      "gene": "MAX",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.348,
+      "pli": 0.99885,
+      "pct": 9.4
+    },
+    {
+      "gene": "APC",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.355,
+      "pli": 1.0,
+      "pct": 9.7
+    },
+    {
+      "gene": "ENG",
+      "mode": "AD",
+      "category": "Other",
+      "loeuf": 0.359,
+      "pli": 1.0,
+      "pct": 10.0
+    },
+    {
+      "gene": "SMAD3",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.375,
+      "pli": 0.99997,
+      "pct": 10.9
+    },
+    {
+      "gene": "SCN5A",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.378,
+      "pli": 1.0,
+      "pct": 11.1
+    },
+    {
+      "gene": "MYH11",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.391,
+      "pli": 1.0,
+      "pct": 11.8
+    },
+    {
+      "gene": "LMNA",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.413,
+      "pli": 0.99995,
+      "pct": 13.0
+    },
+    {
+      "gene": "TP53",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.418,
+      "pli": 0.9996,
+      "pct": 13.4
+    },
+    {
+      "gene": "RYR2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.422,
+      "pli": 1.0,
+      "pct": 13.6
+    },
+    {
+      "gene": "FLNC",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.426,
+      "pli": 1.0,
+      "pct": 13.8
+    },
+    {
+      "gene": "DSP",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.458,
+      "pli": 0.98864,
+      "pct": 15.9
+    },
+    {
+      "gene": "KCNH2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.484,
+      "pli": 0.98594,
+      "pct": 17.6
+    },
+    {
+      "gene": "HNF1A",
+      "mode": "AD",
+      "category": "Other",
+      "loeuf": 0.486,
+      "pli": 0.99032,
+      "pct": 17.7
+    },
+    {
+      "gene": "ACTA2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.492,
+      "pli": 0.98725,
+      "pct": 18.1
+    },
+    {
+      "gene": "TTN",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.494,
+      "pli": 3.9841e-115,
+      "pct": 18.1
+    },
+    {
+      "gene": "PRKAG2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.518,
+      "pli": 0.89945,
+      "pct": 19.7
+    },
+    {
+      "gene": "CALM3",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.523,
+      "pli": 0.96255,
+      "pct": 19.9
+    },
+    {
+      "gene": "TGFBR1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.527,
+      "pli": 0.91059,
+      "pct": 20.3
+    },
+    {
+      "gene": "MLH1",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.528,
+      "pli": 0.48248,
+      "pct": 20.4
+    },
+    {
+      "gene": "ACTC1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.536,
+      "pli": 0.94607,
+      "pct": 20.8
+    },
+    {
+      "gene": "BAG3",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.541,
+      "pli": 0.9134,
+      "pct": 21.1
+    },
+    {
+      "gene": "TGFBR2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.545,
+      "pli": 0.84689,
+      "pct": 21.4
+    },
+    {
+      "gene": "APOB",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.557,
+      "pli": 1.7977e-14,
+      "pct": 22.4
+    },
+    {
+      "gene": "ACVRL1",
+      "mode": "AD",
+      "category": "Other",
+      "loeuf": 0.56,
+      "pli": 0.66833,
+      "pct": 22.6
+    },
+    {
+      "gene": "RBM20",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.585,
+      "pli": 0.0002489,
+      "pct": 24.4
+    },
+    {
+      "gene": "MSH2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.593,
+      "pli": 0.00029536,
+      "pct": 24.9
+    },
+    {
+      "gene": "PTEN",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.597,
+      "pli": 0.33816,
+      "pct": 25.3
+    },
+    {
+      "gene": "SDHD",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.632,
+      "pli": 0.78914,
+      "pct": 27.9
+    },
+    {
+      "gene": "RYR1",
+      "mode": "AD",
+      "category": "Other",
+      "loeuf": 0.641,
+      "pli": 8.6582e-57,
+      "pct": 28.5
+    },
+    {
+      "gene": "MYH7",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.662,
+      "pli": 6.6432e-21,
+      "pct": 30.0
+    },
+    {
+      "gene": "CACNA1S",
+      "mode": "AD",
+      "category": "Other",
+      "loeuf": 0.704,
+      "pli": 3.3964e-23,
+      "pct": 32.9
+    },
+    {
+      "gene": "TNNT2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.725,
+      "pli": 1.3541e-05,
+      "pct": 34.4
+    },
+    {
+      "gene": "DSC2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.735,
+      "pli": 3.3744e-09,
+      "pct": 35.2
+    },
+    {
+      "gene": "SDHB",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.761,
+      "pli": 0.0013694,
+      "pct": 37.2
+    },
+    {
+      "gene": "DSG2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.763,
+      "pli": 1.3271e-08,
+      "pct": 37.4
+    },
+    {
+      "gene": "TPM1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.786,
+      "pli": 0.00016848,
+      "pct": 39.2
+    },
+    {
+      "gene": "MYBPC3",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.795,
+      "pli": 4.9716e-24,
+      "pct": 39.9
+    },
+    {
+      "gene": "SDHC",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.807,
+      "pli": 0.051979,
+      "pct": 40.9
+    },
+    {
+      "gene": "DES",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.821,
+      "pli": 3.4693e-07,
+      "pct": 42.3
+    },
+    {
+      "gene": "BRCA2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.824,
+      "pli": 3.3179e-49,
+      "pct": 42.6
+    },
+    {
+      "gene": "MYL3",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.853,
+      "pli": 0.028621,
+      "pct": 45.1
+    },
+    {
+      "gene": "MSH6",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.855,
+      "pli": 1.7204e-20,
+      "pct": 45.2
+    },
+    {
+      "gene": "KCNQ1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.859,
+      "pli": 1.9272e-11,
+      "pct": 45.7
+    },
+    {
+      "gene": "TNNC1",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 0.866,
+      "pli": 0.040106,
+      "pct": 46.3
+    },
+    {
+      "gene": "VHL",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.885,
+      "pli": 0.032546,
+      "pct": 48.0
+    },
+    {
+      "gene": "PALB2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.918,
+      "pli": 1.9451e-21,
+      "pct": 50.9
+    },
+    {
+      "gene": "BRCA1",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.928,
+      "pli": 5.5171e-38,
+      "pct": 51.8
+    },
+    {
+      "gene": "PMS2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 0.937,
+      "pli": 2.7618e-18,
+      "pct": 52.6
+    },
+    {
+      "gene": "CYP27A1",
+      "mode": "AR",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 1.011,
+      "pli": 5.9174e-13,
+      "pct": 59.7
+    },
+    {
+      "gene": "GAA",
+      "mode": "AR",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 1.011,
+      "pli": 1.7196e-25,
+      "pct": 59.7
+    },
+    {
+      "gene": "TNNI3",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 1.033,
+      "pli": 1.8353e-06,
+      "pct": 61.7
+    },
+    {
+      "gene": "TTR",
+      "mode": "AD",
+      "category": "Other",
+      "loeuf": 1.05,
+      "pli": 0.024547,
+      "pct": 63.3
+    },
+    {
+      "gene": "RPE65",
+      "mode": "AR",
+      "category": "Other",
+      "loeuf": 1.053,
+      "pli": 3.6304e-17,
+      "pct": 63.6
+    },
+    {
+      "gene": "PKP2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 1.063,
+      "pli": 4.7489e-22,
+      "pct": 64.6
+    },
+    {
+      "gene": "MUTYH",
+      "mode": "AR",
+      "category": "Cancer",
+      "loeuf": 1.081,
+      "pli": 1.5924e-19,
+      "pct": 66.3
+    },
+    {
+      "gene": "ATP7B",
+      "mode": "AR",
+      "category": "Other",
+      "loeuf": 1.111,
+      "pli": 8.1652e-37,
+      "pct": 69.0
+    },
+    {
+      "gene": "LDLR",
+      "mode": "SD",
+      "category": "Cardiovascular",
+      "loeuf": 1.122,
+      "pli": 1.2541e-32,
+      "pct": 69.8
+    },
+    {
+      "gene": "PCSK9",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 1.144,
+      "pli": 2.7652e-18,
+      "pct": 71.8
+    },
+    {
+      "gene": "HFE",
+      "mode": "AR",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 1.161,
+      "pli": 1.7623e-11,
+      "pct": 72.9
+    },
+    {
+      "gene": "TMEM43",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 1.163,
+      "pli": 1.7337e-14,
+      "pct": 73.1
+    },
+    {
+      "gene": "BTD",
+      "mode": "AR",
+      "category": "Inborn Errors of Metabolism",
+      "loeuf": 1.169,
+      "pli": 0.00036639,
+      "pct": 73.6
+    },
+    {
+      "gene": "MYL2",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 1.213,
+      "pli": 3.018e-06,
+      "pct": 76.6
+    },
+    {
+      "gene": "TRDN",
+      "mode": "AR",
+      "category": "Cardiovascular",
+      "loeuf": 1.226,
+      "pli": 5.2821e-59,
+      "pct": 77.4
+    },
+    {
+      "gene": "PLN",
+      "mode": "AD",
+      "category": "Cardiovascular",
+      "loeuf": 1.228,
+      "pli": 0.48264,
+      "pct": 77.6
+    },
+    {
+      "gene": "CASQ2",
+      "mode": "AR",
+      "category": "Cardiovascular",
+      "loeuf": 1.336,
+      "pli": 5.5246e-18,
+      "pct": 83.9
+    },
+    {
+      "gene": "TMEM127",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 1.502,
+      "pli": 3.7338e-08,
+      "pct": 89.9
+    },
+    {
+      "gene": "SDHAF2",
+      "mode": "AD",
+      "category": "Cancer",
+      "loeuf": 1.632,
+      "pli": 1.2716e-08,
+      "pct": 92.8
+    }
+  ]
+}

@@ -404,3 +404,55 @@ export function loadCuratedCases(): CuratedBundle {
   const raw = fs.readFileSync(path.join(DATA_DIR, "curated_cases.json"), "utf8");
   return JSON.parse(raw) as CuratedBundle;
 }
+
+export interface HeatmapResidue {
+  pos: number;
+  wt: string;
+  scores: (number | null)[];
+}
+
+export interface HeatmapData {
+  gene: string;
+  uniprot: string;
+  start: number;
+  end: number;
+  amino_acids: string[];
+  target: {
+    pos: number;
+    ref: string;
+    alt: string;
+    label: string;
+    score: number;
+  };
+  residues: HeatmapResidue[];
+}
+
+export interface AncestryBar {
+  group: string;
+  af: number;
+  ac: number;
+  hom: number;
+  highlight: boolean;
+  isGlobal: boolean;
+}
+
+export interface AcmgLoeufGene {
+  gene: string;
+  mode: string;
+  category: string;
+  loeuf: number;
+  pli: number | null;
+  pct: number;
+}
+
+export interface GenomicVisualsBundle {
+  tp53_heatmap: HeatmapData;
+  mlh1_heatmap: HeatmapData;
+  mlh1_gnomad_ancestry: AncestryBar[];
+  acmg_loeuf_genes: AcmgLoeufGene[];
+}
+
+export function loadGenomicVisuals(): GenomicVisualsBundle {
+  const raw = fs.readFileSync(path.join(DATA_DIR, "genomic_visuals.json"), "utf8");
+  return JSON.parse(raw) as GenomicVisualsBundle;
+}

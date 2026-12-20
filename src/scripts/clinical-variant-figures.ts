@@ -8,23 +8,47 @@ import type {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-const TIER_STYLE: Record<
-  TierId,
-  { label: string; color: string; shape: "square" | "triangle" | "circle" | "diamond" }
-> = {
-  tier0: { label: "Tier 0 · Local baseline", color: "var(--chart-s2)", shape: "square" },
-  tier1: { label: "Tier 1 · Open-weights (3 seeds)", color: "var(--chart-s3)", shape: "triangle" },
-  tier2a: { label: "Tier 2A · Frontier API", color: "var(--chart-s0)", shape: "circle" },
-  tier2b: { label: "Tier 2B · Low-cost API", color: "var(--chart-s4)", shape: "diamond" },
+type MarkerShape = "square" | "triangle" | "circle" | "diamond";
+type LabId = "anthropic" | "openai" | "google" | "deepseek" | "qwen" | "baseline";
+
+const LAB_META: Record<LabId, { label: string; color: string }> = {
+  anthropic: { label: "Anthropic (Claude)", color: "var(--lab-anthropic)" },
+  openai: { label: "OpenAI (GPT)", color: "var(--lab-openai)" },
+  google: { label: "Google (Gemini / Gemma)", color: "var(--lab-google)" },
+  deepseek: { label: "DeepSeek", color: "var(--lab-deepseek)" },
+  qwen: { label: "Alibaba (Qwen / QwQ)", color: "var(--lab-qwen)" },
+  baseline: { label: "Tier 0 Baselines", color: "var(--lab-baseline)" },
 };
 
-const SERIES_COLORS = [
-  "var(--chart-s0)",
-  "var(--chart-s1)",
-  "var(--chart-s2)",
-  "var(--chart-s3)",
-  "var(--chart-s4)",
-];
+const MODEL_LAB: Record<string, LabId> = {
+  "claude-opus-5-5": "anthropic",
+  "gpt-6.2-sol": "openai",
+  "gemini-4-neon": "google",
+  "google/gemma-3-27b-it": "google",
+  "deepseek-flash": "deepseek",
+  "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B": "deepseek",
+  "qwen/qwen3.8-flash": "qwen",
+  "Qwen/QwQ-32B": "qwen",
+  "Qwen/Qwen2.5-14B-Instruct": "qwen",
+  tier0_logistic: "baseline",
+  tier0_alphamissense: "baseline",
+};
+
+const TIER_SHAPE: Record<TierId, { label: string; shape: MarkerShape }> = {
+  tier0: { label: "Tier 0 · Local baseline", shape: "square" },
+  tier1: { label: "Tier 1 · Open-weights (3 seeds)", shape: "triangle" },
+  tier2a: { label: "Tier 2A · Frontier API", shape: "circle" },
+  tier2b: { label: "Tier 2B · Low-cost API", shape: "diamond" },
+};
+
+function modelColor(modelId: string): string {
+  const lab = MODEL_LAB[modelId] ?? "baseline";
+  return LAB_META[lab].color;
+}
+
+function modelShape(tier: TierId): MarkerShape {
+  return TIER_SHAPE[tier]?.shape ?? "circle";
+}
 
 const MODEL_SHORT: Record<string, string> = {
   tier0_logistic: "Logistic baseline",
@@ -73,14 +97,14 @@ function svgText(
 }
 
 function drawShape(
-  shape: "square" | "triangle" | "circle" | "diamond",
+  shape: MarkerShape,
   cx: number,
   cy: number,
   r: number,
   color: string,
   hollow = false,
 ): SVGElement {
-  const fill = hollow ? "var(--chart-bg)" : color;
+  const fill = hollow ? "var(--ground)" : color;
   const sw = hollow ? 1.8 : 1.1;
   if (shape === "circle") {
     return svgEl("circle", { cx, cy, r, fill, stroke: color, "stroke-width": sw });
@@ -208,7 +232,6 @@ function attachHitRect(
   parent.appendChild(hit);
 }
 
-/** Wilson 95% score interval for binomial observed_rate with count n */
 function wilsonCI(p: number, n: number, z = 1.95996): [number, number] {
   if (n <= 0) return [0, 1];
   const denom = 1 + (z * z) / n;
@@ -227,6 +250,16 @@ function fmtUsdPerVar(v: number): string {
   return `$${v.toFixed(4)}`;
 }
 
+function renderLabLegend(): string {
+  const labs: LabId[] = ["anthropic", "openai", "google", "deepseek", "qwen", "baseline"];
+  return labs
+    .map(
+      (id) =>
+        `<span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:${LAB_META[id].color}"></span>${LAB_META[id].label}</span>`,
+    )
+    .join("");
+}
+
 // ===========================================================================
 // FIGURE 1: INTERACTIVE VARIANT PROBABILITY RULER
 // ===========================================================================
@@ -243,8 +276,7 @@ function initVariantRuler(curated: CuratedBundle) {
 
   const allModels = curated.ruler_cases[0].models.map((m) => m.model_id);
   const activeModels = new Set<string>(allModels);
-  let activeCaseId = curated.ruler_cases[1]?.id ?? curated.ruler_cases[0].id; // Start on H2 Conflict or Case 1? Start on Case 1!
-  activeCaseId = curated.ruler_cases[0].id;
+  let activeCaseId = curated.ruler_cases[0].id;
   let activePreset = "all";
   let pinnedRunKey: string | null = null;
 
@@ -284,7 +316,7 @@ function initVariantRuler(curated: CuratedBundle) {
 
     const gVal = g.found
       ? `af_grpmax = ${g.af_grpmax} (${g.grpmax_group})`
-      : `{"found": false} (absent)`;
+      : `absent (found: false)`;
     const gSub = g.found
       ? `af_joint ${g.af_joint} · AC ${g.ac_joint} / AN ${Number(g.an_joint).toLocaleString("en-US")} · hom ${g.nhomalt_joint}`
       : `Covered in gnomAD v4.0 (over_20 ≥ 0.50); zero alleles observed`;
@@ -325,17 +357,17 @@ function initVariantRuler(curated: CuratedBundle) {
       <p class="vcb-case-story">${esc(c.story)}</p>
       <div class="vcb-tool-strip">
         <div class="vcb-tool-box">
-          <span class="vcb-tool-box__name">lookup_gnomad_freq</span>
+          <span class="vcb-tool-box__name">gnomAD v4.1</span>
           <div class="vcb-tool-box__val">${esc(gVal)}</div>
           <span class="vcb-tool-box__sub">${esc(gSub)}</span>
         </div>
         <div class="vcb-tool-box">
-          <span class="vcb-tool-box__name">lookup_alphamissense</span>
+          <span class="vcb-tool-box__name">AlphaMissense</span>
           <div class="vcb-tool-box__val">${esc(amVal)}</div>
           <span class="vcb-tool-box__sub">${esc(amSub)}</span>
         </div>
         <div class="vcb-tool-box">
-          <span class="vcb-tool-box__name">lookup_gene_constraint</span>
+          <span class="vcb-tool-box__name">Gene Constraint</span>
           <div class="vcb-tool-box__val">${esc(gcVal)}</div>
           <span class="vcb-tool-box__sub">${esc(gcSub)}</span>
         </div>
@@ -352,7 +384,7 @@ function initVariantRuler(curated: CuratedBundle) {
       inspectorHost.innerHTML = `
         <div class="vcb-inspector__head">
           <span>${esc(modelLabel)} · ${esc(passLabel)}</span>
-          <span style="color:var(--chart-s1)">FAILED (${esc(run.failure_type ?? "error")})</span>
+          <span style="color:var(--chart-alert)">FAILED (${esc(run.failure_type ?? "error")})</span>
         </div>
         <div>No valid classification returned for this run.</div>
       `;
@@ -384,16 +416,16 @@ function initVariantRuler(curated: CuratedBundle) {
 
     renderToolSummary(currentCase);
 
-    // Model filter chips
+    // Model toggle chips (colored by creator lab)
     chipHost.innerHTML = "";
     for (const m of currentCase.models) {
       const on = activeModels.has(m.model_id);
-      const st = TIER_STYLE[m.tier];
+      const col = modelColor(m.model_id);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `vcb-chip${on ? " is-active" : ""}`;
       btn.setAttribute("aria-pressed", String(on));
-      btn.innerHTML = `<span class="vcb-chip__dot" style="background:${st.color};opacity:${on ? 1 : 0.35}"></span><span>${esc(m.short_label)}</span>`;
+      btn.innerHTML = `<span class="vcb-chip__dot" style="background:${col};opacity:${on ? 1 : 0.3}"></span><span>${esc(m.short_label)}</span>`;
       btn.addEventListener("click", () => {
         if (activeModels.has(m.model_id)) {
           if (activeModels.size > 1) activeModels.delete(m.model_id);
@@ -406,7 +438,6 @@ function initVariantRuler(curated: CuratedBundle) {
       chipHost.appendChild(btn);
     }
 
-    // Build [0, 1] probability ruler SVG
     const visibleModels = currentCase.models.filter((m) => activeModels.has(m.model_id));
     const W = 740;
     const padL = 148;
@@ -421,13 +452,11 @@ function initVariantRuler(curated: CuratedBundle) {
     chartHost.innerHTML = "";
     const tip = createTooltip(chartHost);
 
-    // Subtle inline legend
     const leg = document.createElement("div");
     leg.className = "vcb-legend";
     leg.innerHTML = `
-      <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--surface-strong);border:1px dashed var(--accent)"></span>ACMG VUS band (0.10–0.90)</span>
-      <span class="vcb-legend-item"><span class="vcb-chip__dot" style="background:var(--chart-s3)"></span>Tier 1: 3 seeds + spread</span>
-      ${currentCase.cohort === "B_VUS" ? `<span class="vcb-legend-item"><span class="vcb-chip__dot" style="background:var(--chart-bg);border:1.8px solid var(--chart-s0)"></span>Tier 2A hollow ring: Pass 2 retest</span>` : ""}
+      ${renderLabLegend()}
+      ${currentCase.cohort === "B_VUS" ? `<span class="vcb-legend-item"><span class="vcb-chip__dot" style="background:var(--ground);border:1.8px solid var(--ink-soft)"></span>Hollow ring: Pass 2 retest</span>` : ""}
     `;
     chartHost.appendChild(leg);
 
@@ -448,15 +477,14 @@ function initVariantRuler(curated: CuratedBundle) {
       }),
     );
 
-    // Band header labels
     svg.appendChild(
       svgText("Benign", {
         x: xOf(0.05),
         y: 15,
         "text-anchor": "middle",
         fill: "var(--chart-s2)",
-        "font-family": "var(--mono)",
-        "font-size": 10,
+        "font-family": "var(--serif)",
+        "font-size": 11.2,
       }),
     );
     svg.appendChild(
@@ -464,10 +492,9 @@ function initVariantRuler(curated: CuratedBundle) {
         x: xOf(0.5),
         y: 15,
         "text-anchor": "middle",
-        fill: "var(--accent)",
+        fill: "var(--ink-faint)",
         "font-family": "var(--serif)",
-        "font-style": "italic",
-        "font-size": 11.5,
+        "font-size": 11.2,
       }),
     );
     svg.appendChild(
@@ -475,13 +502,12 @@ function initVariantRuler(curated: CuratedBundle) {
         x: xOf(0.95),
         y: 15,
         "text-anchor": "middle",
-        fill: "var(--chart-s1)",
-        "font-family": "var(--mono)",
-        "font-size": 10,
+        fill: "var(--chart-alert)",
+        "font-family": "var(--serif)",
+        "font-size": 11.2,
       }),
     );
 
-    // Gridlines and 0.10 / 0.90 threshold rules
     const ticks = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0];
     for (const t of ticks) {
       const x = xOf(t);
@@ -492,9 +518,9 @@ function initVariantRuler(curated: CuratedBundle) {
           y1: padT - 8,
           x2: x,
           y2: H - padB + 4,
-          stroke: isThresh ? "var(--chart-ref)" : "var(--chart-grid)",
-          "stroke-width": isThresh ? 1.2 : 0.8,
-          "stroke-dasharray": isThresh ? "4 3" : "",
+          stroke: isThresh ? "var(--rule-strong)" : "var(--chart-grid)",
+          "stroke-width": isThresh ? 1.15 : 0.75,
+          "stroke-dasharray": isThresh ? "3 3" : "",
         }),
       );
       svg.appendChild(
@@ -502,14 +528,14 @@ function initVariantRuler(curated: CuratedBundle) {
           x,
           y: H - 12,
           "text-anchor": "middle",
-          fill: isThresh ? "var(--accent)" : "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10.5,
+          fill: isThresh ? "var(--ink-soft)" : "var(--chart-axis)",
+          "font-family": "var(--serif)",
+          "font-size": 11.5,
         }),
       );
     }
 
-    // Ground truth reference band cue on top axis
+    // Ground truth top bar indicator
     if (currentCase.clinvar_label === "Pathogenic") {
       svg.appendChild(
         svgEl("line", {
@@ -517,7 +543,7 @@ function initVariantRuler(curated: CuratedBundle) {
           y1: padT - 8,
           x2: xOf(1.0),
           y2: padT - 8,
-          stroke: "var(--chart-s1)",
+          stroke: "var(--chart-alert)",
           "stroke-width": 2.5,
         }),
       );
@@ -553,9 +579,9 @@ function initVariantRuler(curated: CuratedBundle) {
 
     visibleModels.forEach((m, idx) => {
       const cy = padT + idx * rowH + rowH / 2;
-      const st = TIER_STYLE[m.tier];
+      const col = modelColor(m.model_id);
+      const shape = modelShape(m.tier);
 
-      // Subtle alternating stripe
       if (idx % 2 === 1) {
         svg.appendChild(
           svgEl("rect", {
@@ -568,7 +594,6 @@ function initVariantRuler(curated: CuratedBundle) {
         );
       }
 
-      // Row baseline
       svg.appendChild(
         svgEl("line", {
           x1: padL,
@@ -580,22 +605,21 @@ function initVariantRuler(curated: CuratedBundle) {
         }),
       );
 
-      // Model label on left
       svg.appendChild(
         svgText(m.short_label, {
           x: padL - 10,
           y: cy + 4,
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
-          "font-family": "var(--sans)",
-          "font-size": 11.5,
+          "font-family": "var(--serif)",
+          "font-size": 12.2,
         }),
       );
 
       const validRuns = m.runs.filter((r) => r.valid && r.p_pathogenic !== null);
       const validPs = validRuns.map((r) => r.p_pathogenic!);
+      const hasFailedRun = m.runs.some((r) => !r.valid || r.p_pathogenic === null);
 
-      // Connect range span for multi-run models (Tier 1 seeds or Tier 2A pass1+pass2)
       if (validPs.length >= 2) {
         const minP = Math.min(...validPs);
         const maxP = Math.max(...validPs);
@@ -605,16 +629,13 @@ function initVariantRuler(curated: CuratedBundle) {
             y1: cy,
             x2: xOf(maxP),
             y2: cy,
-            stroke: st.color,
+            stroke: col,
             "stroke-width": 2.2,
             "stroke-opacity": 0.55,
           }),
         );
       }
 
-      const hasFailedRun = m.runs.some((r) => !r.valid || r.p_pathogenic === null);
-
-      // Plot each run
       m.runs.forEach((r, rIdx) => {
         const passLabel =
           r.pass_name === "pass1"
@@ -632,9 +653,8 @@ function initVariantRuler(curated: CuratedBundle) {
         }
 
         if (!r.valid || r.p_pathogenic === null) {
-          // Dedicated fail marker slot to the left of the numeric readout
           const fx = W - padR + 10;
-          const g = svgEl("g", { stroke: "var(--chart-s1)", "stroke-width": 1.6 });
+          const g = svgEl("g", { stroke: "var(--chart-alert)", "stroke-width": 1.6 });
           g.append(
             svgEl("line", { x1: fx - 3.2, y1: cy - 3.2, x2: fx + 3.2, y2: cy + 3.2 }),
             svgEl("line", { x1: fx - 3.2, y1: cy + 3.2, x2: fx + 3.2, y2: cy - 3.2 }),
@@ -656,14 +676,13 @@ function initVariantRuler(curated: CuratedBundle) {
         }
 
         const isRetest = r.pass_name === "pass2_retest";
-        // Slight vertical jitter for overlapping Tier 1 seed dots
         const jitterY =
           m.tier === "tier1" && m.runs.length === 3 ? (rIdx - 1) * 3.2 : 0;
         const cx = xOf(r.p_pathogenic);
         const py = cy + jitterY;
         const radius = isRetest ? 5.2 : m.tier === "tier1" ? 4.3 : 5.0;
 
-        svg.appendChild(drawShape(st.shape, cx, py, radius, st.color, isRetest));
+        svg.appendChild(drawShape(shape, cx, py, radius, col, isRetest));
 
         const html = `
           <div class="vcb-tip__title">${esc(m.short_label)} · ${esc(passLabel)}</div>
@@ -677,7 +696,6 @@ function initVariantRuler(curated: CuratedBundle) {
         });
       });
 
-      // Right-hand summary readout (shifted right when row has a failed-seed ×)
       const readout =
         validPs.length === 0
           ? "fail"
@@ -692,8 +710,8 @@ function initVariantRuler(curated: CuratedBundle) {
           x: W - padR + (hasFailedRun ? 22 : 10),
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
-          "font-family": "var(--mono)",
-          "font-size": 10.5,
+          "font-family": "var(--serif)",
+          "font-size": 11.5,
         }),
       );
     });
@@ -767,29 +785,23 @@ function initLeaderboardChart(results: BenchmarkResults) {
     chartHost.innerHTML = "";
     const tip = createTooltip(chartHost);
 
-    // Legend
     const leg = document.createElement("div");
     leg.className = "vcb-legend";
     if (metric === "vus") {
       leg.innerHTML = `
-        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s1)"></span>Upper tail (Pathogenic, p ≥ 0.90)</span>
+        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-alert)"></span>Upper tail (Pathogenic, p ≥ 0.90)</span>
         <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s0)"></span>Lower tail (Benign, p ≤ 0.10)</span>
-        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s3)"></span>Band-incoherent non-VUS</span>
+        <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s1)"></span>Band-incoherent non-VUS</span>
         ${vusEstimator === "worst_case" ? `<span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--ash)"></span>Failed unit penalty</span>` : ""}
       `;
     } else {
-      leg.innerHTML = (["tier0", "tier2a", "tier2b", "tier1"] as TierId[])
-        .map(
-          (t) =>
-            `<span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:${TIER_STYLE[t].color}"></span>${TIER_STYLE[t].label}</span>`,
-        )
-        .join("");
+      leg.innerHTML = renderLabLegend();
     }
     chartHost.appendChild(leg);
 
     const W = 740;
     const padL = 152;
-    const padR = 112;
+    const padR = 116;
     const padT = 18;
     const padB = 30;
     const rowH = 30;
@@ -826,7 +838,7 @@ function initLeaderboardChart(results: BenchmarkResults) {
           y1: padT - 4,
           x2: x,
           y2: H - padB + 4,
-          stroke: isChance ? "var(--chart-ref)" : "var(--chart-grid)",
+          stroke: isChance ? "var(--rule-strong)" : "var(--chart-grid)",
           "stroke-width": isChance ? 1.1 : 0.75,
           "stroke-dasharray": isChance ? "4 3" : "",
         }),
@@ -838,9 +850,9 @@ function initLeaderboardChart(results: BenchmarkResults) {
           x,
           y: H - 10,
           "text-anchor": "middle",
-          fill: isChance ? "var(--accent)" : "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          fill: isChance ? "var(--ink-soft)" : "var(--chart-axis)",
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
     }
@@ -850,9 +862,9 @@ function initLeaderboardChart(results: BenchmarkResults) {
         svgText("0.25 (coin flip)", {
           x: xOf(0.25) + 4,
           y: padT + 6,
-          fill: "var(--accent)",
-          "font-family": "var(--mono)",
-          "font-size": 9.5,
+          fill: "var(--ink-faint)",
+          "font-family": "var(--serif)",
+          "font-size": 10.8,
         }),
       );
     }
@@ -860,9 +872,9 @@ function initLeaderboardChart(results: BenchmarkResults) {
     sorted.forEach((e, idx) => {
       const y = padT + idx * rowH;
       const cy = y + rowH / 2;
-      const barH = 14;
+      const barH = 13;
       const barY = cy - barH / 2;
-      const st = TIER_STYLE[e.tier];
+      const col = modelColor(e.model_id);
 
       if (idx % 2 === 1) {
         svg.appendChild(
@@ -882,8 +894,8 @@ function initLeaderboardChart(results: BenchmarkResults) {
           y: cy + 4,
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
-          "font-family": "var(--sans)",
-          "font-size": 11.5,
+          "font-family": "var(--serif)",
+          "font-size": 12.2,
         }),
       );
 
@@ -907,7 +919,7 @@ function initLeaderboardChart(results: BenchmarkResults) {
               y: barY,
               width: Math.max(1.5, w),
               height: barH,
-              fill: "var(--chart-s1)",
+              fill: "var(--chart-alert)",
               rx: 1,
             }),
           );
@@ -935,7 +947,7 @@ function initLeaderboardChart(results: BenchmarkResults) {
               y: barY,
               width: Math.max(1.5, w),
               height: barH,
-              fill: "var(--chart-s3)",
+              fill: "var(--chart-s1)",
               rx: 1,
             }),
           );
@@ -971,8 +983,8 @@ function initLeaderboardChart(results: BenchmarkResults) {
             y: barY,
             width: w,
             height: barH,
-            fill: st.color,
-            "fill-opacity": 0.88,
+            fill: col,
+            "fill-opacity": 0.9,
             rx: 1,
           }),
         );
@@ -996,7 +1008,6 @@ function initLeaderboardChart(results: BenchmarkResults) {
         } else {
           const ci = e.binary_a.auroc_ci_95;
           endLabel = `${val.toFixed(4)}`;
-          // Subtle 95% CI whisker on AUROC
           svg.appendChild(
             svgEl("line", {
               x1: xOf(ci[0]),
@@ -1021,8 +1032,8 @@ function initLeaderboardChart(results: BenchmarkResults) {
           x: endX + 7,
           y: cy + 3.8,
           fill: "var(--chart-label-sec)",
-          "font-family": "var(--mono)",
-          "font-size": 10.5,
+          "font-family": "var(--serif)",
+          "font-size": 11.5,
         }),
       );
 
@@ -1062,7 +1073,6 @@ function initCostFrontier(results: BenchmarkResults) {
 
   const entryById = new Map(results.leaderboard.map((e) => [e.model_id, e]));
 
-  // Hand-tuned collision-free label offsets (dx, dy, anchor) preserving true vertical order
   const LABEL_OFFSETS: Record<
     YMetric,
     Record<string, { dx: number; dy: number; anchor: "start" | "end"; leader?: boolean }>
@@ -1107,12 +1117,7 @@ function initCostFrontier(results: BenchmarkResults) {
 
     const leg = document.createElement("div");
     leg.className = "vcb-legend";
-    leg.innerHTML = (["tier0", "tier1", "tier2a", "tier2b"] as TierId[])
-      .map(
-        (t) =>
-          `<span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:${TIER_STYLE[t].color}"></span>${TIER_STYLE[t].label}</span>`,
-      )
-      .join("");
+    leg.innerHTML = renderLabLegend();
     chartHost.appendChild(leg);
 
     const W = 740;
@@ -1143,7 +1148,6 @@ function initCostFrontier(results: BenchmarkResults) {
       "aria-label": `Cost per variant vs ${yMetric}`,
     });
 
-    // $0 API rail wash
     svg.appendChild(
       svgEl("rect", {
         x: padL,
@@ -1154,7 +1158,6 @@ function initCostFrontier(results: BenchmarkResults) {
       }),
     );
 
-    // Axis break divider
     svg.appendChild(
       svgEl("line", {
         x1: logStartX - 18,
@@ -1166,7 +1169,6 @@ function initCostFrontier(results: BenchmarkResults) {
       }),
     );
 
-    // Horizontal Y grid
     const yTicks =
       yMetric === "brier_score"
         ? [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
@@ -1189,21 +1191,20 @@ function initCostFrontier(results: BenchmarkResults) {
           y: y + 3.5,
           "text-anchor": "end",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
     }
 
-    // X ticks ($0 + log scale)
     svg.appendChild(
       svgText("$0 API", {
         x: zeroRailX,
         y: H - padB + 17,
         "text-anchor": "middle",
         fill: "var(--accent)",
-        "font-family": "var(--mono)",
-        "font-size": 10.5,
+        "font-family": "var(--serif)",
+        "font-size": 11.5,
       }),
     );
     const xTicks = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05];
@@ -1225,8 +1226,8 @@ function initCostFrontier(results: BenchmarkResults) {
           y: H - padB + 17,
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
     }
@@ -1238,12 +1239,10 @@ function initCostFrontier(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-style": "italic",
-        "font-size": 11.5,
+        "font-size": 12.2,
       }),
     );
 
-    // Compute Pareto frontier over (cost, yMetric)
     const pts = [...results.cost_frontier].sort(
       (a, b) => a.cost_per_variant_usd - b.cost_per_variant_usd || a[yMetric] - b[yMetric],
     );
@@ -1263,18 +1262,18 @@ function initCostFrontier(results: BenchmarkResults) {
           points: pareto.map((p) => `${xOf(p.cost_per_variant_usd)},${yOf(p[yMetric])}`).join(" "),
           fill: "none",
           stroke: "var(--accent)",
-          "stroke-width": 1.6,
+          "stroke-width": 1.5,
           "stroke-dasharray": "5 4",
-          "stroke-opacity": 0.75,
+          "stroke-opacity": 0.78,
         }),
       );
     }
 
-    // Plot points & direct labels
     for (const p of pts) {
       const cx = xOf(p.cost_per_variant_usd);
       const cy = yOf(p[yMetric]);
-      const st = TIER_STYLE[p.tier];
+      const col = modelColor(p.model_id);
+      const shape = modelShape(p.tier);
       const onPareto = paretoIds.has(p.model_id);
       const entry = entryById.get(p.model_id);
 
@@ -1292,7 +1291,7 @@ function initCostFrontier(results: BenchmarkResults) {
         );
       }
 
-      svg.appendChild(drawShape(st.shape, cx, cy, 5.2, st.color, false));
+      svg.appendChild(drawShape(shape, cx, cy, 5.2, col, false));
 
       const off = LABEL_OFFSETS[yMetric][p.model_id] ?? { dx: 10, dy: 4, anchor: "start" };
       if (off.leader) {
@@ -1313,8 +1312,8 @@ function initCostFrontier(results: BenchmarkResults) {
           y: cy + off.dy,
           "text-anchor": off.anchor,
           fill: onPareto ? "var(--chart-label-pri)" : "var(--chart-label-sec)",
-          "font-family": "var(--sans)",
-          "font-size": 10.6,
+          "font-family": "var(--serif)",
+          "font-size": 11.5,
           "font-weight": onPareto ? 600 : 400,
         }),
       );
@@ -1374,19 +1373,17 @@ function initReliabilityPanel(results: BenchmarkResults) {
     }
 
     const activeList = results.leaderboard.filter((e) => selected.has(e.model_id));
-    const colorOf = new Map<string, string>();
-    activeList.forEach((e, i) => colorOf.set(e.model_id, SERIES_COLORS[i % SERIES_COLORS.length]));
 
     chipsHost.innerHTML = "";
     for (const e of results.leaderboard) {
       const on = selected.has(e.model_id);
+      const col = modelColor(e.model_id);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `vcb-chip${on ? " is-active" : ""}`;
       btn.setAttribute("aria-pressed", String(on));
       btn.disabled = !on && selected.size >= maxSelected;
-      const col = colorOf.get(e.model_id) ?? "var(--ash)";
-      btn.innerHTML = `<span class="vcb-chip__dot" style="background:${col};opacity:${on ? 1 : 0.35}"></span><span>${esc(shortName(e.model_id))}</span>`;
+      btn.innerHTML = `<span class="vcb-chip__dot" style="background:${col};opacity:${on ? 1 : 0.3}"></span><span>${esc(shortName(e.model_id))}</span>`;
       btn.addEventListener("click", () => {
         if (selected.has(e.model_id)) {
           if (selected.size > 1) selected.delete(e.model_id);
@@ -1418,7 +1415,6 @@ function initReliabilityPanel(results: BenchmarkResults) {
       "aria-label": "Cohort A reliability diagram with 95% confidence bands",
     });
 
-    // Grid
     for (const t of [0, 0.2, 0.4, 0.6, 0.8, 1.0]) {
       svg.appendChild(
         svgEl("line", {
@@ -1446,8 +1442,8 @@ function initReliabilityPanel(results: BenchmarkResults) {
           y: padT + plotH + 16,
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
       svg.appendChild(
@@ -1456,21 +1452,20 @@ function initReliabilityPanel(results: BenchmarkResults) {
           y: yOf(t) + 3.5,
           "text-anchor": "end",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
     }
 
-    // Perfect calibration diagonal
     svg.appendChild(
       svgEl("line", {
         x1: xOf(0),
         y1: yOf(0),
         x2: xOf(1),
         y2: yOf(1),
-        stroke: "var(--chart-ref)",
-        "stroke-width": 1.4,
+        stroke: "var(--rule-strong)",
+        "stroke-width": 1.3,
         "stroke-dasharray": "5 4",
       }),
     );
@@ -1478,14 +1473,12 @@ function initReliabilityPanel(results: BenchmarkResults) {
       svgText("perfect calibration (y = x)", {
         x: xOf(0.56),
         y: yOf(0.52),
-        fill: "var(--accent)",
+        fill: "var(--ink-faint)",
         "font-family": "var(--serif)",
-        "font-style": "italic",
-        "font-size": 11,
+        "font-size": 11.2,
       }),
     );
 
-    // Axis captions
     svg.appendChild(
       svgText("Mean predicted P(Pathogenic)", {
         x: padL + plotW / 2,
@@ -1493,8 +1486,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
         "text-anchor": "middle",
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-style": "italic",
-        "font-size": 11.5,
+        "font-size": 12.2,
       }),
     );
     svg.appendChild(
@@ -1505,18 +1497,21 @@ function initReliabilityPanel(results: BenchmarkResults) {
         transform: `rotate(-90 14 ${padT + plotH / 2})`,
         fill: "var(--chart-axis)",
         "font-family": "var(--serif)",
-        "font-style": "italic",
-        "font-size": 11.5,
+        "font-size": 12.2,
       }),
     );
 
-    // Plot each active model with translucent 95% Wilson CI ribbon + curve + points
+    // Subtle dash patterns when two models from the same creator lab are active simultaneously
+    const labSeen = new Map<LabId, number>();
+
     activeList.forEach((e) => {
-      const col = colorOf.get(e.model_id)!;
+      const lab = MODEL_LAB[e.model_id] ?? "baseline";
+      const dupIdx = labSeen.get(lab) ?? 0;
+      labSeen.set(lab, dupIdx + 1);
+      const col = modelColor(e.model_id);
       const bins = e.reliability_diagrams[binScheme].filter((b) => b.count > 0);
       if (bins.length === 0) return;
 
-      // 95% confidence band polygon
       const upperPts = bins.map((b) => {
         const [, hi] = wilsonCI(b.observed_rate, b.count);
         return `${xOf(b.mean_prob)},${yOf(hi)}`;
@@ -1533,17 +1528,16 @@ function initReliabilityPanel(results: BenchmarkResults) {
         }),
       );
 
-      // Line
       svg.appendChild(
         svgEl("polyline", {
           points: bins.map((b) => `${xOf(b.mean_prob)},${yOf(b.observed_rate)}`).join(" "),
           fill: "none",
           stroke: col,
           "stroke-width": 1.9,
+          "stroke-dasharray": dupIdx === 1 ? "6 3" : dupIdx >= 2 ? "2 3" : "",
         }),
       );
 
-      // Points + error ticks
       for (const b of bins) {
         const cx = xOf(b.mean_prob);
         const cy = yOf(b.observed_rate);
@@ -1565,8 +1559,8 @@ function initReliabilityPanel(results: BenchmarkResults) {
           svgEl("circle", {
             cx,
             cy,
-            r: sparse ? 3.5 : 4.6,
-            fill: sparse ? "var(--chart-bg)" : col,
+            r: sparse ? 3.5 : 4.5,
+            fill: sparse ? "var(--ground)" : col,
             stroke: col,
             "stroke-width": sparse ? 1.7 : 1.1,
           }),
@@ -1594,7 +1588,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
 }
 
 function initHypothesesPanels(results: BenchmarkResults) {
-  // --- H1: 14B Collapse vs. 32B/27B Confirmation ---
+  // --- H1 ---
   const h1Host = document.getElementById("vcb-h1-chart");
   if (h1Host) {
     const h1p = results.hypotheses.H1_primary_14B;
@@ -1605,7 +1599,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         val: h1p.h1a.observed_stat,
         p: h1p.h1a.p_value,
         tag: "collapsed (p=1.0)",
-        color: "var(--chart-s1)",
+        color: "var(--chart-alert)",
       },
       {
         label: "H1b · 14B VUS (R1 − Qwen2.5)",
@@ -1626,7 +1620,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         val: h1s.h1b_valid_only.observed_stat,
         p: h1s.h1b_valid_only.p_value,
         tag: "confirmed (p_adj=0.0003)",
-        color: "var(--chart-s3)",
+        color: "var(--chart-s1)",
       },
     ];
 
@@ -1661,8 +1655,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: H - 8,
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 9.5,
+          "font-family": "var(--serif)",
+          "font-size": 10.8,
         }),
       );
     }
@@ -1677,16 +1671,16 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: cy + 4,
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
-          "font-family": "var(--sans)",
-          "font-size": 11,
+          "font-family": "var(--serif)",
+          "font-size": 12.2,
         }),
       );
       svg.appendChild(
         svgEl("rect", {
           x: Math.min(x0, xv),
-          y: cy - 7,
+          y: cy - 6.5,
           width: Math.max(2, Math.abs(xv - x0)),
-          height: 14,
+          height: 13,
           fill: r.color,
           rx: 1,
         }),
@@ -1696,8 +1690,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           x: W - padR + 8,
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
-          "font-family": "var(--mono)",
-          "font-size": 9.4,
+          "font-family": "var(--serif)",
+          "font-size": 10.8,
         }),
       );
       attachHitRect(
@@ -1713,7 +1707,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
     h1Host.appendChild(svg);
   }
 
-  // --- H2: Reversed AlphaMissense Anchoring ---
+  // --- H2 ---
   const h2Host = document.getElementById("vcb-h2-chart");
   const h2Btns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-h2-clip]"));
   let h2Mode: "primary" | "sensitivity" = "primary";
@@ -1749,8 +1743,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
         y: 12,
         "text-anchor": "middle",
         fill: "var(--chart-s2)",
-        "font-family": "var(--mono)",
-        "font-size": 9.8,
+        "font-family": "var(--serif)",
+        "font-size": 10.8,
       }),
     );
     svg.appendChild(
@@ -1758,9 +1752,9 @@ function initHypothesesPanels(results: BenchmarkResults) {
         x: xOf(1.3),
         y: 12,
         "text-anchor": "middle",
-        fill: "var(--chart-s1)",
-        "font-family": "var(--mono)",
-        "font-size": 9.8,
+        fill: "var(--chart-alert)",
+        "font-family": "var(--serif)",
+        "font-size": 10.8,
       }),
     );
 
@@ -1782,8 +1776,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: H - 14,
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
     }
@@ -1792,15 +1786,15 @@ function initHypothesesPanels(results: BenchmarkResults) {
       const cy = padT + idx * rowH + rowH / 2;
       const x0 = xOf(0);
       const xv = xOf(v);
-      const col = v > 0 ? "var(--chart-s1)" : "var(--chart-s0)";
+      const col = modelColor(m);
       svg.appendChild(
         svgText(shortName(m), {
           x: padL - 10,
           y: cy + 3.8,
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
-          "font-family": "var(--sans)",
-          "font-size": 11.2,
+          "font-family": "var(--serif)",
+          "font-size": 12.2,
         }),
       );
       svg.appendChild(
@@ -1811,7 +1805,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y2: cy,
           stroke: col,
           "stroke-width": 2.2,
-          "stroke-opacity": 0.75,
+          "stroke-opacity": 0.78,
         }),
       );
       svg.appendChild(svgEl("circle", { cx: xv, cy, r: 4.5, fill: col }));
@@ -1820,8 +1814,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           x: W - padR + 8,
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
-          "font-family": "var(--mono)",
-          "font-size": 10.5,
+          "font-family": "var(--serif)",
+          "font-size": 11.5,
         }),
       );
       const clipPct = h2.clipped_share_by_model?.[m];
@@ -1836,7 +1830,6 @@ function initHypothesesPanels(results: BenchmarkResults) {
       );
     });
 
-    // Pooled row with 95% bootstrap CI
     const py = padT + entries.length * rowH + rowH / 2 + 2;
     svg.appendChild(
       svgEl("line", {
@@ -1853,9 +1846,9 @@ function initHypothesesPanels(results: BenchmarkResults) {
         y: py + 3.8,
         "text-anchor": "end",
         fill: "var(--accent)",
-        "font-family": "var(--sans)",
+        "font-family": "var(--serif)",
         "font-weight": 600,
-        "font-size": 11.2,
+        "font-size": 12.2,
       }),
     );
     svg.appendChild(
@@ -1874,9 +1867,9 @@ function initHypothesesPanels(results: BenchmarkResults) {
         x: W - padR + 8,
         y: py + 3.5,
         fill: "var(--accent)",
-        "font-family": "var(--mono)",
+        "font-family": "var(--serif)",
         "font-weight": 600,
-        "font-size": 10.5,
+        "font-size": 11.5,
       }),
     );
 
@@ -1900,7 +1893,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
   }
   renderH2();
 
-  // --- H3: Post-Cutoff Decay vs. Matched C0 ---
+  // --- H3 ---
   const h3Host = document.getElementById("vcb-h3-chart");
   if (h3Host) {
     const h3 = results.hypotheses.H3_primary;
@@ -1940,8 +1933,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: H - 12,
           "text-anchor": "middle",
           fill: "var(--chart-axis)",
-          "font-family": "var(--mono)",
-          "font-size": 10,
+          "font-family": "var(--serif)",
+          "font-size": 11.2,
         }),
       );
     }
@@ -1950,15 +1943,15 @@ function initHypothesesPanels(results: BenchmarkResults) {
       const cy = padT + idx * rowH + rowH / 2;
       const x0 = xOf(0);
       const xv = xOf(v);
-      const col = v > 0 ? "var(--chart-s1)" : "var(--chart-s2)";
+      const col = modelColor(m);
       svg.appendChild(
         svgText(shortName(m), {
           x: padL - 10,
           y: cy + 3.8,
           "text-anchor": "end",
           fill: "var(--chart-label-pri)",
-          "font-family": "var(--sans)",
-          "font-size": 11,
+          "font-family": "var(--serif)",
+          "font-size": 12.2,
         }),
       );
       svg.appendChild(
@@ -1968,7 +1961,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
           width: Math.max(2, Math.abs(xv - x0)),
           height: 12,
           fill: col,
-          "fill-opacity": 0.85,
+          "fill-opacity": 0.88,
           rx: 1,
         }),
       );
@@ -1977,8 +1970,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           x: W - padR + 8,
           y: cy + 3.5,
           fill: "var(--chart-label-sec)",
-          "font-family": "var(--mono)",
-          "font-size": 10.2,
+          "font-family": "var(--serif)",
+          "font-size": 11.5,
         }),
       );
       attachHitRect(
@@ -2011,7 +2004,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         label: "Pooled DiD (worst-case)",
         val: h3wc.did_estimate,
         ci: h3wc.did_ci,
-        col: "var(--chart-s3)",
+        col: "var(--chart-s1)",
         note: "CI excludes 0",
       },
     ];
@@ -2034,9 +2027,9 @@ function initHypothesesPanels(results: BenchmarkResults) {
           y: cy + 3.8,
           "text-anchor": "end",
           fill: sr.col,
-          "font-family": "var(--sans)",
+          "font-family": "var(--serif)",
           "font-weight": 600,
-          "font-size": 10.8,
+          "font-size": 11.5,
         }),
       );
       svg.appendChild(
@@ -2055,8 +2048,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
           x: W - padR + 8,
           y: cy + 3.5,
           fill: sr.col,
-          "font-family": "var(--mono)",
-          "font-size": 9.8,
+          "font-family": "var(--serif)",
+          "font-size": 10.8,
         }),
       );
       attachHitRect(
@@ -2103,9 +2096,9 @@ function initStabilityPanel(results: BenchmarkResults) {
   const leg = document.createElement("div");
   leg.className = "vcb-legend";
   leg.innerHTML = `
-    <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s3)"></span>VUS ↔ Pathogenic</span>
     <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s0)"></span>VUS ↔ Benign</span>
-    <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s1)"></span>Direct Pathogenic ↔ Benign</span>
+    <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-s1)"></span>VUS ↔ Pathogenic</span>
+    <span class="vcb-legend-item"><span class="vcb-legend-swatch" style="background:var(--chart-alert)"></span>Direct Pathogenic ↔ Benign</span>
   `;
   host.appendChild(leg);
 
@@ -2143,8 +2136,8 @@ function initStabilityPanel(results: BenchmarkResults) {
         y: H - 10,
         "text-anchor": "middle",
         fill: "var(--chart-axis)",
-        "font-family": "var(--mono)",
-        "font-size": 10,
+        "font-family": "var(--serif)",
+        "font-size": 11.2,
       }),
     );
   }
@@ -2152,7 +2145,7 @@ function initStabilityPanel(results: BenchmarkResults) {
   rows.forEach((r, idx) => {
     const y = padT + idx * rowH;
     const cy = y + rowH / 2;
-    const barH = 14;
+    const barH = 13;
     const barY = cy - barH / 2;
 
     if (idx % 2 === 1) {
@@ -2167,16 +2160,16 @@ function initStabilityPanel(results: BenchmarkResults) {
         y: cy + 3.8,
         "text-anchor": "end",
         fill: "var(--chart-label-pri)",
-        "font-family": "var(--sans)",
-        "font-size": 11.5,
+        "font-family": "var(--serif)",
+        "font-size": 12.2,
       }),
     );
 
     let curX = padL;
     for (const [val, col] of [
       [r.vb, "var(--chart-s0)"],
-      [r.vp, "var(--chart-s3)"],
-      [r.pb, "var(--chart-s1)"],
+      [r.vp, "var(--chart-s1)"],
+      [r.pb, "var(--chart-alert)"],
     ] as [number, string][]) {
       if (val > 0) {
         const w = xOf(val) - padL;
@@ -2214,8 +2207,8 @@ function initStabilityPanel(results: BenchmarkResults) {
           x: W - padR + 8,
           y: cy + 3.5,
           fill: r.model_id === "gpt-6.2-sol" ? "var(--accent)" : "var(--chart-label-sec)",
-          "font-family": "var(--mono)",
-          "font-size": 9.8,
+          "font-family": "var(--serif)",
+          "font-size": 10.8,
         },
       ),
     );

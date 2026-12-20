@@ -1,13 +1,11 @@
 /* ==========================================================================
-   Clinical Variant Calibration — Editorial Folio Plates & Inline SVG System
-   Tailored to connor.day's Romantic Chiaroscuro (dusk #15100c / stone #f6efe0)
+   Clinical Variant Benchmark — Frameless Minimalist Romanticism Folio
+   Open canvas, hairline rules, upright literary typography, zero nested boxes
    ========================================================================== */
 
-/* Allow wide interactive plates to breathe up to the full primary column
-   while preserving the 42rem prose measure for text paragraphs. */
 @media (min-width: 1040px) {
   .reading:has(.vcb-plate) .prose {
-    max-width: 47.5rem;
+    max-width: 50rem;
   }
 
   .reading:has(.vcb-plate) .prose > p,
@@ -16,41 +14,42 @@
   .reading:has(.vcb-plate) .prose > h2,
   .reading:has(.vcb-plate) .prose > h3,
   .reading:has(.vcb-plate) .prose > blockquote,
-  .reading:has(.vcb-plate) .prose > .vcb-skeleton {
-    max-width: 42rem;
+  .reading:has(.vcb-plate) .prose > .vcb-skeleton,
+  .reading:has(.vcb-plate) .prose > .vcb-wip-banner {
+    max-width: 44rem;
   }
 }
 
 /* ----------------------------------------------------- Writing Skeleton -- */
 
 .vcb-skeleton {
-  margin: 1.1rem 0 1.75rem;
-  padding: 0.95rem 1.2rem;
+  margin: 1rem 0 1.85rem;
+  padding: 0.25rem 0 0.25rem 1.15rem;
   border-left: 1.5px dashed var(--accent);
-  background: var(--surface-elev);
-  border-radius: 1px;
-  font-size: 0.96rem;
+  background: transparent;
+  font-size: 0.98rem;
   line-height: 1.62;
   color: var(--ink-soft);
 }
 
 .vcb-skeleton__kicker {
   display: block;
-  margin: 0 0 0.5rem;
-  font-family: var(--mono);
-  font-size: 11px;
+  margin: 0 0 0.45rem;
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-variant-caps: all-small-caps;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--accent);
 }
 
 .vcb-skeleton ul {
   margin: 0;
-  padding-left: 1.15rem;
+  padding-left: 1.1rem;
 }
 
 .vcb-skeleton li {
-  margin-bottom: 0.42rem;
+  margin-bottom: 0.4rem;
   color: var(--ink-soft);
 }
 
@@ -63,15 +62,53 @@
   font-weight: 600;
 }
 
-/* ---------------------------------------------------------- Folio Plate -- */
+/* ------------------------------------------- First-Draft WIP Banner -- */
+
+.vcb-wip-banner {
+  margin: 0 0 2rem;
+  padding: 1.05rem 1.15rem 1.05rem 1.25rem;
+  border-top: 1.5px solid var(--accent);
+  border-bottom: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-elev);
+}
+
+.vcb-wip-banner__kicker {
+  display: block;
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.vcb-wip-banner__title {
+  margin: 0.14rem 0 0.35rem;
+  font-family: var(--display);
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.vcb-wip-banner__note {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  line-height: 1.54;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------ Frameless Folio Plate -- */
 
 .vcb-plate {
-  margin: 2.15rem 0 2.55rem;
-  padding: clamp(1rem, 2.4vw, 1.5rem);
-  background: var(--chart-bg);
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--rule-strong);
-  border-radius: 2px;
+  margin: 2.5rem 0 2.9rem;
+  padding: 1.35rem 0 1.15rem;
+  background: transparent;
+  border: 0;
+  border-top: 1.5px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
   font-variant-numeric: tabular-nums;
 }
 
@@ -80,56 +117,54 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.5rem 1.5rem;
+  gap: 0.6rem 1.5rem;
   padding-bottom: 0.85rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.05rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .vcb-plate__kicker {
   font-family: var(--serif);
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.1em;
   color: var(--accent);
-  margin: 0 0 0.15rem;
+  margin: 0 0 0.18rem;
 }
 
 .vcb-plate__title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.32rem, 2vw, 1.58rem);
-  font-style: italic;
+  font-size: clamp(1.14rem, 1.6vw, 1.32rem);
   font-weight: 400;
-  line-height: 1.18;
+  line-height: 1.24;
+  letter-spacing: -0.008em;
   color: var(--ink);
 }
 
 .vcb-plate__caption {
-  margin: 0.85rem 0 0;
+  margin: 0.95rem 0 0;
   padding-top: 0.7rem;
   border-top: 1px solid var(--rule);
   font-family: var(--serif);
-  font-size: 0.89rem;
-  font-style: italic;
-  line-height: 1.55;
+  font-size: 0.92rem;
+  line-height: 1.56;
   color: var(--ink-faint);
 }
 
 .vcb-plate__caption strong {
-  font-style: normal;
   font-weight: 600;
   color: var(--ink-soft);
 }
 
-/* ------------------------------------------------------------- Controls -- */
+/* ------------------------------------------------ Quiet Underline Tabs -- */
 
 .vcb-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.7rem 1.2rem;
+  gap: 0.7rem 1.4rem;
   margin-bottom: 1rem;
 }
 
@@ -140,9 +175,8 @@
 .vcb-seg {
   display: inline-flex;
   flex-wrap: wrap;
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  overflow: hidden;
+  gap: 0.35rem 1.1rem;
+  border: 0;
   background: transparent;
 }
 
@@ -154,18 +188,13 @@
   appearance: none;
   background: transparent;
   border: 0;
-  border-right: 1px solid var(--rule);
-  padding: 0.36rem 0.78rem;
+  border-bottom: 1.5px solid transparent;
+  padding: 0.22rem 0.08rem;
   font-family: var(--serif);
-  font-size: 0.9rem;
-  font-style: italic;
+  font-size: 0.96rem;
   color: var(--ink-faint);
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease;
-}
-
-.vcb-seg button:last-child {
-  border-right: 0;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .vcb-seg button:hover {
@@ -173,14 +202,15 @@
 }
 
 .vcb-seg button.is-active {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
+  color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
+/* Unboxed inline model legend/filter toggles */
 .vcb-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.36rem;
+  gap: 0.32rem 0.85rem;
   align-items: center;
 }
 
@@ -189,30 +219,28 @@
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
-  padding: 0.22rem 0.56rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
+  padding: 0.16rem 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
   background: transparent;
-  font-family: var(--sans);
-  font-size: 11.5px;
+  font-family: var(--serif);
+  font-size: 0.86rem;
   color: var(--ink-faint);
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  transition: color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
 }
 
 .vcb-chip:hover:not(:disabled) {
-  border-color: var(--rule-strong);
   color: var(--ink);
 }
 
 .vcb-chip.is-active {
-  border-color: var(--rule-strong);
-  background: var(--surface-strong);
   color: var(--ink);
+  border-bottom-color: var(--rule-strong);
 }
 
 .vcb-chip:disabled {
-  opacity: 0.56;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -226,10 +254,10 @@
 .vcb-preset-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.9rem;
-  margin-bottom: 0.55rem;
-  font-size: 0.84rem;
+  align-items: baseline;
+  gap: 0.4rem 0.95rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
   color: var(--ink-faint);
 }
 
@@ -240,8 +268,7 @@
   padding: 0 0 1px;
   background: transparent;
   font-family: var(--serif);
-  font-style: italic;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   color: var(--ink-faint);
   cursor: pointer;
 }
@@ -252,73 +279,72 @@
   border-bottom-color: var(--accent);
 }
 
-/* ----------------------------------------------------- Ruler Tool Strip -- */
+/* ------------------------------------------- Open 3-Col Specimen Ledger -- */
 
 .vcb-case-header {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.4rem 1rem;
-  margin-bottom: 0.65rem;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.55rem;
 }
 
 .vcb-case-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   color: var(--ink);
 }
 
 .vcb-case-title code {
   font-family: var(--mono);
-  font-size: 0.78em;
-  margin-left: 0.4rem;
-  padding: 0.06em 0.35em;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--surface-elev);
-  color: var(--ink-soft);
+  font-size: 0.84em;
+  margin-left: 0.45rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
 }
 
 .vcb-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.38rem;
-  align-items: center;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
 }
 
 .vcb-badge {
   display: inline-flex;
-  align-items: center;
-  padding: 0.14rem 0.48rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: 2px;
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.03em;
-  color: var(--ink-soft);
-  background: var(--surface-elev);
+  align-items: baseline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-faint);
 }
 
 .vcb-badge--path {
-  border-color: color-mix(in srgb, var(--chart-s1) 55%, transparent);
-  color: var(--chart-s1);
+  color: var(--chart-alert);
+  font-weight: 600;
 }
 
 .vcb-badge--benign {
-  border-color: color-mix(in srgb, var(--chart-s2) 55%, transparent);
   color: var(--chart-s2);
+  font-weight: 600;
 }
 
 .vcb-badge--vus {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
   color: var(--accent);
+  font-weight: 600;
 }
 
 .vcb-case-story {
   margin: 0 0 0.85rem;
-  font-size: 0.94rem;
+  font-size: 0.98rem;
   line-height: 1.56;
   color: var(--ink-soft);
 }
@@ -326,29 +352,46 @@
 .vcb-tool-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
+  gap: 0.85rem 1.1rem;
+  padding: 0.65rem 0;
   margin-bottom: 1rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
 .vcb-tool-box {
-  padding: 0.58rem 0.72rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--surface-elev);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.vcb-tool-box + .vcb-tool-box {
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
 }
 
 .vcb-tool-box__name {
   display: block;
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
   color: var(--accent);
-  margin-bottom: 0.28rem;
+  margin-bottom: 0.2rem;
+}
+
+.vcb-tool-json-list .vcb-tool-box__name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-caps: normal;
+  letter-spacing: 0.01em;
 }
 
 .vcb-tool-box__val {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  line-height: 1.48;
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  line-height: 1.44;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink);
   word-break: break-word;
 }
@@ -356,8 +399,8 @@
 .vcb-tool-box__sub {
   display: block;
   margin-top: 0.16rem;
-  font-family: var(--sans);
-  font-size: 11px;
+  font-family: var(--serif);
+  font-size: 0.82rem;
   color: var(--ink-faint);
 }
 
@@ -375,13 +418,17 @@
   overflow: visible;
 }
 
+.vcb-chart-host svg text {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 .vcb-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem 1.05rem;
+  gap: 0.4rem 1.05rem;
   margin-bottom: 0.65rem;
-  font-family: var(--sans);
-  font-size: 11.5px;
+  font-family: var(--serif);
+  font-size: 0.86rem;
   color: var(--ink-soft);
 }
 
@@ -411,55 +458,56 @@
   z-index: 30;
   pointer-events: none;
   max-width: 22rem;
-  padding: 0.62rem 0.78rem;
+  padding: 0.6rem 0.78rem;
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
   background: var(--chart-tip-bg);
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: 12px;
+  font-family: var(--serif);
+  font-size: 0.86rem;
   line-height: 1.48;
-  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.52);
 }
 
 .vcb-tip__title {
   font-weight: 600;
   color: var(--ink);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.22rem;
 }
 
 .vcb-tip__meta {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-family: var(--serif);
+  font-size: 0.82rem;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--accent);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.22rem;
 }
 
 .vcb-tip__body {
   color: var(--ink-soft);
-  font-size: 11.5px;
+  font-size: 0.84rem;
 }
 
 .vcb-inspector {
-  margin-top: 0.8rem;
-  padding: 0.72rem 0.9rem;
-  border: 1px solid var(--rule);
-  border-left: 2px solid var(--accent);
-  border-radius: 2px;
-  background: var(--surface-elev);
-  font-size: 0.9rem;
-  line-height: 1.52;
+  margin-top: 0.9rem;
+  padding: 0.28rem 0 0.28rem 0.95rem;
+  border: 0;
+  border-left: 1.5px solid var(--accent);
+  background: transparent;
+  font-size: 0.96rem;
+  line-height: 1.54;
   color: var(--ink-soft);
 }
 
 .vcb-inspector__head {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.85rem;
+  gap: 0.35rem 0.85rem;
   align-items: baseline;
-  margin-bottom: 0.32rem;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  margin-bottom: 0.3rem;
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink);
 }
 
@@ -472,18 +520,19 @@
 .vcb-task-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1.15rem 1.5rem;
 }
 
 .vcb-task-panel {
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--surface-elev);
-  padding: 0.8rem 0.95rem;
+  border: 0;
+  background: transparent;
+  padding: 0;
 }
 
 .vcb-task-panel--wide {
   grid-column: 1 / -1;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--rule);
 }
 
 .vcb-task-panel__label {
@@ -491,27 +540,31 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 0.5rem;
-  margin: 0 0 0.5rem;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  margin: 0 0 0.45rem;
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
   color: var(--accent);
 }
 
 .vcb-task-panel__sub {
+  font-family: var(--serif);
+  font-variant-caps: normal;
+  letter-spacing: 0;
   color: var(--ink-faint);
-  font-size: 10.5px;
+  font-size: 0.8rem;
 }
 
 .vcb-code {
   margin: 0;
-  padding: 0.65rem 0.78rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--ground);
+  padding: 0.58rem 0.82rem;
+  border: 0;
+  border-left: 1.5px solid var(--rule-strong);
+  background: var(--surface-elev);
   font-family: var(--mono);
-  font-size: 11.2px;
-  line-height: 1.55;
+  font-size: 12.5px;
+  line-height: 1.54;
   color: var(--ink-prose);
   overflow-x: auto;
   white-space: pre-wrap;
@@ -520,30 +573,34 @@
 
 .vcb-tool-json-list {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.65rem;
 }
 
 .vcb-schema-list {
   margin: 0;
   padding: 0;
-  list-style: none;
   display: grid;
   gap: 0.45rem;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   line-height: 1.48;
 }
 
 .vcb-schema-item {
   margin: 0;
-  padding: 0.4rem 0.55rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--ground);
+  padding: 0.25rem 0 0.42rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
   color: var(--ink-soft);
 }
 
+.vcb-schema-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
 .vcb-schema-list code {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--accent);
   border: 0;
   padding: 0;
@@ -552,35 +609,30 @@
 
 /* ----------------------------------------------- Multi-panel Sub-grids -- */
 
-.vcb-subgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
 .vcb-subpanel {
   border-top: 1px solid var(--rule);
-  padding-top: 0.85rem;
+  padding-top: 1rem;
 }
 
 .vcb-subpanel__title {
   margin: 0 0 0.25rem;
   font-family: var(--display);
-  font-size: 1.22rem;
-  font-style: italic;
+  font-size: 1.08rem;
+  font-weight: 400;
+  line-height: 1.24;
   color: var(--ink);
 }
 
 .vcb-subpanel__note {
-  margin: 0 0 0.75rem;
-  font-size: 0.86rem;
-  line-height: 1.48;
+  margin: 0 0 0.78rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
   color: var(--ink-faint);
 }
 
 .vcb-stack {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.65rem;
 }
 
 /* ------------------------------------------------- Academic Full Table -- */
@@ -591,26 +643,26 @@
   border-bottom: 2px solid var(--rule-strong);
   padding-block: 3px;
   box-shadow:
-    inset 0 2px 0 0 var(--chart-bg),
+    inset 0 2px 0 0 var(--ground),
     inset 0 3px 0 0 var(--rule),
-    inset 0 -2px 0 0 var(--chart-bg),
+    inset 0 -2px 0 0 var(--ground),
     inset 0 -3px 0 0 var(--rule);
 }
 
 .vcb-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--sans);
-  font-size: 11px;
+  font-family: var(--serif);
+  font-size: 0.85rem;
   line-height: 1.38;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .vcb-table th {
-  padding: 0.48rem 0.28rem 0.44rem;
+  padding: 0.54rem 0.34rem 0.48rem;
   border-bottom: 1px solid var(--rule-strong);
   font-family: var(--serif);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 400;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.04em;
@@ -624,7 +676,7 @@
 }
 
 .vcb-table td {
-  padding: 0.44rem 0.28rem;
+  padding: 0.52rem 0.34rem;
   border-bottom: 1px solid var(--rule);
   color: var(--ink-prose);
   text-align: right;
@@ -648,18 +700,19 @@
 .vcb-table__tier {
   display: block;
   margin-top: 0.08rem;
-  font-family: var(--mono);
-  font-size: 9.2px;
+  font-family: var(--serif);
+  font-size: 0.75rem;
   color: var(--ink-faint);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
 }
 
 .vcb-table__sub {
   display: block;
-  font-family: var(--mono);
-  font-size: 9.2px;
+  font-family: var(--serif);
+  font-size: 0.75rem;
   color: var(--ink-faint);
   margin-top: 0.08rem;
+  letter-spacing: 0.01em;
 }
 
 .vcb-table__best {
@@ -668,112 +721,111 @@
 }
 
 .vcb-table__warn {
-  color: var(--chart-s1);
+  color: var(--chart-alert);
   font-weight: 600;
 }
 
 .vcb-footnote {
   margin: 0.85rem 0 0;
   font-family: var(--serif);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   line-height: 1.56;
   color: var(--ink-faint);
 }
 
 .vcb-footnote sup {
   color: var(--accent);
-  font-family: var(--mono);
-  font-size: 0.78em;
+  font-family: var(--serif);
+  font-size: 0.82em;
 }
 
-/* ------------------------------------------------- Verbatim TRACE Card -- */
+/* ---------------------------------------- Open Verbatim TRACE Transcript -- */
 
 .vcb-trace-grid {
   display: grid;
-  gap: 0.9rem;
-  margin: 1.5rem 0 2rem;
+  gap: 1.6rem;
+  margin: 1.65rem 0 2.2rem;
 }
 
 .vcb-trace {
-  border: 1px solid var(--rule);
-  border-left: 2.5px solid var(--accent);
-  border-radius: 2px;
-  background: var(--chart-bg);
-  overflow: hidden;
-}
-
-.vcb-trace--warn {
-  border-left-color: var(--chart-s1);
-}
-
-.vcb-trace--ok {
-  border-left-color: var(--chart-s2);
+  border: 0;
+  background: transparent;
 }
 
 .vcb-trace__bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: 0.35rem 0.9rem;
-  padding: 0.52rem 0.85rem;
-  border-bottom: 1px solid var(--rule);
-  background: var(--surface-elev);
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-soft);
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  padding: 0 0 0.45rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--rule-strong);
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-faint);
 }
 
 .vcb-trace__tag {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.1em;
   color: var(--accent);
-  letter-spacing: 0.06em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .vcb-trace__body {
-  padding: 0.8rem 0.95rem;
   display: grid;
-  gap: 0.72rem;
+  gap: 0.95rem;
 }
 
 .vcb-trace__entry {
-  padding-top: 0.68rem;
-  border-top: 1px solid var(--rule);
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 1.5px solid var(--rule-strong);
 }
 
-.vcb-trace__entry:first-child {
-  padding-top: 0;
-  border-top: 0;
+.vcb-trace__entry--warn {
+  border-left-color: var(--chart-alert);
+}
+
+.vcb-trace__entry--ok {
+  border-left-color: var(--chart-s2);
+}
+
+.vcb-trace__entry--accent {
+  border-left-color: var(--accent);
 }
 
 .vcb-trace__meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.65rem;
-  margin-bottom: 0.38rem;
-  font-family: var(--mono);
-  font-size: 11px;
+  align-items: baseline;
+  gap: 0.3rem 0.75rem;
+  margin-bottom: 0.32rem;
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--ink);
 }
 
 .vcb-trace__quote {
   margin: 0;
   font-family: var(--serif);
-  font-size: 0.94rem;
-  font-style: italic;
-  line-height: 1.58;
+  font-size: 0.98rem;
+  line-height: 1.6;
   color: var(--ink-prose);
 }
 
 .vcb-trace__mono {
   margin: 0.35rem 0 0;
-  padding: 0.55rem 0.72rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--ground);
+  padding: 0.55rem 0.78rem;
+  border: 0;
+  border-left: 1.5px solid var(--rule-strong);
+  background: var(--surface-elev);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.54;
   color: var(--ink-prose);
   overflow-x: auto;
@@ -781,35 +833,331 @@
 }
 
 .vcb-repro-mini {
-  margin-top: 0.45rem;
+  margin-top: 0.5rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
 }
 
 .vcb-repro-cell {
-  padding: 0.48rem 0.58rem;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: var(--ground);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  line-height: 1.4;
+  padding: 0.15rem 0 0.15rem 0.65rem;
+  border-left: 1.5px solid var(--rule-strong);
+  background: transparent;
+  font-family: var(--serif);
+  font-size: 0.82rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.42;
+  color: var(--ink-faint);
 }
 
 .vcb-repro-cell strong {
   display: block;
-  font-size: 13px;
+  font-size: 0.98rem;
   color: var(--ink);
-  margin: 0.14rem 0;
+  margin: 0.12rem 0;
+}
+
+.vcb-repro-cell--low {
+  border-left-color: var(--chart-alert);
 }
 
 .vcb-repro-cell--low strong {
-  color: var(--chart-s1);
+  color: var(--chart-alert);
+}
+
+.vcb-repro-cell--high {
+  border-left-color: var(--chart-s2);
 }
 
 .vcb-repro-cell--high strong {
   color: var(--chart-s2);
+}
+
+/* ---------------------------------------------------- Genomic Visuals -- */
+
+.vcb-genomic-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.35fr);
+  gap: 1.25rem 1.75rem;
+  align-items: start;
+}
+
+.vcb-structure-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.vcb-structure-img {
+  display: block;
+  max-height: 290px;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  background: transparent;
+  border: 0;
+  filter: brightness(var(--img-dim));
+  transition: filter 0.3s ease;
+}
+
+.vcb-structure-img:hover {
+  filter: none;
+}
+
+.vcb-structure-meta {
+  width: 100%;
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--rule);
+}
+
+.vcb-structure-meta__label {
+  display: block;
+  font-family: var(--serif);
+  font-size: 0.84rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+
+.vcb-structure-meta__note {
+  margin: 0.3rem 0 0;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--ink-soft);
+}
+
+.vcb-hm-panel {
+  min-width: 0;
+}
+
+.vcb-hm-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.vcb-hm-head__title {
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.vcb-hm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vcb-hm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.95rem;
+  margin-top: 0.55rem;
+  font-family: var(--serif);
+  font-size: 0.84rem;
+  color: var(--ink-faint);
+}
+
+.vcb-conflict-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.vcb-structure-thumb-wrap {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.vcb-structure-thumb {
+  display: block;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  filter: brightness(var(--img-dim));
+}
+
+.vcb-structure-thumb-cap {
+  font-family: var(--serif);
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.vcb-conflict-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 1.25rem 1.6rem;
+  align-items: start;
+}
+
+.vcb-ancestry-sub {
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  max-width: 42rem;
+}
+
+.vcb-loeuf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+  gap: 1.25rem 1.75rem;
+  align-items: start;
+}
+
+.vcb-overlay-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.vcb-seg--overlay {
+  gap: 0.25rem 0.9rem;
+}
+
+.vcb-seg--overlay button {
+  font-size: 0.86rem;
+  padding: 0.16rem 0.06rem;
+}
+
+.vcb-overlay-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vcb-overlay-svg--paper {
+  border: 1px solid var(--rule);
+  background: #ffffff;
+}
+
+.vcb-overlay-svg--paper image,
+.vcb-overlay-svg--transparent image {
+  filter: brightness(var(--img-dim));
+  transition: filter 0.25s ease;
+}
+
+.vcb-overlay-svg--paper:hover image,
+.vcb-overlay-svg--transparent:hover image {
+  filter: none;
+}
+
+.vcb-ov-layer {
+  transition: opacity 0.2s ease;
+}
+
+[data-vcb-overlay][data-active-layer="clean"] .vcb-ov-layer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-vcb-overlay="clinvar"][data-active-layer="input"] .vcb-ov-layer:not([data-layer="input"]),
+[data-vcb-overlay="clinvar"][data-active-layer="holdout"] .vcb-ov-layer:not([data-layer="holdout"]),
+[data-vcb-overlay="clinvar"][data-active-layer="excluded"] .vcb-ov-layer:not([data-layer="excluded"]) {
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+[data-vcb-overlay="umap"][data-active-layer="ancestry"] .vcb-ov-layer[data-layer="global"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-vcb-overlay="umap"][data-active-layer="global"] .vcb-ov-layer[data-layer="ancestry"] {
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+[data-vcb-overlay="loeuf"][data-active-layer="brca1"] .vcb-ov-layer:not([data-layer="brca1"]) {
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+[data-vcb-overlay="loeuf"][data-active-layer="rug"] .vcb-ov-layer:not([data-layer="rug"]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vcb-clinvar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.25rem 1.75rem;
+  align-items: start;
+}
+
+.vcb-clinvar-media {
+  min-width: 0;
+}
+
+.vcb-clinvar-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  filter: brightness(var(--img-dim));
+  transition: filter 0.3s ease;
+}
+
+.vcb-clinvar-img:hover {
+  filter: none;
+}
+
+.vcb-funnel {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.vcb-funnel__step {
+  padding: 0.72rem 0;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.vcb-funnel__num {
+  font-family: var(--display);
+  font-size: 1.34rem;
+  line-height: 1.12;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.vcb-funnel__label {
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+}
+
+.vcb-funnel__note {
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--ink-faint);
 }
 
 /* ----------------------------------------------------------- Responsive -- */
@@ -817,8 +1165,22 @@
 @media (max-width: 780px) {
   .vcb-tool-strip,
   .vcb-task-grid,
-  .vcb-subgrid {
+  .vcb-genomic-grid,
+  .vcb-conflict-grid,
+  .vcb-clinvar-grid,
+  .vcb-loeuf-grid {
     grid-template-columns: 1fr;
+  }
+
+  .vcb-conflict-header {
+    flex-direction: column;
+  }
+
+  .vcb-tool-box + .vcb-tool-box {
+    padding-left: 0;
+    padding-top: 0.65rem;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
   }
 
   .vcb-repro-mini {
