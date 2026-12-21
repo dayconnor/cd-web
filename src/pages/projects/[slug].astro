@@ -7,12 +7,11 @@ import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Fleuron from "../../components/Fleuron.astro";
-import ProjectGlyph from "../../components/ProjectGlyph.astro";
 import Heading from "../../components/Heading.astro";
 import Table from "../../components/Table.astro";
 import Figure from "../../components/Figure.astro";
 import Link from "../../components/Link.astro";
-import { getProjects, isoDay, isoMonth, readingMinutes, type Project } from "../../lib/projects";
+import { getProjects, isoDay, formatMonthYear, type Project } from "../../lib/projects";
 import { site } from "../../site";
 
 export const getStaticPaths = (async () => {
@@ -34,10 +33,9 @@ export const getStaticPaths = (async () => {
 interface Props { entry: Project; newer?: Project; older?: Project }
 const { entry, newer, older } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, label, summary, date, tools, repo, dashboard, streamlit } = entry.data;
+const { title, label, summary, date, repo, dashboard, streamlit } = entry.data;
 const sections = headings.filter((h) => h.depth === 2);
 const live = summary.startsWith("In progress");
-const dek = summary.replace(/^In progress\.\s*/, "");
 
 const shortTitles: Record<string, string> = {
   "polymarket-calibration": "Polymarket Calibration",
@@ -47,23 +45,8 @@ const shortTitles: Record<string, string> = {
   "power-outages": "Power Outages",
 };
 
-type GlyphKind =
-  | "polymarket-calibration"
-  | "clinical-variant-calibration"
-  | "garment-search"
-  | "bioenergetics"
-  | "power-outages";
-const glyphKinds: Record<string, GlyphKind> = {
-  "polymarket-calibration": "polymarket-calibration",
-  "clinical-variant-calibration": "clinical-variant-calibration",
-  "garment-search": "garment-search",
-  bioenergetics: "bioenergetics",
-  "power-outages": "power-outages",
-};
-
 const shortTitle =
   shortTitles[entry.id] ?? label.replace(/\b\w/g, (c) => c.toUpperCase());
-const glyph = glyphKinds[entry.id] ?? "polymarket-calibration";
 
 const article = {
   "@type": "Article",
@@ -85,38 +68,40 @@ const article = {
   jsonLd={article}
   published={date}
 >
-  <div class="progress" aria-hidden="true"></div>
-
   <article>
     <header class="cover">
       <div class="col">
-        <div class="cover__top">
-          <div class="cover__emblem">
-            <ProjectGlyph kind={glyph} />
-            <p class="kicker">
-              <a href="/#projects">projects</a> / {label}
-            </p>
-          </div>
-
-          <p class="cover__date">
-            {live && <><span class="cover__live">in progress</span> · </>}
-            <time datetime={isoDay(date)}>{isoDay(date)}</time> · {readingMinutes(entry.body)}&nbsp;min read
+        <div class="cover__inner">
+          <p class="cover__eyebrow">
+            <a href="/#projects">← projects</a>
+            <span class="cover__sep" aria-hidden="true">·</span>
+            <time datetime={isoDay(date)}>{formatMonthYear(date)}</time>
+            {live && (
+              <>
+                <span class="cover__sep" aria-hidden="true">·</span>
+                <span class="cover__live">in progress</span>
+              </>
+            )}
           </p>
-        </div>
 
-        <div class="cover__title">
           <h1>{shortTitle}</h1>
           <p class="cover__question">{title}</p>
-          <p class="dek">{dek}</p>
-        </div>
 
-        <div class="cover__meta">
           <div class="cover__links">
-            {dashboard && <a href={dashboard} class="cover__primary">interactive dashboard</a>}
-            {streamlit && <a href={streamlit} target="_blank" rel="noopener">streamlit app</a>}
+            {dashboard && (
+              <>
+                <a href={dashboard} class="cover__primary">dashboard</a>
+                <span class="cover__sep" aria-hidden="true">·</span>
+              </>
+            )}
+            {streamlit && (
+              <>
+                <a href={streamlit} target="_blank" rel="noopener">streamlit</a>
+                <span class="cover__sep" aria-hidden="true">·</span>
+              </>
+            )}
             <a href={repo} target="_blank" rel="noopener">github</a>
           </div>
-          <p class="cover__tools">{tools.join(" · ").toLowerCase()}</p>
         </div>
       </div>
     </header>
@@ -127,7 +112,7 @@ const article = {
       </div>
       {sections.length > 2 && (
         <nav class="toc" aria-label="On this page">
-          <p>On this page</p>
+          <p>contents</p>
           <ol>{sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
         </nav>
       )}
@@ -143,7 +128,7 @@ const article = {
           {older && (
             <li class="older">
               <a href={`/projects/${older.id}`}>
-                <small>older · {isoMonth(older.data.date)}</small>
+                <small>older · {formatMonthYear(older.data.date)}</small>
                 <span>{shortTitles[older.id] ?? older.data.label}</span>
               </a>
             </li>
@@ -151,7 +136,7 @@ const article = {
           {newer && (
             <li class="newer">
               <a href={`/projects/${newer.id}`}>
-                <small>newer · {isoMonth(newer.data.date)}</small>
+                <small>newer · {formatMonthYear(newer.data.date)}</small>
                 <span>{shortTitles[newer.id] ?? newer.data.label}</span>
               </a>
             </li>

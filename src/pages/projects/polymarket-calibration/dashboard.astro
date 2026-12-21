@@ -1,7 +1,6 @@
 ---
 import "../../../styles/site.css";
 import Base from "../../../layouts/Base.astro";
-import ProjectGlyph from "../../../components/ProjectGlyph.astro";
 import { loadPolymarketDashboardData } from "../../../lib/polymarket-dashboard";
 
 const data = loadPolymarketDashboardData();
@@ -31,34 +30,22 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   <div class="dash-page">
     <header class="cover dash-head">
       <div class="col">
-        <div class="cover__top">
-          <div class="cover__emblem">
-            <ProjectGlyph kind="polymarket-calibration" />
-            <p class="kicker">
-              <a href="/#projects">projects</a> /{" "}
-              <a href="/projects/polymarket-calibration">polymarket</a> / dashboard
-            </p>
-          </div>
-
-          <p class="cover__date">
-            <a href="/projects/polymarket-calibration">back to write-up</a>
+        <div class="cover__inner">
+          <p class="cover__eyebrow">
+            <a href="/projects/polymarket-calibration">← polymarket write-up</a>
+            <span class="cover__sep" aria-hidden="true">·</span>
+            <span>interactive explorer</span>
           </p>
-        </div>
 
-        <div class="cover__title">
           <h1>Polymarket Calibration</h1>
-          <p class="cover__question">Interactive explorer across 1.27 billion on-chain trades</p>
-          <p class="dek">
-            Reading the exact committed result tables from notebooks 01–03 and{" "}
-            <code>sql/04_dashboard</code>.
-          </p>
-        </div>
+          <p class="cover__question">Exploring 1.27 billion on-chain trades</p>
 
-        <div class="cover__meta">
           <div class="cover__links">
-            <a href={STREAMLIT} target="_blank" rel="noopener">streamlit version</a>
+            <a href={STREAMLIT} target="_blank" rel="noopener">streamlit</a>
+            <span class="cover__sep" aria-hidden="true">·</span>
             <a href={REPO} target="_blank" rel="noopener">github</a>
-            <a href={`${REPO}/blob/main/docs/hypotheses.md`} target="_blank" rel="noopener">pre-registration (2026-10-21)</a>
+            <span class="cover__sep" aria-hidden="true">·</span>
+            <a href={`${REPO}/blob/main/docs/hypotheses.md`} target="_blank" rel="noopener">pre-registration</a>
           </div>
         </div>
       </div>
@@ -508,7 +495,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
   .dash-body {
     position: relative;
-    padding: 2.5rem var(--pad-x) 4.5rem;
+    padding: 1.5rem var(--pad-x) 4.5rem;
     max-width: var(--col-max);
     margin: 0 auto;
   }
@@ -531,11 +518,6 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-family: var(--serif);
     font-size: 1rem;
     color: var(--ink-faint);
-  .dash-tabs button.is-active:hover {
-    color: var(--highlight);
-    border-bottom-color: var(--highlight);
-  }
-
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
   }
@@ -547,6 +529,11 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   .dash-tabs button.is-active {
     color: var(--ink);
     border-bottom-color: var(--accent);
+  }
+
+  .dash-tabs button.is-active:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
   }
 
   .dash-panel[hidden] {
@@ -710,11 +697,6 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-size: 0.96rem;
     color: var(--ink-faint);
     cursor: pointer;
-  .dash-seg button.is-active:hover {
-    color: var(--highlight);
-    border-bottom-color: var(--highlight);
-  }
-
     transition: color 0.16s ease, border-color 0.16s ease;
   }
 
@@ -726,6 +708,11 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     background: transparent;
     color: var(--ink);
     border-bottom-color: var(--accent);
+  }
+
+  .dash-seg button.is-active:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
   }
 
   .dash-inline-opt {
@@ -1042,7 +1029,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-size: 0.9rem;
     font-variant-numeric: lining-nums tabular-nums;
     line-height: 1.5;
-    color: var(--highlight);
+    color: var(--ink);
     white-space: nowrap;
   }
 
@@ -1060,7 +1047,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   }
 
   :global(.dash-details summary:hover) {
-    color: var(--ink);
+    color: var(--highlight);
   }
 
   :global(.dash-table-wrap) {

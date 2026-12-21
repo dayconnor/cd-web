@@ -38,12 +38,12 @@
   display: block;
   margin: 0 0 0.45rem;
   font-family: var(--serif);
-  font-size: 1.05rem;
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
+  font-size: 0.94rem;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
   text-transform: none;
-  color: var(--accent);
+  color: var(--accent-soft);
 }
 
 .vcb-skeleton ul {
@@ -79,11 +79,11 @@
 .vcb-wip-banner__kicker {
   display: block;
   font-family: var(--serif);
-  font-size: 1.06rem;
-  font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.07em;
-  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  color: var(--accent-soft);
 }
 
 .vcb-wip-banner__title {
@@ -270,11 +270,11 @@
 
 .vcb-plate {
   margin: 2.5rem 0 2.9rem;
-  padding: 1.35rem 0 1.15rem;
+  padding: 1.25rem 0 0.5rem;
   background: transparent;
   border: 0;
-  border-top: 1.5px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule);
+  border-top: 1px solid var(--rule);
+  border-bottom: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -284,18 +284,18 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 0.6rem 1.5rem;
-  padding-bottom: 0.85rem;
-  margin-bottom: 1.05rem;
-  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0;
+  margin-bottom: 0.85rem;
+  border-bottom: 0;
 }
 
 .vcb-plate__kicker {
   font-family: var(--serif);
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  color: var(--accent-soft);
   margin: 0 0 0.18rem;
 }
 
@@ -311,9 +311,9 @@
 }
 
 .vcb-plate__caption {
-  margin: 0.95rem 0 0;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--rule);
+  margin: 0.75rem 0 0;
+  padding-top: 0;
+  border-top: 0;
   font-family: var(--serif);
   font-size: 0.98rem;
   line-height: 1.56;
@@ -551,11 +551,11 @@
 .vcb-tool-box__name {
   display: block;
   font-family: var(--serif);
-  font-size: 1.05rem;
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  color: var(--accent-soft);
   margin-bottom: 0.2rem;
 }
 
@@ -733,11 +733,11 @@
 
 .vcb-task-panel__label {
   font-family: var(--serif);
-  font-size: 1.05rem;
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.08em;
-  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  color: var(--accent-soft);
 }
 
 .vcb-task-panel__sub {
@@ -881,14 +881,10 @@
 
 .vcb-table-wrap {
   overflow-x: auto;
-  border-top: 2px solid var(--rule-strong);
-  border-bottom: 2px solid var(--rule-strong);
-  padding-block: 3px;
-  box-shadow:
-    inset 0 2px 0 0 var(--ground),
-    inset 0 3px 0 0 var(--rule),
-    inset 0 -2px 0 0 var(--ground),
-    inset 0 -3px 0 0 var(--rule);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding-block: 0;
+  box-shadow: none;
 }
 
 .vcb-table {
@@ -1010,11 +1006,11 @@
 
 .vcb-trace__tag {
   font-family: var(--serif);
-  font-size: 1.06rem;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-  font-weight: 500;
+  font-size: 0.94rem;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  color: var(--accent-soft);
+  font-weight: 400;
 }
 
 .vcb-trace__body {
@@ -1160,11 +1156,11 @@
 .vcb-structure-meta__label {
   display: block;
   font-family: var(--serif);
-  font-size: 1.04rem;
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 400;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  color: var(--accent-soft);
 }
 
 .vcb-structure-meta__note {

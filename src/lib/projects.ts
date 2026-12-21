@@ -13,6 +13,8 @@ export async function getProjects({ includeDrafts = false } = {}) {
 
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 export const isoMonth = (d: Date) => d.toISOString().slice(0, 7);
+export const formatMonthYear = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).toLowerCase();
 
 export function readingMinutes(body = "") {
   const words = body
