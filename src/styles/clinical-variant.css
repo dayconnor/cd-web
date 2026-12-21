@@ -206,7 +206,11 @@
 }
 
 .vcb-appendix > summary:hover {
-  color: var(--ink);
+  color: var(--highlight);
+}
+
+.vcb-appendix > summary:hover::after {
+  color: var(--highlight);
 }
 
 .vcb-appendix > :not(summary) {
@@ -251,7 +255,11 @@
 }
 
 .vcb-inline-drawer > summary:hover {
-  color: var(--ink);
+  color: var(--highlight);
+}
+
+.vcb-inline-drawer > summary:hover::before {
+  color: var(--highlight);
 }
 
 .vcb-inline-drawer__body {
@@ -358,12 +366,17 @@
 }
 
 .vcb-seg button:hover {
-  color: var(--ink);
+  color: var(--highlight);
 }
 
 .vcb-seg button.is-active {
   color: var(--ink);
   border-bottom-color: var(--accent);
+}
+
+.vcb-seg button.is-active:hover {
+  color: var(--highlight);
+  border-bottom-color: var(--highlight);
 }
 
 /* Unboxed inline model legend/filter toggles */
@@ -391,7 +404,7 @@
 }
 
 .vcb-chip:hover:not(:disabled) {
-  color: var(--ink);
+  color: var(--highlight);
 }
 
 .vcb-chip.is-active {
@@ -433,10 +446,15 @@
   cursor: pointer;
 }
 
-.vcb-preset-btn:hover,
 .vcb-preset-btn.is-active {
   color: var(--accent);
   border-bottom-color: var(--accent);
+}
+
+.vcb-preset-btn:hover,
+.vcb-preset-btn.is-active:hover {
+  color: var(--highlight);
+  border-bottom-color: var(--highlight);
 }
 
 /* ------------------------------------------- Open 3-Col Specimen Ledger -- */
@@ -1395,7 +1413,7 @@
 }
 
 .vcb-zoom-trigger:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--highlight);
   outline-offset: 4px;
 }
 
@@ -1444,8 +1462,8 @@
 }
 
 .vcb-zoom-btn:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  color: var(--highlight);
+  border-bottom-color: var(--highlight);
 }
 
 .vcb-lightbox {
@@ -1501,14 +1519,16 @@
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.vcb-lightbox__layer-group button:hover,
-.vcb-lightbox__btn:hover {
-  color: #f5eee4;
+.vcb-lightbox__layer-group button.is-active {
+  color: #f6efe2;
+  border-bottom-color: #e2b062;
 }
 
-.vcb-lightbox__layer-group button.is-active {
-  color: #f5eee4;
-  border-bottom-color: #d16568;
+.vcb-lightbox__layer-group button:hover,
+.vcb-lightbox__layer-group button.is-active:hover,
+.vcb-lightbox__btn:hover {
+  color: #cf5e66;
+  border-bottom-color: #cf5e66;
 }
 
 .vcb-lightbox__actions {

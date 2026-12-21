@@ -1971,7 +1971,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         label: "Pooled DiD (worst-case)",
         val: h3wc.did_estimate,
         ci: h3wc.did_ci,
-        col: "var(--chart-s1)",
+        col: "var(--chart-alert)",
         note: "CI excludes 0",
       },
     ];

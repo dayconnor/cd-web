@@ -256,12 +256,17 @@ const filters: { id: "all" | PaintingMood; label: string }[] = [
   }
 
   .salon-filters button:hover {
-    color: var(--ink);
+    color: var(--highlight);
   }
 
   .salon-filters button.is-active {
     color: var(--ink);
     border-bottom-color: var(--accent);
+  }
+
+  .salon-filters button.is-active:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
   }
 
   .salon-divider {

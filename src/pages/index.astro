@@ -867,7 +867,7 @@ const person = {
     color: var(--ink-faint);
     text-decoration: none;
   }
-  .links a:hover { color: var(--accent); }
+  .links a:hover { color: var(--highlight); }
 
   .intro-text {
     padding-top: 0.4rem;
@@ -915,7 +915,7 @@ const person = {
     cursor: zoom-in;
   }
   .stage-expand:focus-visible {
-    outline: 1.5px solid var(--accent);
+    outline: 1.5px solid var(--highlight);
     outline-offset: -3px;
   }
 
@@ -973,12 +973,12 @@ const person = {
 
   .ov-line { stroke: #f5eee4; stroke-opacity: 0.34; stroke-width: 1.2; }
   .ov-dash { stroke: #f5eee4; stroke-opacity: 0.24; stroke-width: 1.1; stroke-dasharray: 7 9; }
-  .ov-spiral { stroke: #e08285; stroke-opacity: 0.78; stroke-width: 1.8; }
-  .ov-dot { fill: #e08285; fill-opacity: 0.82; }
+  .ov-spiral { stroke: #e8bd72; stroke-opacity: 0.78; stroke-width: 1.8; }
+  .ov-dot { fill: #e8bd72; fill-opacity: 0.82; }
   .ov-glyph {
     font-family: var(--serif);
     font-size: 28px;
-    fill: #e08285;
+    fill: #e8bd72;
     fill-opacity: 0.9;
   }
 
@@ -1067,7 +1067,7 @@ const person = {
     font-size: 0.98rem;
   }
   .sunset-picker button:hover,
-  .phi-btn:hover { color: var(--ink); }
+  .phi-btn:hover { color: var(--highlight); }
   .sunset-picker button.is-current,
   .phi-btn[aria-pressed="true"] {
     color: var(--ink);
@@ -1097,6 +1097,11 @@ const person = {
 
   .reveal {
     transition: opacity 1.05s var(--ease), translate 1.15s var(--ease);
+  }
+  .sunset-picker button.is-current:hover,
+  .phi-btn[aria-pressed="true"]:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
   }
   .reveal.is-pending { opacity: 0; translate: 0 20px; }
   .reveal.is-visible { opacity: 1; translate: 0 0; }
@@ -1252,8 +1257,8 @@ const person = {
     white-space: nowrap;
   }
   .salon-link:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
+    color: var(--highlight);
+    text-decoration-color: var(--highlight);
   }
 
   .personal-lead {
@@ -1400,7 +1405,12 @@ const person = {
   .media-card cite {
     display: block;
     font-style: italic;
-    color: var(--ink);
+    color: var(--highlight);
+  }
+
+  .personal-tabs button.is-active:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
   }
 
   .media-card span {
@@ -1430,7 +1440,7 @@ const person = {
     cursor: pointer;
     transition: color 0.2s ease, transform 0.2s var(--ease);
   }
-  .rail-controls button:hover { color: var(--accent); }
+  .rail-controls button:hover { color: var(--highlight); }
   #rail-prev:hover { transform: translateX(-2px); }
   #rail-next:hover { transform: translateX(2px); }
 

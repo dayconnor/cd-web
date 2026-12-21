@@ -79,11 +79,11 @@
     { warm: [0.82, 0.61, 0.36], mid: [0.46, 0.43, 0.48], cool: [0.08, 0.17, 0.32] },
   ];
 
-  // Homepage opens on Plate I (0); inner pages open on warm espresso-oxblood twilight
+  // Homepage opens on Plate I (0); inner pages open on warm golden-amber dusk
   const isHome = Boolean(document.getElementById("empire-stage"));
   const initialMood: Mood = isHome
     ? moods[0]
-    : { warm: [0.76, 0.33, 0.36], mid: [0.49, 0.16, 0.19], cool: [0.10, 0.17, 0.28] };
+    : { warm: [0.91, 0.70, 0.37], mid: [0.66, 0.44, 0.24], cool: [0.10, 0.21, 0.33] };
 
   const curWarm: RGB = [...initialMood.warm];
   const curMid: RGB = [...initialMood.mid];
@@ -194,7 +194,7 @@
       vec2 dLamp = uv - u_mouse;
       float lamp = exp(-dot(dLamp, dLamp) * 9.5) * u_mouseActive;
       float lampAlpha = lamp * mix(0.07, 0.03, u_light) * (0.72 + 0.28 * mist);
-      vec3 lampCol = mix(u_warm, vec3(0.84, 0.43, 0.44), 0.5);
+      vec3 lampCol = mix(u_warm, vec3(0.96, 0.76, 0.44), 0.5);
 
       vec3 finalCol = col * alpha + lampCol * lampAlpha;
       float finalAlpha = clamp(alpha + lampAlpha, 0.0, 0.30);

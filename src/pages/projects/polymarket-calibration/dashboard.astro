@@ -531,12 +531,17 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-family: var(--serif);
     font-size: 1rem;
     color: var(--ink-faint);
+  .dash-tabs button.is-active:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
+  }
+
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
   }
 
   .dash-tabs button:hover {
-    color: var(--ink);
+    color: var(--highlight);
   }
 
   .dash-tabs button.is-active {
@@ -705,11 +710,16 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-size: 0.96rem;
     color: var(--ink-faint);
     cursor: pointer;
+  .dash-seg button.is-active:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
+  }
+
     transition: color 0.16s ease, border-color 0.16s ease;
   }
 
   .dash-seg button:hover {
-    color: var(--ink);
+    color: var(--highlight);
   }
 
   .dash-seg button.is-active {
@@ -778,7 +788,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
   .dash-chips button[data-rq1-subj="other"]::before { background: var(--chart-s4); }
 
   .dash-chips button:hover:not(:disabled) {
-    color: var(--ink);
+    color: var(--highlight);
   }
 
   .dash-chips button.is-active {
@@ -1014,7 +1024,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
 
   :global(.dash-hit:focus-visible) {
     outline: none;
-    stroke: var(--accent);
+    stroke: var(--highlight);
     stroke-width: 2;
     stroke-opacity: 0.9;
   }
@@ -1032,7 +1042,7 @@ const serialized = JSON.stringify(data).replace(/</g, "\\u003c");
     font-size: 0.9rem;
     font-variant-numeric: lining-nums tabular-nums;
     line-height: 1.5;
-    color: var(--ink);
+    color: var(--highlight);
     white-space: nowrap;
   }
 

@@ -216,8 +216,8 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
   }
 
   .contact-address a:hover {
-    color: var(--accent);
-    text-decoration-color: var(--accent);
+    color: var(--highlight);
+    text-decoration-color: var(--highlight);
   }
 
   .contact-copy {
@@ -241,9 +241,12 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
     display: none;
   }
 
-  .contact-copy:hover,
   .contact-copy[data-done] {
     color: var(--accent);
+  }
+
+  .contact-copy:hover {
+    color: var(--highlight);
   }
 
   .contact-copy:active {
@@ -308,7 +311,7 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
   }
 
   .ledger-item:has(a.ledger-row:hover) {
-    border-bottom-color: var(--rule-strong);
+    border-bottom-color: var(--highlight-soft);
   }
 
   .ledger-row {
@@ -346,7 +349,7 @@ const linkedinHandle = site.linkedin.replace(/^https?:\/\//, "");
 
   a.ledger-row:hover .ledger-key,
   a.ledger-row:hover .ledger-val {
-    color: var(--accent);
+    color: var(--highlight);
   }
 
   /* Salon-matted portrait painting */
