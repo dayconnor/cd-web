@@ -293,7 +293,7 @@ const person = {
                 </span>
               </div>
 
-              <p class="row-outcome">{w.outcome}</p>
+              <p class="cell-question">{w.question}</p>
 
               <div class="row-links">
                 <a href={w.href} class="row-link--primary">write-up</a>
@@ -1159,7 +1159,7 @@ const person = {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(2rem, 4.5vh, 2.75rem) clamp(2rem, 4.5vw, 3.5rem);
-    margin: clamp(2rem, 4.5vh, 2.75rem) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -1168,8 +1168,12 @@ const person = {
     display: flex;
     flex-direction: column;
     padding-top: 1.15rem;
-    border-top: 1px solid var(--rule);
+    border-top: 0 solid var(--rule);
     transition: border-color 0.25s ease;
+  }
+
+  .project-cell:nth-child(n + 3) {
+    border-top-width: 1px;
   }
 
   .project-cell:hover {
@@ -1265,8 +1269,11 @@ const person = {
     max-width: 46rem;
   }
 
-  .project-cell .row-outcome {
-    margin-top: 0.55rem;
+  .cell-question {
+    margin: 0.55rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.54;
+    color: var(--ink-faint);
   }
 
   .lead-foot {
@@ -1339,6 +1346,10 @@ const person = {
     .project-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.85rem;
+    }
+
+    .project-cell:nth-child(n + 2) {
+      border-top-width: 1px;
     }
 
     .project-lead {
