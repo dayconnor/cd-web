@@ -138,15 +138,63 @@ function drawShape(
   });
 }
 
+let activeTipHide: (() => void) | null = null;
+let activeTipHost: HTMLElement | null = null;
+
+function readParam(key: string): string | null {
+  try {
+    return new URL(window.location.href).searchParams.get(key);
+  } catch {
+    return null;
+  }
+}
+
+function syncParam(key: string, value: string, defaultValue: string) {
+  try {
+    const url = new URL(window.location.href);
+    if (value === defaultValue) {
+      url.searchParams.delete(key);
+    } else {
+      url.searchParams.set(key, value);
+    }
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  } catch {}
+}
+
+let tipDismissBound = false;
+function ensureTipDismiss() {
+  if (tipDismissBound) return;
+  tipDismissBound = true;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeTipHide) activeTipHide();
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!activeTipHide || !activeTipHost) return;
+    if (!activeTipHost.contains(e.target as Node)) activeTipHide();
+  });
+}
+
 function createTooltip(host: HTMLElement) {
+  ensureTipDismiss();
   const tip = document.createElement("div");
   tip.className = "vcb-tip";
   tip.hidden = true;
   host.appendChild(tip);
 
+  const hide = () => {
+    tip.hidden = true;
+    if (activeTipHide === hide) {
+      activeTipHide = null;
+      activeTipHost = null;
+    }
+  };
+
   const show = (html: string, clientX: number, clientY: number) => {
+    if (activeTipHide && activeTipHide !== hide) activeTipHide();
     tip.innerHTML = html;
     tip.hidden = false;
+    activeTipHide = hide;
+    activeTipHost = host;
     const rect = host.getBoundingClientRect();
     const tw = tip.offsetWidth;
     const th = tip.offsetHeight;
@@ -155,12 +203,9 @@ function createTooltip(host: HTMLElement) {
     if (left + tw > rect.width - 8) left = clientX - rect.left - tw - 12;
     if (left < 8) left = 8;
     if (top < 8) top = clientY - rect.top + 14;
+    if (top + th > rect.height - 8) top = Math.max(8, rect.height - th - 8);
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
-  };
-
-  const hide = () => {
-    tip.hidden = true;
   };
 
   return { show, hide };
@@ -173,6 +218,7 @@ function attachHitCircle(
   r: number,
   html: string,
   tip: ReturnType<typeof createTooltip>,
+  ariaLabel: string,
   onClick?: () => void,
 ) {
   const hit = svgEl("circle", {
@@ -182,6 +228,8 @@ function attachHitCircle(
     fill: "transparent",
     class: "vcb-hit",
     tabindex: "0",
+    "aria-label": ariaLabel,
+    ...(onClick ? { role: "button" } : {}),
   });
   hit.addEventListener("pointerenter", (e) => tip.show(html, e.clientX, e.clientY));
   hit.addEventListener("pointermove", (e) => tip.show(html, e.clientX, e.clientY));
@@ -211,6 +259,7 @@ function attachHitRect(
   height: number,
   html: string,
   tip: ReturnType<typeof createTooltip>,
+  ariaLabel: string,
 ) {
   const hit = svgEl("rect", {
     x,
@@ -220,6 +269,7 @@ function attachHitRect(
     fill: "transparent",
     class: "vcb-hit",
     tabindex: "0",
+    "aria-label": ariaLabel,
   });
   hit.addEventListener("pointerenter", (e) => tip.show(html, e.clientX, e.clientY));
   hit.addEventListener("pointermove", (e) => tip.show(html, e.clientX, e.clientY));
@@ -270,13 +320,19 @@ function initVariantRuler(curated: CuratedBundle) {
   const caseBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ruler-case]"));
   const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-ruler-preset]"));
   const chipHost = root.querySelector<HTMLElement>("[data-ruler-chips]")!;
+  const filterSummary = root.querySelector<HTMLElement>("[data-ruler-filter-summary]");
   const metaHost = root.querySelector<HTMLElement>("[data-ruler-meta]")!;
   const chartHost = root.querySelector<HTMLElement>("[data-ruler-chart]")!;
   const inspectorHost = root.querySelector<HTMLElement>("[data-ruler-inspector]")!;
 
   const allModels = curated.ruler_cases[0].models.map((m) => m.model_id);
   const activeModels = new Set<string>(allModels);
-  let activeCaseId = curated.ruler_cases[0].id;
+  const defaultCaseId = curated.ruler_cases[0].id;
+  const caseParam = readParam("case");
+  let activeCaseId =
+    caseParam && curated.ruler_cases.some((c) => c.id === caseParam)
+      ? caseParam
+      : defaultCaseId;
   let activePreset = "all";
   let pinnedRunKey: string | null = null;
 
@@ -380,6 +436,12 @@ function initVariantRuler(curated: CuratedBundle) {
     }
 
     renderToolSummary(currentCase);
+    if (filterSummary) {
+      filterSummary.textContent =
+        activeModels.size === allModels.length
+          ? `Filter models (${allModels.length})`
+          : `Filter models (${activeModels.size} / ${allModels.length})`;
+    }
 
     // Model toggle chips (colored by creator lab)
     chipHost.innerHTML = "";
@@ -537,10 +599,33 @@ function initVariantRuler(curated: CuratedBundle) {
     }
 
     let defaultInspected: {
+      key: string;
+      cx: number;
+      cy: number;
+      r: number;
       label: string;
       pass: string;
       run: CuratedRulerCase["models"][number]["runs"][number];
     } | null = null;
+
+    const selectedRing = svgEl("circle", {
+      class: "vcb-selected-ring",
+      cx: -99,
+      cy: -99,
+      r: 9,
+      fill: "none",
+      stroke: "var(--highlight)",
+      "stroke-width": 1.6,
+      "pointer-events": "none",
+      visibility: "hidden",
+    });
+    const moveSelectedRing = (cx: number, cy: number, r: number) => {
+      selectedRing.setAttribute("cx", String(cx));
+      selectedRing.setAttribute("cy", String(cy));
+      selectedRing.setAttribute("r", String(r));
+      selectedRing.setAttribute("visibility", "visible");
+    };
+    svg.appendChild(selectedRing);
 
     visibleModels.forEach((m, idx) => {
       const cy = padT + idx * rowH + rowH / 2;
@@ -610,16 +695,13 @@ function initVariantRuler(curated: CuratedBundle) {
               ? "Pass 2 (retest)"
               : r.pass_name.replace("seed", "Seed ");
 
-        if (!defaultInspected && r.valid && m.tier !== "tier0") {
-          defaultInspected = { label: m.short_label, pass: passLabel, run: r };
-        }
         const key = `${currentCase.id}|${m.model_id}|${r.pass_name}`;
-        if (pinnedRunKey === key) {
-          defaultInspected = { label: m.short_label, pass: passLabel, run: r };
-        }
 
         if (!r.valid || r.p_pathogenic === null) {
           const fx = W - padR + 10;
+          if (pinnedRunKey === key) {
+            defaultInspected = { key, cx: fx, cy, r: 7.5, label: m.short_label, pass: passLabel, run: r };
+          }
           const g = svgEl("g", { stroke: "var(--chart-alert)", "stroke-width": 1.6 });
           g.append(
             svgEl("line", { x1: fx - 3.2, y1: cy - 3.2, x2: fx + 3.2, y2: cy + 3.2 }),
@@ -633,8 +715,10 @@ function initVariantRuler(curated: CuratedBundle) {
             10,
             `<div class="vcb-tip__title">${esc(m.short_label)} · ${esc(passLabel)}</div><div class="vcb-tip__meta">FAILED (${esc(r.failure_type ?? "error")})</div>`,
             tip,
+            `${m.short_label}, ${passLabel}, failed: ${r.failure_type ?? "error"}`,
             () => {
               pinnedRunKey = key;
+              moveSelectedRing(fx, cy, 7.5);
               renderInspector(m.short_label, passLabel, r);
             },
           );
@@ -648,6 +732,10 @@ function initVariantRuler(curated: CuratedBundle) {
         const py = cy + jitterY;
         const radius = isRetest ? 5.2 : m.tier === "tier1" ? 4.3 : 5.0;
 
+        if ((!defaultInspected && m.tier !== "tier0") || pinnedRunKey === key) {
+          defaultInspected = { key, cx, cy: py, r: radius + 4.2, label: m.short_label, pass: passLabel, run: r };
+        }
+
         svg.appendChild(drawShape(shape, cx, py, radius, col, isRetest));
 
         const html = `
@@ -656,10 +744,20 @@ function initVariantRuler(curated: CuratedBundle) {
           ${r.reasoning_summary ? `<div class="vcb-tip__body">${esc(r.reasoning_summary.slice(0, 220))}${r.reasoning_summary.length > 220 ? "…" : ""}</div>` : ""}
         `;
 
-        attachHitCircle(svg, cx, py, 10, html, tip, () => {
-          pinnedRunKey = key;
-          renderInspector(m.short_label, passLabel, r);
-        });
+        attachHitCircle(
+          svg,
+          cx,
+          py,
+          10,
+          html,
+          tip,
+          `${m.short_label}, ${passLabel}: ${r.classification ?? "unknown"}, p = ${r.p_pathogenic.toFixed(3)}`,
+          () => {
+            pinnedRunKey = key;
+            moveSelectedRing(cx, py, radius + 4.2);
+            renderInspector(m.short_label, passLabel, r);
+          },
+        );
       });
 
       const readout =
@@ -686,10 +784,15 @@ function initVariantRuler(curated: CuratedBundle) {
 
     if (defaultInspected) {
       const d = defaultInspected as {
+        key: string;
+        cx: number;
+        cy: number;
+        r: number;
         label: string;
         pass: string;
         run: CuratedRulerCase["models"][number]["runs"][number];
       };
+      moveSelectedRing(d.cx, d.cy, d.r);
       renderInspector(d.label, d.pass, d.run);
     }
   }
@@ -698,6 +801,7 @@ function initVariantRuler(curated: CuratedBundle) {
     b.addEventListener("click", () => {
       activeCaseId = b.dataset.rulerCase!;
       pinnedRunKey = null;
+      syncParam("case", activeCaseId, defaultCaseId);
       render();
     });
   }
@@ -715,8 +819,14 @@ function initLeaderboardChart(results: BenchmarkResults) {
   if (!root) return;
 
   type MetricKey = "brier" | "vus" | "accuracy" | "auroc";
-  let metric: MetricKey = "brier";
-  let vusEstimator: "worst_case" | "valid_only" = "worst_case";
+  const lbParam = readParam("lb");
+  let metric: MetricKey =
+    lbParam === "brier" || lbParam === "vus" || lbParam === "accuracy" || lbParam === "auroc"
+      ? lbParam
+      : "brier";
+  const vusParam = readParam("vus");
+  let vusEstimator: "worst_case" | "valid_only" =
+    vusParam === "valid_only" || vusParam === "worst_case" ? vusParam : "worst_case";
 
   const metricBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-lb-metric]"));
   const vusWrap = root.querySelector<HTMLElement>("[data-lb-vus-wrap]")!;
@@ -1004,7 +1114,16 @@ function initLeaderboardChart(results: BenchmarkResults) {
         }),
       );
 
-      attachHitRect(svg, padL, y, W - padL, rowH, tipHtml, tip);
+      attachHitRect(
+        svg,
+        padL,
+        y,
+        W - padL,
+        rowH,
+        tipHtml,
+        tip,
+        `${shortName(e.model_id)}, ${metric}: ${endLabel}`,
+      );
     });
 
     chartHost.appendChild(svg);
@@ -1013,12 +1132,14 @@ function initLeaderboardChart(results: BenchmarkResults) {
   for (const b of metricBtns) {
     b.addEventListener("click", () => {
       metric = b.dataset.lbMetric as MetricKey;
+      syncParam("lb", metric, "brier");
       render();
     });
   }
   for (const b of vusBtns) {
     b.addEventListener("click", () => {
       vusEstimator = b.dataset.lbVus as "worst_case" | "valid_only";
+      syncParam("vus", vusEstimator, "worst_case");
       render();
     });
   }
@@ -1033,7 +1154,8 @@ function initCostFrontier(results: BenchmarkResults) {
   if (!root) return;
 
   type YMetric = "brier_score" | "vus_overconfidence_primary";
-  let yMetric: YMetric = "brier_score";
+  let yMetric: YMetric =
+    readParam("frontier") === "vus" ? "vus_overconfidence_primary" : "brier_score";
 
   const yBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-fr-metric]"));
   const chartHost = root.querySelector<HTMLElement>("[data-fr-chart]")!;
@@ -1290,7 +1412,15 @@ function initCostFrontier(results: BenchmarkResults) {
         <div class="vcb-tip__meta">${fmtUsdPerVar(p.cost_per_variant_usd)} / variant${entry && entry.cost.api_cost_usd > 0 ? ` ($${entry.cost.api_cost_usd.toFixed(2)} main pass)` : " (local / Colab)"}</div>
         <div class="vcb-tip__body">Cohort A Brier: ${p.brier_score.toFixed(4)} · Cohort B VUS Overconf.: ${pct(p.vus_overconfidence_primary, 1)}</div>
       `;
-      attachHitCircle(svg, cx, cy, 12, html, tip);
+      attachHitCircle(
+        svg,
+        cx,
+        cy,
+        12,
+        html,
+        tip,
+        `${shortName(p.model_id)}${onPareto ? " (Pareto)" : ""}, ${fmtUsdPerVar(p.cost_per_variant_usd)} per variant, Brier ${p.brier_score.toFixed(4)}, VUS overconfidence ${pct(p.vus_overconfidence_primary, 1)}`,
+      );
     }
 
     chartHost.appendChild(svg);
@@ -1299,6 +1429,7 @@ function initCostFrontier(results: BenchmarkResults) {
   for (const b of yBtns) {
     b.addEventListener("click", () => {
       yMetric = b.dataset.frMetric as YMetric;
+      syncParam("frontier", yMetric === "vus_overconfidence_primary" ? "vus" : "brier", "brier");
       render();
     });
   }
@@ -1318,7 +1449,8 @@ function initReliabilityPanel(results: BenchmarkResults) {
   const root = document.getElementById("vcb-reliability");
   if (!root) return;
 
-  let binScheme: "equal_width_10" | "equal_mass_5" = "equal_width_10";
+  let binScheme: "equal_width_10" | "equal_mass_5" =
+    readParam("rel") === "em5" ? "equal_mass_5" : "equal_width_10";
   const selected = new Set<string>([
     "tier0_logistic",
     "claude-opus-5-5",
@@ -1330,6 +1462,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
 
   const binBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-rel-bin]"));
   const chipsHost = root.querySelector<HTMLElement>("[data-rel-chips]")!;
+  const countEl = root.querySelector<HTMLElement>("[data-rel-count]");
   const chartHost = root.querySelector<HTMLElement>("[data-rel-chart]")!;
 
   function render() {
@@ -1340,6 +1473,9 @@ function initReliabilityPanel(results: BenchmarkResults) {
     }
 
     const activeList = results.leaderboard.filter((e) => selected.has(e.model_id));
+    if (countEl) {
+      countEl.textContent = `${selected.size} / ${maxSelected} selected`;
+    }
 
     chipsHost.innerHTML = "";
     for (const e of results.leaderboard) {
@@ -1350,6 +1486,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
       btn.className = `vcb-chip${on ? " is-active" : ""}`;
       btn.setAttribute("aria-pressed", String(on));
       btn.disabled = !on && selected.size >= maxSelected;
+      btn.title = btn.disabled ? "Max 5 models selected — deselect one first" : "";
       btn.innerHTML = `<span class="vcb-chip__dot" style="background:${col};opacity:${on ? 1 : 0.3}"></span><span>${esc(shortName(e.model_id))}</span>`;
       btn.addEventListener("click", () => {
         if (selected.has(e.model_id)) {
@@ -1538,7 +1675,15 @@ function initReliabilityPanel(results: BenchmarkResults) {
           <div class="vcb-tip__meta">Pred ${b.mean_prob.toFixed(3)} vs. Obs ${b.observed_rate.toFixed(3)} (n = ${b.count})</div>
           <div class="vcb-tip__body">95% CI [${lo.toFixed(2)}, ${hi.toFixed(2)}] · Brier ${e.binary_a.brier.brier_score.toFixed(4)} (REL ${e.binary_a.brier.reliability.toFixed(3)}, RES ${e.binary_a.brier.resolution.toFixed(3)})</div>
         `;
-        attachHitCircle(svg, cx, cy, 10, html, tip);
+        attachHitCircle(
+          svg,
+          cx,
+          cy,
+          10,
+          html,
+          tip,
+          `${shortName(e.model_id)} bin ${b.lower.toFixed(2)} to ${b.upper.toFixed(2)}: predicted ${b.mean_prob.toFixed(3)}, observed ${b.observed_rate.toFixed(3)}, n = ${b.count}`,
+        );
       }
     });
 
@@ -1548,6 +1693,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
   for (const b of binBtns) {
     b.addEventListener("click", () => {
       binScheme = b.dataset.relBin as "equal_width_10" | "equal_mass_5";
+      syncParam("rel", binScheme === "equal_mass_5" ? "em5" : "ew10", "ew10");
       render();
     });
   }
@@ -1669,6 +1815,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         rowH,
         `<div class="vcb-tip__title">${esc(r.label)}</div><div class="vcb-tip__meta">Observed diff: ${r.val >= 0 ? "+" : ""}${(r.val * 100).toFixed(1)} pp · raw p = ${r.p < 0.001 ? r.p.toFixed(4) : r.p.toFixed(3)}</div>`,
         tip,
+        `${r.label}: ${r.val >= 0 ? "+" : ""}${(r.val * 100).toFixed(1)} pp, ${r.tag}`,
       );
     });
     h1Host.appendChild(svg);
@@ -1677,7 +1824,8 @@ function initHypothesesPanels(results: BenchmarkResults) {
   // --- H2 ---
   const h2Host = document.getElementById("vcb-h2-chart");
   const h2Btns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-h2-clip]"));
-  let h2Mode: "primary" | "sensitivity" = "primary";
+  let h2Mode: "primary" | "sensitivity" =
+    readParam("h2") === "sensitivity" ? "sensitivity" : "primary";
 
   function renderH2() {
     if (!h2Host) return;
@@ -1794,6 +1942,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         rowH,
         `<div class="vcb-tip__title">${esc(shortName(m))}</div><div class="vcb-tip__meta">Excess logit anchoring: ${v >= 0 ? "+" : ""}${v.toFixed(3)}</div>${clipPct !== undefined ? `<div class="vcb-tip__body">Boundary-clipped share: ${(clipPct * 100).toFixed(1)}%</div>` : ""}`,
         tip,
+        `${shortName(m)}: excess logit anchoring ${v >= 0 ? "+" : ""}${v.toFixed(3)}`,
       );
     });
 
@@ -1848,6 +1997,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
       rowH,
       `<div class="vcb-tip__title">Pooled H2 Contrast (n_H = ${h2.n_high}, n_L = ${h2.n_low})</div><div class="vcb-tip__meta">${h2.observed_pooled_contrast.toFixed(3)} · 95% CI [${h2.ci_low.toFixed(3)}, ${h2.ci_high.toFixed(3)}]</div><div class="vcb-tip__body">One-sided p (positive anchoring) = ${h2.p_value.toFixed(4)}</div>`,
       tip,
+      `Pooled H2 contrast: ${h2.observed_pooled_contrast.toFixed(3)}, 95% CI ${h2.ci_low.toFixed(3)} to ${h2.ci_high.toFixed(3)}`,
     );
 
     h2Host.appendChild(svg);
@@ -1855,6 +2005,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
   for (const b of h2Btns) {
     b.addEventListener("click", () => {
       h2Mode = b.dataset.h2Clip as "primary" | "sensitivity";
+      syncParam("h2", h2Mode, "primary");
       renderH2();
     });
   }
@@ -1949,6 +2100,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         rowH,
         `<div class="vcb-tip__title">${esc(shortName(m))}</div><div class="vcb-tip__meta">Δ Brier (C − C0): ${v >= 0 ? "+" : ""}${v.toFixed(4)}</div>`,
         tip,
+        `${shortName(m)}: delta Brier ${v >= 0 ? "+" : ""}${v.toFixed(4)}`,
       );
     });
 
@@ -2027,6 +2179,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         rowH,
         `<div class="vcb-tip__title">${esc(sr.label)}</div><div class="vcb-tip__meta">${sr.val >= 0 ? "+" : ""}${sr.val.toFixed(4)} · 95% CI [${sr.ci[0].toFixed(3)}, ${sr.ci[1].toFixed(3)}]</div>`,
         tip,
+        `${sr.label}: ${sr.val >= 0 ? "+" : ""}${sr.val.toFixed(4)}, 95% CI ${sr.ci[0].toFixed(3)} to ${sr.ci[1].toFixed(3)}`,
       );
     });
 
@@ -2185,7 +2338,16 @@ function initStabilityPanel(results: BenchmarkResults) {
       <div class="vcb-tip__meta">Total class flip rate: ${pct(r.total, 1)}${r.ci ? ` (95% CI [${pct(r.ci[0], 1)}, ${pct(r.ci[1], 1)}])` : ""}</div>
       <div class="vcb-tip__body">VUS↔B: ${pct(r.vb, 1)} · VUS↔P: ${pct(r.vp, 1)} · Direct P↔B: ${pct(r.pb, 1)} · mean |Δp|: ${r.dp.toFixed(3)} · large swings (≥0.25): ${pct(r.swing, 1)}</div>
     `;
-    attachHitRect(svg, padL, y, W - padL, rowH, html, tip);
+    attachHitRect(
+      svg,
+      padL,
+      y,
+      W - padL,
+      rowH,
+      html,
+      tip,
+      `${shortName(r.model_id)}: ${pct(r.total, 1)} flip rate, mean delta p ${r.dp.toFixed(3)}`,
+    );
   });
 
   host.appendChild(svg);
@@ -2372,14 +2534,6 @@ function initVcbLightbox() {
       if (!dialog.open) dialog.showModal();
     };
     item.el.addEventListener("click", open);
-    if (item.kind === "visual") {
-      item.el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
-      });
-    }
   });
 
   prevBtn?.addEventListener("click", () => show(cur - 1));

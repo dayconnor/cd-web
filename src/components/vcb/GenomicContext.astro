@@ -117,14 +117,13 @@ function rugColor(mode: string): string {
           <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean crystal</button>
         </div>
 
-        <div
+        <button
+          type="button"
           class="vcb-zoom-trigger"
           data-vcb-zoom
           data-zoom-surface="theme"
           data-zoom-title="TP53 DNA-binding domain · PDB 1TUP"
           data-zoom-sub="Cho et al., Science 1994 (CC BY-SA 3.0) · toggle vector callouts above"
-          role="button"
-          tabindex="0"
           aria-label="Zoom: TP53 DNA-binding domain crystal structure"
         >
           <svg
@@ -237,7 +236,7 @@ function rugColor(mode: string): string {
             </g>
           </svg>
           <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -263,14 +262,13 @@ function rugColor(mode: string): string {
           <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean UMAP</button>
         </div>
 
-        <div
+        <button
+          type="button"
           class="vcb-zoom-trigger"
           data-vcb-zoom
           data-zoom-surface="paper"
           data-zoom-title="gnomAD genetic ancestry UMAP · MLH1 p.Val384Asp"
           data-zoom-sub="Karczewski et al., Nature 2020 Fig. 1a (CC BY 4.0) · EAS 3.41% vs. Global 0.10%"
-          role="button"
-          tabindex="0"
           aria-label="Zoom: gnomAD genetic ancestry UMAP with vector overlays"
         >
           <svg
@@ -330,7 +328,7 @@ function rugColor(mode: string): string {
             </g>
           </svg>
           <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -360,14 +358,13 @@ function rugColor(mode: string): string {
           <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean image</button>
         </div>
 
-        <div
+        <button
+          type="button"
           class="vcb-zoom-trigger"
           data-vcb-zoom
           data-zoom-surface="paper"
           data-zoom-title="ClinVar VCV/RCV germline record & holdout redaction"
           data-zoom-sub="Landrum et al., Nucleic Acids Research 2024 (PMC11701624, US Public Domain)"
-          role="button"
-          tabindex="0"
           aria-label="Zoom: ClinVar germline record with redaction overlays"
         >
           <svg
@@ -424,7 +421,7 @@ function rugColor(mode: string): string {
             </g>
           </svg>
           <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -452,14 +449,13 @@ function rugColor(mode: string): string {
           <button type="button" aria-pressed="false" data-vcb-layer-btn="clean">Clean Nature figure</button>
         </div>
 
-        <div
+        <button
+          type="button"
           class="vcb-zoom-trigger"
           data-vcb-zoom
           data-zoom-surface="paper"
           data-zoom-title="gnomAD LOEUF deciles overlaid with 84 ACMG SF v3.3 genes"
           data-zoom-sub="Karczewski et al., Nature 2020 Fig. 3a (CC BY 4.0) · gnomAD v4.1.2 MANE Select"
-          role="button"
-          tabindex="0"
           aria-label="Zoom: gnomAD LOEUF deciles with 84 ACMG genes overlay"
         >
           <svg
@@ -539,12 +535,12 @@ function rugColor(mode: string): string {
             </g>
           </svg>
           <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-        </div>
+        </button>
 
         <div class="vcb-hm-legend">
           <span><strong>Rug (84 ACMG genes):</strong></span>
           <span class="vcb-legend-item">
-            <span class="vcb-legend-swatch" style="background:#1b140f;"></span>
+            <span class="vcb-legend-swatch" style="background:#1b140f;border:1px solid var(--rule-strong);"></span>
             <span>AD/SD (72)</span>
           </span>
           <span class="vcb-legend-item">
@@ -582,15 +578,14 @@ function rugColor(mode: string): string {
           </p>
         </div>
         <div class="vcb-structure-thumb-wrap">
-          <div
+          <button
+            type="button"
             class="vcb-zoom-trigger"
             data-vcb-zoom
             data-zoom-surface="theme"
             data-zoom-src={mlh1Opt?.src}
             data-zoom-title="MLH1 N-terminal ATPase dimer · PDB 4P7A"
             data-zoom-sub="Wu et al., Structure 2015 · EMBL-EBI PDBe (CC0/CC BY 4.0)"
-            role="button"
-            tabindex="0"
             aria-label="Zoom: MLH1 N-terminal ATPase domain dimer crystal structure"
           >
             <Image
@@ -601,7 +596,7 @@ function rugColor(mode: string): string {
               class="vcb-structure-thumb"
             />
             <span class="vcb-zoom-hint vcb-zoom-hint--thumb" aria-hidden="true">⤢</span>
-          </div>
+          </button>
           <span class="vcb-structure-thumb-cap">MLH1 · PDB 4P7A</span>
         </div>
       </div>
@@ -612,14 +607,13 @@ function rugColor(mode: string): string {
             <span class="vcb-hm-head__title">TP53 residues 266–280</span>
             <span class="vcb-badge vcb-badge--path">R273H → 0.9889</span>
           </div>
-          <div
+          <button
+            type="button"
             class="vcb-zoom-trigger"
             data-vcb-zoom
             data-zoom-surface="theme"
             data-zoom-title="AlphaMissense matrix · TP53 residues 266–280"
             data-zoom-sub="R273H = 0.9889 · AlphaFold DB P04637 (CC BY 4.0)"
-            role="button"
-            tabindex="0"
             aria-label="Zoom: AlphaMissense TP53 residues 266 to 280 heatmap"
           >
             <svg
@@ -671,7 +665,7 @@ function rugColor(mode: string): string {
               })}
             </svg>
             <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-          </div>
+          </button>
         </div>
 
         <div class="vcb-hm-panel">
@@ -679,14 +673,13 @@ function rugColor(mode: string): string {
             <span class="vcb-hm-head__title">MLH1 residues 377–391</span>
             <span class="vcb-badge vcb-badge--path">V384D → 0.9976</span>
           </div>
-          <div
+          <button
+            type="button"
             class="vcb-zoom-trigger"
             data-vcb-zoom
             data-zoom-surface="theme"
             data-zoom-title="AlphaMissense matrix · MLH1 residues 377–391"
             data-zoom-sub="V384D = 0.9976 · AlphaFold DB P40692 (CC BY 4.0)"
-            role="button"
-            tabindex="0"
             aria-label="Zoom: AlphaMissense MLH1 residues 377 to 391 heatmap"
           >
             <svg
@@ -738,7 +731,7 @@ function rugColor(mode: string): string {
               })}
             </svg>
             <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -755,14 +748,13 @@ function rugColor(mode: string): string {
         <span class="vcb-hm-head__title">gnomAD v4.1 exact allele frequency by ancestry · MLH1 3-37025749-T-A</span>
         <span class="vcb-badge vcb-badge--benign">EAS 3.41% vs. Global 0.10%</span>
       </div>
-      <div
+      <button
+        type="button"
         class="vcb-zoom-trigger"
         data-vcb-zoom
         data-zoom-surface="theme"
         data-zoom-title="gnomAD v4.1 allele frequency by ancestry · 3-37025749-T-A"
         data-zoom-sub="InSiGHT BA1 cutoff 0.1% · EAS 3.41% (21 homozygotes)"
-        role="button"
-        tabindex="0"
         aria-label="Zoom: gnomAD v4.1 ancestry allele frequency bar chart"
       >
         <svg class="vcb-hm-svg" viewBox={`0 0 ${ancW} ${ancH}`} role="img" aria-label="gnomAD v4.1 ancestry-group allele frequencies for MLH1 p.Val384Asp">
@@ -795,7 +787,7 @@ function rugColor(mode: string): string {
           <text x={ancPadL + ancPlotW / 2} y={ancH - 4} text-anchor="middle" font-family="var(--serif)" font-size="12" fill="var(--chart-axis)">allele frequency (gnomAD v4.1 joint, linear scale)</text>
         </svg>
         <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-      </div>
+      </button>
     </div>
 
     <div class="vcb-subpanel">
@@ -803,14 +795,13 @@ function rugColor(mode: string): string {
       <p class="vcb-subpanel__note" style="margin-bottom:0.55rem;">
         Setting inclusive Benign at <code>p ≤ 0.10</code> drops Tavtigian's <code>0.10</code> prior right onto the decision cliff—explaining <code>GPT-6.2 Sol</code>'s <code>26.7%</code> VUS↔Benign flip rate.
       </p>
-      <div
+      <button
+        type="button"
         class="vcb-zoom-trigger"
         data-vcb-zoom
         data-zoom-surface="theme"
         data-zoom-title="ACMG/AMP Bayesian probability scale"
         data-zoom-sub="Tavtigian et al., Genetics in Medicine 2018 (PMC6336098)"
-        role="button"
-        tabindex="0"
         aria-label="Zoom: Tavtigian 2018 ACMG Bayesian probability scale"
       >
         <svg class="vcb-hm-svg" viewBox={`0 0 ${tavW} 166`} role="img" aria-label="Tavtigian 2018 ACMG Bayesian probability scale from 0 to 1">
@@ -848,7 +839,7 @@ function rugColor(mode: string): string {
           })}
         </svg>
         <span class="vcb-zoom-hint" aria-hidden="true">Zoom ⤢</span>
-      </div>
+      </button>
       <div class="vcb-hm-legend">
         <span><strong>Tavtigian odds multipliers (odds<sub>Path</sub>):</strong></span>
         <span>Supporting <code>2.08×</code></span>

@@ -45,19 +45,19 @@ const gemCohortList = Object.entries(curated.gemini_failures_by_cohort)
     <span class="vcb-badge">commit {results.metadata.eval_repo_commit.slice(0, 7)} · seed {results.metadata.global_seed}</span>
   </div>
 
-  <div class="vcb-table-wrap">
+  <div class="vcb-table-wrap" role="region" aria-label="Complete frozen benchmark metrics" tabindex="0">
     <table class="vcb-table">
       <thead>
         <tr>
-          <th>Model</th>
-          <th>Brier ↓<br /><span style="font-size:0.78rem;opacity:0.82;">REL/RES</span></th>
-          <th>AUROC ↑<br /><span style="font-size:0.78rem;opacity:0.82;">95% CI</span></th>
-          <th>Acc (A) ↑<br /><span style="font-size:0.78rem;opacity:0.82;">Abst/Wr</span></th>
-          <th>VUS Over ↓<br /><span style="font-size:0.78rem;opacity:0.82;">↑P / ↓B</span></th>
-          <th>Coher.</th>
-          <th>Fails</th>
-          <th>Flip ↓<br /><span style="font-size:0.78rem;opacity:0.82;">|Δp|</span></th>
-          <th>$/var</th>
+          <th scope="col">Model</th>
+          <th scope="col">Brier ↓<br /><span style="font-size:0.78rem;opacity:0.82;">REL/RES</span></th>
+          <th scope="col">AUROC ↑<br /><span style="font-size:0.78rem;opacity:0.82;">95% CI</span></th>
+          <th scope="col">Acc (A) ↑<br /><span style="font-size:0.78rem;opacity:0.82;">Abst/Wr</span></th>
+          <th scope="col">VUS Over ↓<br /><span style="font-size:0.78rem;opacity:0.82;">↑P / ↓B</span></th>
+          <th scope="col">Coher.</th>
+          <th scope="col">Fails</th>
+          <th scope="col">Flip ↓<br /><span style="font-size:0.78rem;opacity:0.82;">|Δp|</span></th>
+          <th scope="col">$/var</th>
         </tr>
       </thead>
       <tbody>
@@ -76,11 +76,11 @@ const gemCohortList = Object.entries(curated.gemini_failures_by_cohort)
 
           return (
             <tr>
-              <td>
+              <th scope="row">
                 <strong>{meta.short}</strong>
                 {isGem && <sup>†</sup>}
                 <span class="vcb-table__tier">{meta.tierLabel}</span>
-              </td>
+              </th>
               <td>
                 <span class={Math.abs(b.brier_score - bestBrier) < 1e-6 ? "vcb-table__best" : ""}>
                   {b.brier_score.toFixed(4)}
