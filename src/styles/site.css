@@ -451,19 +451,39 @@ html[data-phi="on"] .bg-geometry--page {
   color: var(--ink-faint);
 }
 
+.colophon__id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+}
+
+.colophon__brand {
+  font-family: var(--display);
+  font-size: 1.12rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.colophon__brand:hover {
+  color: var(--highlight);
+}
+
 .colophon nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem 1.35rem;
 }
 
-.colophon a {
+.colophon nav a {
   color: var(--ink-faint);
   text-decoration: none;
 }
 
-.colophon a:hover {
-  color: var(--accent);
+.colophon nav a:hover {
+  color: var(--highlight);
 }
 
 /* ------------------------------------------------ Ornamental Dividers -- */
