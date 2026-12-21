@@ -1,15 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <radialGradient id="dusk" cx="56%" cy="34%" r="70%">
-      <stop offset="0%" stop-color="#2c1718"/>
-      <stop offset="62%" stop-color="#17110c"/>
-      <stop offset="100%" stop-color="#0f0b08"/>
+    <radialGradient id="coin-bg" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#2b2016"/>
+      <stop offset="66%" stop-color="#15100c"/>
+      <stop offset="100%" stop-color="#0e0a07"/>
     </radialGradient>
+    <linearGradient id="crest" x1="18%" y1="14%" x2="62%" y2="76%">
+      <stop offset="0%" stop-color="#d96c74"/>
+      <stop offset="52%" stop-color="#cf5e66"/>
+      <stop offset="100%" stop-color="#a83844"/>
+    </linearGradient>
+    <linearGradient id="helm" x1="22%" y1="18%" x2="78%" y2="88%">
+      <stop offset="0%" stop-color="#f0ca82"/>
+      <stop offset="52%" stop-color="#e2b062"/>
+      <stop offset="100%" stop-color="#ba8434"/>
+    </linearGradient>
   </defs>
-  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#dusk)" stroke="#d16568" stroke-opacity="0.52" stroke-width="1.5"/>
-  <circle cx="32" cy="32" r="22" stroke="#d16568" stroke-opacity="0.22" stroke-width="1"/>
-  <!-- Sculpted waxing crescent moon -->
-  <path d="M44.5 41.2A16.5 16.5 0 0 1 22.8 19.5a17 17 0 1 0 21.7 21.7Z" fill="#d16568" fill-opacity="0.92"/>
-  <!-- 4-point Romantic evening star -->
-  <path d="M42.5 15.5 L44.3 21.7 L50.5 23.5 L44.3 25.3 L42.5 31.5 L40.7 25.3 L34.5 23.5 L40.7 21.7 Z" fill="#f5eee4"/>
+
+  <!-- Hellenistic stater coin ground & beaded inner border -->
+  <circle cx="32" cy="32" r="30" fill="url(#coin-bg)" stroke="#e2b062" stroke-opacity="0.72" stroke-width="2"/>
+  <circle cx="32" cy="32" r="26.1" stroke="#e2b062" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="0.8 3.5156" stroke-linecap="round"/>
+
+  <!-- Sweeping burgundy horsehair crest -->
+  <path
+    d="M24.2 18.6C25.2 12.2 33.4 9.6 40.6 13.4C33.4 14 27.6 16 23 21.8C18.8 27.2 16.8 34.4 15.8 44C13.6 42.2 12.2 38.4 12.8 33.4C13.6 26.2 17.8 20.4 24.2 18.6Z"
+    fill="url(#crest)"
+  />
+  <path d="M21 22.8C16.6 27.2 14.6 32.8 14.4 38.8" stroke="#15100c" stroke-opacity="0.36" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M25.6 17.2C28.6 13.8 32.8 12.6 36.8 13.2" stroke="#15100c" stroke-opacity="0.3" stroke-width="1.15" stroke-linecap="round"/>
+
+  <!-- Ivory crest-holder mount -->
+  <path d="M25.2 17.6L28.2 19.6L26 22.2L23 20.2Z" fill="#f6efe2"/>
+
+  <!-- Burnished antique-gold Corinthian helmet -->
+  <path
+    d="M20.2 32.2C20 23.6 26.2 17.8 34.4 18.6C41.2 19.2 44.8 24.2 45.6 29.8L47 33L43.2 34L41.8 31.8L38 33.6L44.2 44.2C44.8 45.8 43.8 48.2 41.4 49.4L31.4 45.2C32 42 31.2 39.2 29.6 37.8L25.4 44.8L18.4 47L21.4 40.6C20.6 37.8 20.2 35 20.2 32.2Z"
+    fill="url(#helm)"
+  />
+
+  <!-- Recessed almond eye-slit -->
+  <path d="M32.4 29.2Q37.4 27.6 42.6 30.2Q38.4 32.6 33.4 31.4Z" fill="#15100c"/>
+
+  <!-- Specular ivory dome ridge & subtle cheek bevel -->
+  <path d="M25 25.8Q31 20.4 38 22.8" stroke="#f6efe2" stroke-opacity="0.6" stroke-width="1.9" stroke-linecap="round"/>
+  <path d="M30.6 36.2C33.8 38.2 37.8 41.8 41 45.8" stroke="#15100c" stroke-opacity="0.3" stroke-width="1.1" stroke-linecap="round"/>
 </svg>
