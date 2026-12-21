@@ -84,7 +84,7 @@ html[data-theme="stone"] {
   --rule: rgba(118, 90, 52, 0.18);
   --rule-strong: rgba(118, 90, 52, 0.36);
   --accent: #8f6218;
-  --accent-soft: #976f2d;
+  --accent-soft: #845c1b;
   --accent-glow: rgba(143, 98, 24, 0.24);
   --highlight: #802026;
   --highlight-soft: #924044;
@@ -107,19 +107,19 @@ html[data-theme="stone"] {
   --chart-stripe: rgba(118, 90, 52, 0.04);
   --chart-label-pri: #231915;
   --chart-label-sec: #5c4942;
-  --chart-muted: #847067;
+  --chart-muted: #705d54;
 
   /* Decoupled Botanical & Mineral chart colorway (Stone) */
   --chart-s0: #255d96;
-  --chart-s1: #946820;
+  --chart-s1: #875d18;
   --chart-s2: #1f6e59;
   --chart-s3: #6c4a82;
   --chart-s4: #56616c;
   --chart-alert: #b5451b;
 
   /* Artificial Analysis / creator brand colors (Stone) */
-  --lab-anthropic: #c4582e;
-  --lab-openai: #0d8a68;
+  --lab-anthropic: #a8441e;
+  --lab-openai: #087356;
   --lab-google: #2563c9;
   --lab-deepseek: #3b52d4;
   --lab-qwen: #6f42c1;
@@ -234,8 +234,8 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 1px solid var(--highlight);
-  outline-offset: 4px;
+  outline: 1.5px solid var(--highlight);
+  outline-offset: 3px;
   border-radius: 2px;
 }
 

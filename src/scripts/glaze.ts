@@ -245,8 +245,10 @@
   }, { passive: true });
 
   const start = performance.now();
+  let rafId: number | null = null;
 
   const render = (now: number) => {
+    rafId = null;
     const t = reduced ? 12.0 : (now - start) * 0.001;
     const isLight = html.dataset.theme === "stone" ? 1.0 : 0.0;
     const vw = Math.max(window.innerWidth, 1);
@@ -277,10 +279,24 @@
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (!reduced) requestAnimationFrame(render);
+    if (!reduced && !document.hidden) {
+      rafId = requestAnimationFrame(render);
+    }
   };
 
-  requestAnimationFrame(render);
+  if (!document.hidden || reduced) {
+    rafId = requestAnimationFrame(render);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    } else if (!reduced && rafId === null) {
+      rafId = requestAnimationFrame(render);
+    }
+  });
   if (reduced) {
     let scrollQueued = false;
     window.addEventListener("scroll", () => {
