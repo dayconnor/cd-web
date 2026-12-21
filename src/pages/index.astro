@@ -227,7 +227,7 @@ const person = {
             </button>
           </div>
 
-          <span id="sunset-caption">
+          <span id="sunset-caption" aria-live="polite">
             <span class="caption-hour">{empireSeries[0].hour}</span> · {empireSeries[0].artist}, <em>{empireSeries[0].title}</em> ({empireSeries[0].year})
           </span>
         </figcaption>
@@ -398,6 +398,7 @@ const person = {
       <div class="col marquee-foot">
         <div class="rail-controls" aria-label="Scroll paintings">
           <button type="button" id="rail-prev" aria-label="Scroll left">←</button>
+          <button type="button" id="rail-pause" class="rail-pause" aria-pressed="false" aria-label="Pause scrolling paintings">pause</button>
           <button type="button" id="rail-next" aria-label="Scroll right">→</button>
         </div>
       </div>
@@ -491,10 +492,18 @@ const person = {
   <!-- Gallery lightbox -->
   <dialog class="lightbox" id="lightbox" aria-label="Gallery view">
     <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <span class="lightbox-count" id="lightbox-count"></span>
+        <div class="lightbox-actions">
+          <button type="button" class="lightbox-btn" id="lightbox-prev" aria-label="Previous image">← prev</button>
+          <button type="button" class="lightbox-btn" id="lightbox-next" aria-label="Next image">next →</button>
+          <button type="button" class="lightbox-btn lightbox-btn--close" id="lightbox-close" aria-label="Close gallery view">close ×</button>
+        </div>
+      </div>
       <div class="lightbox-stage">
         <img id="lightbox-img" alt="" />
       </div>
-      <div class="lightbox-bar">
+      <div class="lightbox-bar" aria-live="polite">
         <cite id="lightbox-title"></cite>
         <span id="lightbox-artist"></span>
       </div>
@@ -576,6 +585,8 @@ const person = {
       const marquee = document.getElementById("marquee");
       const track = document.getElementById("marquee-track");
       const firstSet = track?.querySelector<HTMLElement>(".marquee-set");
+      const pauseBtn = document.getElementById("rail-pause") as HTMLButtonElement | null;
+      const panelPaintings = document.getElementById("panel-paintings");
       if (!marquee || !track || !firstSet) return;
 
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -583,10 +594,21 @@ const person = {
       let glideRemaining = 0;
       let holdDir = 0;
       let paused = false;
+      let userPaused = reduced;
       let dragging = false;
       let dragStartX = 0;
       let dragMoved = false;
+      let inView = true;
+      let rafId: number | null = null;
       let lastTime = performance.now();
+
+      const syncPauseBtn = () => {
+        if (!pauseBtn) return;
+        pauseBtn.setAttribute("aria-pressed", String(userPaused));
+        pauseBtn.setAttribute("aria-label", userPaused ? "Play scrolling paintings" : "Pause scrolling paintings");
+        pauseBtn.textContent = userPaused ? "play" : "pause";
+      };
+      syncPauseBtn();
 
       let loopWidth = firstSet.getBoundingClientRect().width;
       const updateLoopWidth = () => {
@@ -599,11 +621,86 @@ const person = {
       }
       const getLoopWidth = () => loopWidth || (loopWidth = firstSet.getBoundingClientRect().width);
       const wrap = (val: number, w: number) => (w > 0 ? ((val % w) + w) % w : 0);
+      const applyTransform = () => {
+        track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      };
+
+      const shouldTick = () =>
+        !document.hidden &&
+        inView &&
+        !panelPaintings?.hidden &&
+        ((!paused && !userPaused) || dragging || holdDir !== 0 || Math.abs(glideRemaining) > 0.5);
+
+      const tick = (now: number) => {
+        rafId = null;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (!panelPaintings?.hidden) {
+          const w = getLoopWidth();
+
+          if (!dragging && w > 0) {
+            let delta = 0;
+            if (holdDir !== 0) {
+              delta = holdDir * 520 * dt;
+              glideRemaining = 0;
+            } else if (Math.abs(glideRemaining) > 0.5) {
+              const step = glideRemaining * (1 - Math.exp(-8 * dt));
+              delta = step;
+              glideRemaining -= step;
+            } else {
+              glideRemaining = 0;
+              delta = (paused || userPaused ? 0 : 22) * dt;
+            }
+            offset = wrap(offset + delta, w);
+          }
+
+          applyTransform();
+        }
+        if (shouldTick()) {
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+
+      const ensureRunning = () => {
+        if (rafId === null && shouldTick()) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+
+      if ("IntersectionObserver" in window) {
+        const mio = new IntersectionObserver(
+          (entries) => {
+            inView = entries.some((e) => e.isIntersecting);
+            if (inView) ensureRunning();
+          },
+          { threshold: 0.01 }
+        );
+        mio.observe(marquee);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else {
+          ensureRunning();
+        }
+      });
+
+      pauseBtn?.addEventListener("click", () => {
+        userPaused = !userPaused;
+        syncPauseBtn();
+        ensureRunning();
+      });
+
+      window.addEventListener("cd-marquee-wake", ensureRunning);
 
       marquee.addEventListener("mouseenter", () => { paused = true; });
-      marquee.addEventListener("mouseleave", () => { paused = false; dragging = false; });
+      marquee.addEventListener("mouseleave", () => { paused = false; dragging = false; ensureRunning(); });
       marquee.addEventListener("focusin", () => { paused = true; });
-      marquee.addEventListener("focusout", () => { paused = false; });
+      marquee.addEventListener("focusout", () => { paused = false; ensureRunning(); });
 
       marquee.addEventListener(
         "wheel",
@@ -612,6 +709,7 @@ const person = {
             e.preventDefault();
             const w = getLoopWidth();
             offset = wrap(offset + e.deltaX, w);
+            applyTransform();
           }
         },
         { passive: false }
@@ -622,6 +720,7 @@ const person = {
         dragMoved = false;
         glideRemaining = 0;
         dragStartX = e.clientX;
+        ensureRunning();
       });
       window.addEventListener("pointermove", (e) => {
         if (!dragging) return;
@@ -630,11 +729,14 @@ const person = {
         dragStartX = e.clientX;
         const w = getLoopWidth();
         offset = wrap(offset - dx, w);
+        applyTransform();
       });
-      window.addEventListener("pointerup", () => {
+      const endPointer = () => {
         dragging = false;
         holdDir = 0;
-      });
+      };
+      window.addEventListener("pointerup", endPointer);
+      window.addEventListener("pointercancel", endPointer);
 
       marquee.addEventListener(
         "click",
@@ -659,6 +761,7 @@ const person = {
           holdTimer = window.setTimeout(() => {
             held = true;
             holdDir = dir;
+            ensureRunning();
           }, 180);
         });
         const stopHold = () => {
@@ -679,8 +782,10 @@ const person = {
           const w = getLoopWidth();
           if (reduced) {
             offset = wrap(offset + dir * 420, w);
+            applyTransform();
           } else {
             glideRemaining += dir * 420;
+            ensureRunning();
           }
         });
       };
@@ -688,36 +793,8 @@ const person = {
       bindRailBtn("rail-prev", -1);
       bindRailBtn("rail-next", 1);
 
-      const panelPaintings = document.getElementById("panel-paintings");
-
-      const tick = (now: number) => {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        if (!panelPaintings?.hidden) {
-          const w = getLoopWidth();
-
-          if (!dragging && w > 0) {
-            let delta = 0;
-            if (holdDir !== 0) {
-              delta = holdDir * 520 * dt;
-              glideRemaining = 0;
-            } else if (Math.abs(glideRemaining) > 0.5) {
-              const step = glideRemaining * (1 - Math.exp(-8 * dt));
-              delta = step;
-              glideRemaining -= step;
-            } else {
-              glideRemaining = 0;
-              delta = (paused || reduced ? 0 : 22) * dt;
-            }
-            offset = wrap(offset + delta, w);
-          }
-
-          track.style.transform = `translate3d(${-offset}px, 0, 0)`;
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+      applyTransform();
+      ensureRunning();
     })();
 
     // Personal collection tabs (paintings · albums · runway)
@@ -747,6 +824,7 @@ const person = {
           panel.classList.add("is-entering");
         }
       });
+      if (tabId === "paintings") window.dispatchEvent(new CustomEvent("cd-marquee-wake"));
     };
 
     personalTabBtns.forEach((btn, idx) => {
@@ -761,6 +839,14 @@ const person = {
           const next = personalTabBtns[(idx + dir + personalTabBtns.length) % personalTabBtns.length];
           const id = next?.dataset.personalTab;
           if (id) activatePersonalTab(id, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          const id = personalTabBtns[0]?.dataset.personalTab;
+          if (id) activatePersonalTab(id, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          const id = personalTabBtns[personalTabBtns.length - 1]?.dataset.personalTab;
+          if (id) activatePersonalTab(id, true);
         }
       });
     });
@@ -770,6 +856,10 @@ const person = {
     const lbImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
     const lbTitle = document.getElementById("lightbox-title");
     const lbArtist = document.getElementById("lightbox-artist");
+    const lbCount = document.getElementById("lightbox-count");
+    const lbPrev = document.getElementById("lightbox-prev") as HTMLButtonElement | null;
+    const lbNext = document.getElementById("lightbox-next") as HTMLButtonElement | null;
+    const lbClose = document.getElementById("lightbox-close") as HTMLButtonElement | null;
 
     interface LightboxEntry {
       el: HTMLElement;
@@ -814,6 +904,10 @@ const person = {
       }
       if (lbTitle) lbTitle.textContent = item.title;
       if (lbArtist) lbArtist.textContent = item.artist;
+      if (lbCount) lbCount.textContent = `${currentIdx + 1} / ${activeGroup.length}`;
+      const multi = activeGroup.length > 1;
+      if (lbPrev) lbPrev.hidden = !multi;
+      if (lbNext) lbNext.hidden = !multi;
     };
 
     const openLightbox = (groupKey: string, idx: number) => {
@@ -840,6 +934,10 @@ const person = {
         if (group) openLightbox(group, Number(btn.dataset.lbIdx ?? 0));
       });
     });
+
+    lbPrev?.addEventListener("click", () => showItem(currentIdx - 1));
+    lbNext?.addEventListener("click", () => showItem(currentIdx + 1));
+    lbClose?.addEventListener("click", () => dialog?.close());
 
     dialog?.addEventListener("click", (e) => {
       if (e.target === dialog) dialog.close();
@@ -1565,6 +1663,19 @@ const person = {
   .rail-controls button:hover { color: var(--highlight); }
   #rail-prev:hover { transform: translateX(-2px); }
   #rail-next:hover { transform: translateX(2px); }
+  .rail-controls .rail-pause {
+    font-size: 0.94rem;
+    padding: 0.25rem 0.2rem;
+    border-bottom: 1px solid transparent;
+  }
+  .rail-controls .rail-pause[aria-pressed="true"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .rail-controls .rail-pause[aria-pressed="true"]:hover {
+    color: var(--highlight);
+    border-bottom-color: var(--highlight);
+  }
 
   .marquee {
     margin-top: clamp(2.25rem, 5vh, 3.25rem);
@@ -1671,12 +1782,53 @@ const person = {
     background: rgba(10, 7, 5, 0.92);
     backdrop-filter: blur(5px);
   }
+  .lightbox :focus-visible {
+    outline-color: #e2b062;
+  }
   .lightbox-inner {
     background: transparent;
     border: 0;
     padding: 0;
     border-radius: 0;
     box-shadow: none;
+  }
+  .lightbox-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.65rem;
+  }
+  .lightbox-count {
+    font-size: 0.92rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: #bfb1a4;
+  }
+  .lightbox-actions {
+    display: flex;
+    align-items: baseline;
+    gap: 0.95rem;
+    margin-left: auto;
+  }
+  .lightbox-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    padding: 0.14rem 0.04rem;
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    color: #bfb1a4;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .lightbox-btn:hover {
+    color: #cf5e66;
+    border-bottom-color: #cf5e66;
+  }
+  .lightbox-btn--close {
+    color: #f5eee4;
+    border-bottom-color: rgba(245, 238, 228, 0.25);
   }
   .lightbox-stage {
     position: relative;
