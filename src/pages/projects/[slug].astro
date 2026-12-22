@@ -11,7 +11,7 @@ import Heading from "../../components/Heading.astro";
 import Table from "../../components/Table.astro";
 import Figure from "../../components/Figure.astro";
 import Link from "../../components/Link.astro";
-import { getProjects, isoDay, formatMonthYear, type Project } from "../../lib/projects";
+import { getProjects, isoDay, formatShortMonthYear, type Project } from "../../lib/projects";
 import { site } from "../../site";
 
 export const getStaticPaths = (async () => {
@@ -36,6 +36,10 @@ const { Content, headings } = await render(entry);
 const { title, label, summary, date, repo, dashboard, streamlit } = entry.data;
 const sections = headings.filter((h) => h.depth === 2);
 const live = summary.startsWith("In progress");
+const formatProjectDate = (p: Project) =>
+  p.data.summary.startsWith("In progress")
+    ? String(p.data.date.getUTCFullYear())
+    : formatShortMonthYear(p.data.date);
 
 const shortTitles: Record<string, string> = {
   "polymarket-calibration": "Polymarket Calibration",
@@ -75,7 +79,7 @@ const article = {
           <p class="cover__eyebrow">
             <a href="/#projects">← projects</a>
             <span class="cover__sep" aria-hidden="true">·</span>
-            <time datetime={isoDay(date)}>{formatMonthYear(date)}</time>
+            <time datetime={isoDay(date)}>{live ? date.getUTCFullYear() : formatShortMonthYear(date)}</time>
             {live && (
               <>
                 <span class="cover__sep" aria-hidden="true">·</span>
@@ -128,7 +132,7 @@ const article = {
           {older && (
             <li class="older">
               <a href={`/projects/${older.id}`}>
-                <small>older · {formatMonthYear(older.data.date)}</small>
+                <small>older · {formatProjectDate(older)}</small>
                 <span>{shortTitles[older.id] ?? older.data.label}</span>
               </a>
             </li>
@@ -136,7 +140,7 @@ const article = {
           {newer && (
             <li class="newer">
               <a href={`/projects/${newer.id}`}>
-                <small>newer · {formatMonthYear(newer.data.date)}</small>
+                <small>newer · {formatProjectDate(newer)}</small>
                 <span>{shortTitles[newer.id] ?? newer.data.label}</span>
               </a>
             </li>
