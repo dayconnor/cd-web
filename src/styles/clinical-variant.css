@@ -3,25 +3,6 @@
    Open canvas, hairline rules, upright literary typography, zero nested boxes
    ========================================================================== */
 
-@media (min-width: 1040px) {
-  .reading:has(.vcb-fig, .vcb-plate) .prose {
-    max-width: 52rem;
-  }
-
-  .reading:has(.vcb-fig, .vcb-plate) .prose > p,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > ul,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > ol,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > h2,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > h3,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > blockquote,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > .vcb-skeleton,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > .vcb-wip-banner,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > .vcb-trace-grid,
-  .reading:has(.vcb-fig, .vcb-plate) .prose > .table-wrap {
-    max-width: 42.5rem;
-  }
-}
-
 /* ----------------------------------------------------- Writing Skeleton -- */
 
 .vcb-skeleton {

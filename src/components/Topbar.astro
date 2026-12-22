@@ -9,11 +9,7 @@ const { current } = Astro.props;
   <div class="col topbar__inner">
     <p class="brand"><a href="/">connor day</a></p>
     <nav aria-label="Site">
-      <a href="/#projects" aria-current={current === "projects" ? "page" : undefined}>projects</a>
-      <a href="/gallery" aria-current={current === "gallery" ? "page" : undefined}>gallery</a>
-      <a href={site.cv} target="_blank" rel="noopener">cv</a>
       <a href={site.github} target="_blank" rel="noopener">github</a>
-      <a href={site.linkedin} target="_blank" rel="noopener">linkedin</a>
       <a href="/contact" aria-current={current === "contact" ? "page" : undefined}>contact</a>
     </nav>
   </div>

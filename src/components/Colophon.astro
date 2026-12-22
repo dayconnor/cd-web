@@ -3,17 +3,16 @@
 import { site } from "../site";
 ---
 <footer class="colophon">
-  <div class="col colophon__inner">
-    <div class="colophon__id">
-      <a href="/" class="colophon__brand">connor day</a>
-      <span class="colophon__loc">san diego · bay area</span>
+  <div class="col">
+    <div class="colophon__inner">
+      <div class="colophon__id">
+        <a href="/" class="colophon__brand">connor day</a>
+        <span class="colophon__loc">san diego · bay area</span>
+      </div>
+      <nav aria-label="Elsewhere">
+        <a href={site.github} target="_blank" rel="noopener">github</a>
+        <a href="/contact">contact</a>
+      </nav>
     </div>
-    <nav aria-label="Elsewhere">
-      <a href="/gallery">gallery</a>
-      <a href={site.github} target="_blank" rel="noopener">github</a>
-      <a href={site.linkedin} target="_blank" rel="noopener">linkedin</a>
-      <a href={site.cv} target="_blank" rel="noopener">cv</a>
-      <a href="/contact">contact</a>
-    </nav>
   </div>
 </footer>

@@ -1,30 +1,15 @@
 ---
-// Whisper-faint celestial & horizon cartography aligned to the golden-ratio axes.
+// Whisper-faint Greek & Roman architectural lines aligned to the golden-ratio axes.
 interface Props {
   variant?: "home" | "page";
 }
 
 const { variant = "page" } = Astro.props;
-
-// Delicate compass/sextant degree ticks along the upper celestial horizon arc
-const horizonTicks = [-50, -35, -20, -10, 0, 10, 20, 35, 50].map((deg) => {
-  const rad = ((deg - 90) * Math.PI) / 180;
-  const cx = 720;
-  const cy = 540;
-  const rInner = deg === 0 ? 454 : deg % 20 === 0 ? 462 : 468;
-  const rOuter = 478;
-  return {
-    x1: +(cx + rInner * Math.cos(rad)).toFixed(1),
-    y1: +(cy + rInner * Math.sin(rad)).toFixed(1),
-    x2: +(cx + rOuter * Math.cos(rad)).toFixed(1),
-    y2: +(cy + rOuter * Math.sin(rad)).toFixed(1),
-  };
-});
 ---
 
 <div class={`bg-geometry bg-geometry--${variant}`} aria-hidden="true">
   {variant === "home" ? (
-    <svg viewBox="0 0 1440 2200" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 1440 1650" preserveAspectRatio="xMidYMin slice" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="meridian-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="white" stop-opacity="0" />
@@ -33,33 +18,52 @@ const horizonTicks = [-50, -35, -20, -10, 0, 10, 20, 35, 50].map((deg) => {
           <stop offset="100%" stop-color="white" stop-opacity="0" />
         </linearGradient>
         <mask id="soft-vertical">
-          <rect x="0" y="0" width="1440" height="2200" fill="url(#meridian-fade)" />
+          <rect x="0" y="0" width="1440" height="1650" fill="url(#meridian-fade)" />
         </mask>
       </defs>
 
       <g mask="url(#soft-vertical)">
         <!-- Subtle golden-ratio meridian axes -->
-        <line x1="550" y1="0" x2="550" y2="2200" class="bg-axis" />
-        <line x1="890" y1="0" x2="890" y2="2200" class="bg-faint" />
+        <line x1="550" y1="0" x2="550" y2="1650" class="bg-axis" />
+        <line x1="890" y1="0" x2="890" y2="1650" class="bg-faint" />
 
-        <!-- Upper celestial vault & horizon sightline -->
-        <path d="M 242 540 A 478 478 0 0 1 1198 540" class="bg-faint" />
-        <path d="M 380 540 A 340 340 0 0 1 1060 540" class="bg-dash" />
-        <line x1="120" y1="540" x2="1320" y2="540" class="bg-faint" />
-        {horizonTicks.map((t) => (
-          <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class="bg-tick" />
-        ))}
-        <circle cx="720" cy="62" r="2.2" class="bg-dot" />
-        <circle cx="550" cy="540" r="2.5" class="bg-dot" />
-        <circle cx="890" cy="540" r="2" class="bg-star" />
+        <!-- Far-margin fluted colonnade hairlines (clear of central content) -->
+        <g>
+          <line x1="96" y1="120" x2="96" y2="1520" class="bg-faint" />
+          <line x1="110" y1="120" x2="110" y2="1520" class="bg-faint" />
+          <line x1="124" y1="120" x2="124" y2="1520" class="bg-faint" />
+          <line x1="84" y1="168" x2="136" y2="168" class="bg-tick" />
+          <line x1="84" y1="620" x2="136" y2="620" class="bg-tick" />
+          <line x1="84" y1="1060" x2="136" y2="1060" class="bg-tick" />
+          <line x1="84" y1="1472" x2="136" y2="1472" class="bg-tick" />
 
-        <!-- Mid-page astrolabe orbits & golden spiral -->
-        <g transform="translate(0, 820)">
-          <circle cx="550" cy="440" r="440" class="bg-faint" />
-          <circle cx="550" cy="440" r="272" class="bg-dash" />
-          <circle cx="550" cy="440" r="168" class="bg-faint" />
-          <ellipse cx="550" cy="440" rx="440" ry="128" class="bg-dash" />
-          <line x1="110" y1="440" x2="1330" y2="440" class="bg-faint" />
+          <line x1="1316" y1="120" x2="1316" y2="1520" class="bg-faint" />
+          <line x1="1330" y1="120" x2="1330" y2="1520" class="bg-faint" />
+          <line x1="1344" y1="120" x2="1344" y2="1520" class="bg-faint" />
+          <line x1="1304" y1="168" x2="1356" y2="168" class="bg-tick" />
+          <line x1="1304" y1="620" x2="1356" y2="620" class="bg-tick" />
+          <line x1="1304" y1="1060" x2="1356" y2="1060" class="bg-tick" />
+          <line x1="1304" y1="1472" x2="1356" y2="1472" class="bg-tick" />
+        </g>
+
+        <!-- Upper classical pediment apex & crown point -->
+        <g>
+          <path d="M 240 420 L 720 190 L 1200 420" class="bg-faint" />
+          <path d="M 310 420 L 720 224 L 1130 420" class="bg-dash" />
+          <circle cx="720" cy="190" r="2.2" class="bg-dot" />
+          <circle cx="550" cy="420" r="2" class="bg-star" />
+          <circle cx="890" cy="420" r="2" class="bg-star" />
+        </g>
+
+        <!-- Mid-page Roman semicircular triumphal arch vaults framing Projects -->
+        <g transform="translate(0, 500)">
+          <path d="M 260 540 A 460 460 0 0 1 1180 540" class="bg-faint" />
+          <path d="M 360 540 A 360 360 0 0 1 1080 540" class="bg-dash" />
+          <path d="M 440 540 A 280 280 0 0 1 1000 540" class="bg-faint" />
+          <!-- Subtle springline ticks on outer piers only -->
+          <line x1="260" y1="540" x2="360" y2="540" class="bg-tick" />
+          <line x1="1080" y1="540" x2="1180" y2="540" class="bg-tick" />
+          <!-- Delicate off-center golden spiral & phi mark for the overlay toggle -->
           <path
             d="M110 712
                A 440 440 0 0 1 550 272
@@ -69,17 +73,16 @@ const horizonTicks = [-50, -35, -20, -10, 0, 10, 20, 35, 50].map((deg) => {
                A 64 64 0 0 1 614 544"
             class="bg-gold"
           />
-          <circle cx="550" cy="440" r="3" class="bg-dot" />
-          <circle cx="822" cy="544" r="2" class="bg-star" />
           <circle cx="550" cy="272" r="2" class="bg-star" />
+          <circle cx="822" cy="544" r="2" class="bg-star" />
+          <circle cx="550" cy="440" r="2.6" class="bg-dot" />
           <text x="562" y="432" class="bg-glyph">φ</text>
         </g>
 
-        <!-- Lower horizon arc cradling the paintings gallery -->
-        <g transform="translate(0, 1680)">
-          <path d="M 160 280 A 560 560 0 0 1 1280 280" class="bg-faint" />
-          <ellipse cx="720" cy="280" rx="560" ry="140" class="bg-dash" />
-          <line x1="160" y1="280" x2="1280" y2="280" class="bg-faint" />
+        <!-- Lower wide Roman arch vault cradling the personal gallery -->
+        <g transform="translate(0, 1140)">
+          <path d="M 160 300 A 560 560 0 0 1 1280 300" class="bg-faint" />
+          <path d="M 280 300 A 440 440 0 0 1 1160 300" class="bg-dash" />
           <circle cx="720" cy="140" r="2" class="bg-star" />
         </g>
       </g>
@@ -101,9 +104,20 @@ const horizonTicks = [-50, -35, -20, -10, 0, 10, 20, 35, 50].map((deg) => {
       <g mask="url(#page-soft-vertical)">
         <line x1="550" y1="0" x2="550" y2="1200" class="bg-axis" />
         <line x1="890" y1="0" x2="890" y2="1200" class="bg-faint" />
-        <circle cx="890" cy="310" r="360" class="bg-faint" />
-        <ellipse cx="890" cy="310" rx="360" ry="110" class="bg-dash" />
-        <line x1="180" y1="310" x2="1280" y2="310" class="bg-faint" />
+
+        <!-- Subtle far-right fluted colonnade verticals -->
+        <line x1="1316" y1="120" x2="1316" y2="1080" class="bg-faint" />
+        <line x1="1330" y1="120" x2="1330" y2="1080" class="bg-faint" />
+        <line x1="1344" y1="120" x2="1344" y2="1080" class="bg-faint" />
+        <line x1="1304" y1="168" x2="1356" y2="168" class="bg-tick" />
+        <line x1="1304" y1="1032" x2="1356" y2="1032" class="bg-tick" />
+
+        <!-- Quiet semicircular Roman arch & inner dashed vault around x=890 -->
+        <path d="M 530 480 A 360 360 0 0 1 1250 480" class="bg-faint" />
+        <path d="M 610 480 A 280 280 0 0 1 1170 480" class="bg-dash" />
+        <line x1="530" y1="480" x2="610" y2="480" class="bg-tick" />
+        <line x1="1170" y1="480" x2="1250" y2="480" class="bg-tick" />
+
         <path
           d="M530 532
              A 360 360 0 0 1 890 172
