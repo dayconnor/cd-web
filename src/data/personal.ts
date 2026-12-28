@@ -12,13 +12,13 @@ import worldTour3nd from "../assets/albums/3nd-world-tour.jpg";
 import plainheadFromAnotherPlace from "../assets/albums/plainhead-from-another-place.jpg";
 
 import gucciSs27Look20 from "../assets/runway/gucci_ss27_look20.png";
+import vujaDe009Look15 from "../assets/runway/vuja_de_009_look15.jpg";
+import vujaDe008Look3 from "../assets/runway/vuja_de_008_look3.avif";
 import balenciagaFw22Look50 from "../assets/runway/balenciaga_fw22_look50.jpeg";
 import balenciagaPf22Look61 from "../assets/runway/balenciaga_pf22_look61.jpg";
 import balenciagaFw21Look1 from "../assets/runway/balenciaga_fw21_look1.jpg";
-import balenciagaSs21Look59 from "../assets/runway/balenciaga_ss21_look59.webp";
+import balenciagaSs21Look59 from "../assets/runway/balenciaga_ss21_look59.jpg";
 import diorHommeSs05Look9 from "../assets/runway/dior_homme_ss05_look9.jpg";
-import vujaDe009Look15 from "../assets/runway/vuja_de_009_look15.jpg";
-import vujaDe008Look3 from "../assets/runway/vuja_de_008_look3.avif";
 
 export interface FavoriteAlbum {
   img: ImageMetadata;
@@ -109,6 +109,22 @@ export const runwayLooks: RunwayLook[] = [
     look: "Look 20",
   },
   {
+    img: vujaDe009Look15,
+    house: "Vuja Dé",
+    designer: "Ken Iijima",
+    season: "009 EGO, Fall 2024",
+    look: "Look 15",
+  },
+  {
+    img: vujaDe008Look3,
+    house: "Vuja Dé",
+    designer: "Ken Iijima",
+    season: "008, Spring 2024",
+    look: "Look 3",
+    zoom: 1.24,
+    origin: "50% 81%",
+  },
+  {
     img: balenciagaFw22Look50,
     house: "Balenciaga",
     designer: "Demna Gvasalia",
@@ -144,21 +160,5 @@ export const runwayLooks: RunwayLook[] = [
     designer: "Hedi Slimane",
     season: "Spring 2005 Menswear",
     look: "Look 9",
-  },
-  {
-    img: vujaDe009Look15,
-    house: "Vuja Dé",
-    designer: "Ken Iijima",
-    season: "009 EGO, Fall 2024",
-    look: "Look 15",
-  },
-  {
-    img: vujaDe008Look3,
-    house: "Vuja Dé",
-    designer: "Ken Iijima",
-    season: "008, Spring 2024",
-    look: "Look 3",
-    zoom: 1.24,
-    origin: "50% 81%",
   },
 ];
