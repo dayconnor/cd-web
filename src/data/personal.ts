@@ -7,6 +7,13 @@ import summrsIsolation from "../assets/albums/summrs-isolation.jpg";
 import casiopeaDebut from "../assets/albums/casiopea-casiopea.jpg";
 
 import gucciSs27Look20 from "../assets/runway/gucci_ss27_look20.png";
+import balenciagaFw22Look50 from "../assets/runway/balenciaga_fw22_look50.jpeg";
+import balenciagaPf22Look61 from "../assets/runway/balenciaga_pf22_look61.jpg";
+import balenciagaFw21Look1 from "../assets/runway/balenciaga_fw21_look1.jpg";
+import balenciagaSs21Look59 from "../assets/runway/balenciaga_ss21_look59.webp";
+import diorHommeSs05Look9 from "../assets/runway/dior_homme_ss05_look9.jpg";
+import vujaDe009Look15 from "../assets/runway/vuja_de_009_look15.jpg";
+import vujaDe008Look3 from "../assets/runway/vuja_de_008_look3.avif";
 
 export interface FavoriteAlbum {
   img: ImageMetadata;
@@ -21,6 +28,8 @@ export interface RunwayLook {
   designer?: string;
   season: string;
   look: string;
+  zoom?: number;
+  origin?: string;
 }
 
 export const favoriteAlbums: FavoriteAlbum[] = [
@@ -63,5 +72,58 @@ export const runwayLooks: RunwayLook[] = [
     designer: "Demna Gvasalia",
     season: "Spring 2027 RTW",
     look: "Look 20",
+  },
+  {
+    img: balenciagaFw22Look50,
+    house: "Balenciaga",
+    designer: "Demna Gvasalia",
+    season: "Fall 2022 RTW",
+    look: "Look 50",
+  },
+  {
+    img: balenciagaPf22Look61,
+    house: "Balenciaga",
+    designer: "Demna Gvasalia",
+    season: "Pre-Fall 2022",
+    look: "Look 61",
+  },
+  {
+    img: balenciagaFw21Look1,
+    house: "Balenciaga",
+    designer: "Demna Gvasalia",
+    season: "Fall 2021 RTW",
+    look: "Look 1",
+    zoom: 1.2,
+    origin: "52% 46%",
+  },
+  {
+    img: balenciagaSs21Look59,
+    house: "Balenciaga",
+    designer: "Demna Gvasalia",
+    season: "Spring 2021 RTW",
+    look: "Look 59",
+  },
+  {
+    img: diorHommeSs05Look9,
+    house: "Dior Homme",
+    designer: "Hedi Slimane",
+    season: "Spring 2005 Menswear",
+    look: "Look 9",
+  },
+  {
+    img: vujaDe009Look15,
+    house: "Vuja Dé",
+    designer: "Ken Iijima",
+    season: "009 EGO, Fall 2024",
+    look: "Look 15",
+  },
+  {
+    img: vujaDe008Look3,
+    house: "Vuja Dé",
+    designer: "Ken Iijima",
+    season: "008, Spring 2024",
+    look: "Look 3",
+    zoom: 1.24,
+    origin: "50% 81%",
   },
 ];

@@ -407,6 +407,12 @@ const person = {
           {runwayLooks.map((r, idx) => {
             const title = r.designer ? `${r.house} by ${r.designer}` : r.house;
             const meta = `${r.season} · ${r.look}`;
+            const imgStyle =
+              r.zoom || r.origin
+                ? [r.zoom ? `--runway-zoom: ${r.zoom}` : "", r.origin ? `--runway-origin: ${r.origin}` : ""]
+                    .filter(Boolean)
+                    .join("; ")
+                : undefined;
             return (
               <figure class="media-card">
                 <button
@@ -423,6 +429,7 @@ const person = {
                       alt={`${title}, ${r.season}, ${r.look}`}
                       widths={[420, 840]}
                       sizes="(max-width: 540px) 46vw, 240px"
+                      style={imgStyle}
                     />
                   </span>
                 </button>
@@ -1477,11 +1484,13 @@ const person = {
 
   .media-frame--runway img {
     object-position: center top;
+    transform-origin: var(--runway-origin, center center);
+    transform: scale(var(--runway-zoom, 1));
   }
 
   .media-btn:hover img {
     filter: brightness(1.04);
-    transform: scale(1.018);
+    transform: scale(calc(var(--runway-zoom, 1) * 1.018));
   }
 
   .media-card figcaption {
