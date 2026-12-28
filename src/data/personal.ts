@@ -4,7 +4,12 @@ import bladeeRedLight from "../assets/albums/bladee-red-light.jpg";
 import kasperGoofyStar from "../assets/albums/kasper-939-goofy-star.jpg";
 import alleenPlainsOpiate from "../assets/albums/alleen-plains-opiate-sessions.jpg";
 import summrsIsolation from "../assets/albums/summrs-isolation.jpg";
+import weilandGrimeyYouth from "../assets/albums/weiland-grimey-youth.jpg";
 import casiopeaDebut from "../assets/albums/casiopea-casiopea.jpg";
+import parisMatchQuattro from "../assets/albums/paris-match-quattro.jpg";
+import aPictureOfHerC from "../assets/albums/a-picture-of-her-c.jpg";
+import worldTour3nd from "../assets/albums/3nd-world-tour.jpg";
+import plainheadFromAnotherPlace from "../assets/albums/plainhead-from-another-place.jpg";
 
 import gucciSs27Look20 from "../assets/runway/gucci_ss27_look20.png";
 import balenciagaFw22Look50 from "../assets/runway/balenciaga_fw22_look50.jpeg";
@@ -58,10 +63,40 @@ export const favoriteAlbums: FavoriteAlbum[] = [
     year: "2019",
   },
   {
+    img: weilandGrimeyYouth,
+    title: "Grimey Youth",
+    artist: "Weiland",
+    year: "2018",
+  },
+  {
     img: casiopeaDebut,
     title: "Casiopea",
     artist: "Casiopea",
     year: "1979",
+  },
+  {
+    img: parisMatchQuattro,
+    title: "QUATTRO",
+    artist: "paris match",
+    year: "2003",
+  },
+  {
+    img: aPictureOfHerC,
+    title: "C",
+    artist: "a picture of her",
+    year: "2013",
+  },
+  {
+    img: worldTour3nd,
+    title: "world tour",
+    artist: "3nd",
+    year: "2009",
+  },
+  {
+    img: plainheadFromAnotherPlace,
+    title: "from another place",
+    artist: "plainhead",
+    year: "2022",
   },
 ];
 
