@@ -1,0 +1,132 @@
+---
+interface Props {
+  label: string;
+  text: string;
+  align?: "left" | "right";
+}
+
+const { label, text, align = "left" } = Astro.props;
+---
+
+<span class="vcb-info" data-vcb-info data-open="false">
+  <button type="button" class="vcb-info__btn" aria-label={label} aria-expanded="false">?</button>
+  <span class={`vcb-info__pop${align === "right" ? " vcb-info__pop--right" : ""}`} role="tooltip">{text}</span>
+</span>
+
+<style is:global>
+  .vcb-info {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+
+  .vcb-info__btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    padding: 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-faint);
+    font-family: var(--serif);
+    font-size: 0.76rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .vcb-info__btn:hover,
+  .vcb-info__btn:focus-visible,
+  .vcb-info[data-open="true"] .vcb-info__btn {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  .vcb-info__pop {
+    position: absolute;
+    top: calc(100% + 0.42rem);
+    left: 0;
+    z-index: 40;
+    width: min(19rem, calc(100vw - 2.5rem));
+    padding: 0.6rem 0.78rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    background: var(--chart-tip-bg);
+    color: var(--ink-soft);
+    font-family: var(--serif);
+    font-size: 0.89rem;
+    line-height: 1.48;
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.42);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.14s ease, visibility 0.14s ease;
+  }
+
+  .vcb-info__pop--right {
+    left: auto;
+    right: 0;
+  }
+
+  .vcb-info:hover .vcb-info__pop,
+  .vcb-info:focus-within .vcb-info__pop,
+  .vcb-info[data-open="true"] .vcb-info__pop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  @media (max-width: 560px) {
+    .vcb-info__pop,
+    .vcb-info__pop--right {
+      left: auto;
+      right: -1rem;
+    }
+  }
+</style>
+
+<script>
+  function bindInfoTips() {
+    if (document.documentElement.dataset.vcbInfoBound === "1") return;
+    document.documentElement.dataset.vcbInfoBound = "1";
+
+    const closeAll = (except?: HTMLElement) => {
+      document.querySelectorAll<HTMLElement>("[data-vcb-info]").forEach((el) => {
+        if (el === except) return;
+        el.dataset.open = "false";
+        el.querySelector("button")?.setAttribute("aria-expanded", "false");
+      });
+    };
+
+    document.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".vcb-info__btn");
+      if (btn) {
+        const wrap = btn.closest<HTMLElement>("[data-vcb-info]");
+        if (!wrap) return;
+        const willOpen = wrap.dataset.open !== "true";
+        closeAll(wrap);
+        wrap.dataset.open = willOpen ? "true" : "false";
+        btn.setAttribute("aria-expanded", String(willOpen));
+        return;
+      }
+      if (!(e.target as HTMLElement).closest("[data-vcb-info]")) {
+        closeAll();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAll();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindInfoTips, { once: true });
+  } else {
+    bindInfoTips();
+  }
+</script>

@@ -1,0 +1,70 @@
+---
+import InfoTip from "./InfoTip.astro";
+---
+
+<section class="vcb-pareto-wrap" aria-label="Pareto frontier and VUS overconfidence">
+  <div class="vcb-pareto-grid">
+    <figure class="vcb-fig vcb-pareto-panel" id="vcb-pareto">
+      <div class="vcb-pareto-panel__head">
+        <h2 class="vcb-pareto-panel__title">
+          Pareto frontier
+          <InfoTip
+            label="About Pareto frontier"
+            text="Lower-left is better. The dashed line connects Pareto-optimal models. Click any square to highlight it across both charts."
+          />
+        </h2>
+        <div class="vcb-pareto-panel__actions">
+          <div class="vcb-seg" role="group" aria-label="Pareto frontier axes">
+            <button type="button" data-pareto-mode="brier_vus" aria-pressed="true" class="is-active">Brier vs. VUS</button>
+            <button type="button" data-pareto-mode="cost_vus" aria-pressed="false">Cost vs. VUS</button>
+            <button type="button" data-pareto-mode="cost_brier" aria-pressed="false">Cost vs. Brier</button>
+          </div>
+          <button
+            type="button"
+            class="vcb-zoom-btn"
+            data-vcb-zoom-chart="#vcb-pareto [data-pareto-chart]"
+            data-zoom-title="Pareto frontier"
+            data-zoom-sub="Calibration, epistemic humility, and cost across 11 models"
+          >Expand</button>
+        </div>
+      </div>
+
+      <div class="vcb-chart-host" data-pareto-chart></div>
+    </figure>
+
+    <figure class="vcb-fig vcb-pareto-panel" id="vcb-vus-tails">
+      <div class="vcb-pareto-panel__head">
+        <h2 class="vcb-pareto-panel__title">
+          VUS overconfidence
+          <InfoTip
+            label="About VUS overconfidence"
+            align="right"
+            text="Share of 45 uncertain variants (Cohort B) called with confident probability or non-VUS labels. Click any row to highlight it across both charts."
+          />
+        </h2>
+        <div class="vcb-pareto-panel__actions">
+          <div class="vcb-seg" role="group" aria-label="Cohort B estimator">
+            <button type="button" data-pareto-est="worst_case" aria-pressed="true" class="is-active">Worst-case</button>
+            <button type="button" data-pareto-est="valid_only" aria-pressed="false">Valid-only</button>
+          </div>
+          <button
+            type="button"
+            class="vcb-zoom-btn"
+            data-vcb-zoom-chart="#vcb-vus-tails [data-tails-chart]"
+            data-zoom-title="VUS overconfidence"
+            data-zoom-sub="Tail breakdown across 45 uncertain variants"
+          >Expand</button>
+        </div>
+      </div>
+
+      <div class="vcb-chart-host" data-tails-chart></div>
+    </figure>
+  </div>
+
+  <div class="vcb-pareto-selection-bar">
+    <p class="vcb-pareto-selection" data-pareto-selection data-active="false">
+      <span>Selected: <span class="vcb-pareto-sel-name" data-pareto-sel-name></span></span>
+      <button type="button" class="vcb-pareto-clear" data-pareto-clear>Clear highlight</button>
+    </p>
+  </div>
+</section>

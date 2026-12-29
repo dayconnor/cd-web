@@ -1,7 +1,19 @@
 ---
 import { loadCuratedCases } from "../../lib/clinical-variant-data";
 
+interface Props {
+  dashboard?: boolean;
+}
+
+const { dashboard = false } = Astro.props;
 const curated = loadCuratedCases();
+
+const shortLabels: Record<string, string> = {
+  "clear-pathogenic": "TP53 R273H",
+  "h2-conflict": "MLH1 V384D",
+  "true-vus": "APC R2305T",
+  "post-cutoff": "GLA P259R",
+};
 ---
 
 <figure class="vcb-fig" id="vcb-ruler">
@@ -14,7 +26,7 @@ const curated = loadCuratedCases();
           aria-pressed={idx === 0 ? "true" : "false"}
           class={idx === 0 ? "is-active" : ""}
         >
-          {c.tab_label}
+          {dashboard ? (shortLabels[c.id] ?? `${c.gene_symbol} ${c.hgvs_p}`) : c.tab_label}
         </button>
       ))}
     </div>
@@ -22,9 +34,9 @@ const curated = loadCuratedCases();
       type="button"
       class="vcb-zoom-btn"
       data-vcb-zoom-chart="#vcb-ruler [data-ruler-chart]"
-      data-zoom-title="Figure 4 · Variant Probability Ruler"
-      data-zoom-sub="How 11 models place the same clinical evidence on [0, 1]"
-    >Expand ⤢</button>
+      data-zoom-title={dashboard ? "Variant predictions" : "Figure 4 · Variant Probability Ruler"}
+      data-zoom-sub="Predicted pathogenicity probability across 11 models"
+    >{dashboard ? "Expand" : "Expand ⤢"}</button>
   </div>
 
   <div data-ruler-meta></div>
@@ -45,10 +57,12 @@ const curated = loadCuratedCases();
     </div>
   </details>
 
-  <figcaption class="vcb-fig__cap">
-    <strong>Figure 4:</strong> Where all 11 models place the same four ClinVar variants on
-    <code>[0, 1]</code> (shaded interval marks VUS <code>0.10–0.90</code>). Tier 1 models show all
-    3 seeds connected by a spread bar; Tier 2A frontier models on Cohort B show Pass 1 (filled) and
-    Pass 2 retest (hollow ring). Click any dot to read its ACMG codes and reasoning.
-  </figcaption>
+  {!dashboard && (
+    <figcaption class="vcb-fig__cap">
+      <strong>Figure 4:</strong> Where all 11 models place the same four ClinVar variants on
+      <code>[0, 1]</code> (shaded interval marks VUS <code>0.10–0.90</code>). Tier 1 models show all
+      3 seeds connected by a spread bar; Tier 2A frontier models on Cohort B show Pass 1 (filled) and
+      Pass 2 retest (hollow ring). Click any dot to read its ACMG codes and reasoning.
+    </figcaption>
+  )}
 </figure>

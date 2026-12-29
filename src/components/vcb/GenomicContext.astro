@@ -14,9 +14,10 @@ interface Props {
     | "clinvar-record"
     | "loeuf-constraint"
     | "appendix-genomics";
+  dashboard?: boolean;
 }
 
-const { kind } = Astro.props;
+const { kind, dashboard = false } = Astro.props;
 const gv = loadGenomicVisuals();
 
 // Optimize raster images for inline SVG <image href={...} /> overlays and high-res zoom
@@ -332,6 +333,7 @@ function rugColor(mode: string): string {
       </div>
     </div>
 
+    {!dashboard && (
     <figcaption class="vcb-fig__cap">
       <strong>Figure 5:</strong> Why ancestry-max frequency matters. On <code>MLH1 p.Val384Asp</code>,
       AlphaMissense screams <code>0.9976</code>, yet gnomAD v4.1 finds it in <code>3.41%</code> of East
@@ -343,6 +345,7 @@ function rugColor(mode: string): string {
         Source: UMAP reproduced from Karczewski et al., <cite>Nature</cite> 2020 · <code>s41586-020-2308-7</code>, Fig. 1a · CC BY 4.0
       </span>
     </figcaption>
+    )}
   </figure>
 )}
 
@@ -425,6 +428,7 @@ function rugColor(mode: string): string {
       </div>
     </div>
 
+    {!dashboard && (
     <figcaption class="vcb-fig__cap">
       <strong>Appendix Figure:</strong> Example ClinVar germline record showing what models receive (teal),
       what is stripped into <code>~/vcb-holdout/</code> before any run (garnet), and the{" "}
@@ -435,6 +439,7 @@ function rugColor(mode: string): string {
         Source: Reproduced from Landrum et al., <cite>Nucleic Acids Research</cite> 2024 · <code>PMC11701624</code> · US Public Domain
       </span>
     </figcaption>
+    )}
   </figure>
 )}
 
@@ -555,6 +560,7 @@ function rugColor(mode: string): string {
       </div>
     </div>
 
+    {!dashboard && (
     <figcaption class="vcb-fig__cap">
       <strong>Appendix Figure:</strong> All 84 ACMG SF v3.3 genes plotted at their gnomAD v4.1.2 MANE Select
       LOEUF percentiles. Hover any tick for exact metrics. Notice <code>{loeufHigh50} / 84</code> genes
@@ -564,6 +570,7 @@ function rugColor(mode: string): string {
         Source: LOEUF deciles from Karczewski et al., <cite>Nature</cite> 2020 · <code>s41586-020-2308-7</code>, Fig. 3a · CC BY 4.0
       </span>
     </figcaption>
+    )}
   </figure>
 )}
 

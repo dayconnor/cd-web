@@ -1,13 +1,18 @@
 ---
+interface Props {
+  dashboard?: boolean;
+}
+
+const { dashboard = false } = Astro.props;
 ---
 
 <figure class="vcb-fig" id="vcb-leaderboard">
   <div class="vcb-controls">
     <div class="vcb-seg" role="group" aria-label="Leaderboard metric">
-      <button type="button" data-lb-metric="brier" aria-pressed="true" class="is-active">Brier (A)</button>
-      <button type="button" data-lb-metric="vus" aria-pressed="false">VUS Overconfidence (B)</button>
-      <button type="button" data-lb-metric="accuracy" aria-pressed="false">Accuracy (A)</button>
-      <button type="button" data-lb-metric="auroc" aria-pressed="false">AUROC (A)</button>
+      <button type="button" data-lb-metric="brier" aria-pressed="true" class="is-active">{dashboard ? "Brier" : "Brier (A)"}</button>
+      <button type="button" data-lb-metric="vus" aria-pressed="false" aria-label="VUS Overconfidence (B)">{dashboard ? "VUS overconfidence" : "VUS Overconfidence (B)"}</button>
+      <button type="button" data-lb-metric="accuracy" aria-pressed="false">{dashboard ? "Accuracy" : "Accuracy (A)"}</button>
+      <button type="button" data-lb-metric="auroc" aria-pressed="false">{dashboard ? "AUROC" : "AUROC (A)"}</button>
     </div>
 
     <div class="vcb-controls" style="margin-bottom:0;gap:0.45rem 1.1rem;">
@@ -19,18 +24,20 @@
         type="button"
         class="vcb-zoom-btn"
         data-vcb-zoom-chart="#vcb-leaderboard [data-lb-chart]"
-        data-zoom-title="Figure 2 · Headline Leaderboard"
+        data-zoom-title={dashboard ? "Metric rankings" : "Figure 2 · Headline Leaderboard"}
         data-zoom-sub="Binary calibration (Cohort A) vs. VUS epistemic humility (Cohort B)"
-      >Expand ⤢</button>
+      >{dashboard ? "Expand" : "Expand ⤢"}</button>
     </div>
   </div>
 
   <div class="vcb-chart-host" data-lb-chart></div>
 
-  <figcaption class="vcb-fig__cap">
-    <strong>Figure 2:</strong> Models re-sort best-to-worst on each metric (lower is better for Brier
-    and VUS Overconfidence; higher is better for Accuracy and AUROC). In VUS Overconfidence, stacked
-    bars separate Pathogenic overcalls (<code>p ≥ 0.90</code>) from Benign overcalls
-    (<code>p ≤ 0.10</code>). Every Tier 2 API model posts <code>0.0%</code> upper-tail overcalls.
-  </figcaption>
+  {!dashboard && (
+    <figcaption class="vcb-fig__cap">
+      <strong>Figure 2:</strong> Models re-sort best-to-worst on each metric (lower is better for Brier
+      and VUS Overconfidence; higher is better for Accuracy and AUROC). In VUS Overconfidence, stacked
+      bars separate Pathogenic overcalls (<code>p ≥ 0.90</code>) from Benign overcalls
+      (<code>p ≤ 0.10</code>). Every Tier 2 API model posts <code>0.0%</code> upper-tail overcalls.
+    </figcaption>
+  )}
 </figure>
