@@ -32,18 +32,6 @@ const SLOT: Record<string, number> = {
   template: 1,
 };
 
-type Shape = "circle" | "diamond" | "square" | "triangle" | "x";
-const SYMBOL: Record<string, Shape> = {
-  "non-crypto": "circle",
-  crypto: "diamond",
-  sports: "circle",
-  politics: "square",
-  weather: "triangle",
-  other: "x",
-  event: "circle",
-  template: "diamond",
-};
-
 const SUBJECTS = ["crypto", "sports", "politics", "weather", "other"] as const;
 const HORIZON_LABEL: Record<string, string> = {
   "1w": "1 week",
@@ -53,7 +41,6 @@ const HORIZON_LABEL: Record<string, string> = {
 const BAND_ORDER = ["0.1c", "0.2-0.5c", "0.6-2c", "2.1-5c", "5.1-10c"];
 
 const colorFor = (entity: string) => SERIES_COLORS[SLOT[entity] ?? 0];
-const symbolFor = (entity: string): Shape => SYMBOL[entity] ?? "circle";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -66,6 +53,26 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
     el.setAttribute(k, String(v));
   }
   return el;
+}
+
+function readParam(key: string): string | null {
+  try {
+    return new URL(window.location.href).searchParams.get(key);
+  } catch {
+    return null;
+  }
+}
+
+function syncParam(key: string, value: string, defaultValue: string) {
+  try {
+    const url = new URL(window.location.href);
+    if (value === defaultValue) {
+      url.searchParams.delete(key);
+    } else {
+      url.searchParams.set(key, value);
+    }
+    history.replaceState(null, "", url.pathname + url.search);
+  } catch {}
 }
 
 function fmtInt(n: number): string {
@@ -118,73 +125,61 @@ function formatTick(v: number): string {
   return Number(v.toFixed(3)).toString();
 }
 
-function markerPath(
-  shape: Shape,
+function squareMark(
   cx: number,
   cy: number,
   r: number,
   color: string,
   open: boolean,
 ): SVGElement {
-  const fill = open ? OPEN_FILL : color;
-  const stroke = color;
-  const sw = open ? 1.8 : 1.2;
-
-  if (shape === "circle") {
-    return svgEl("circle", { cx, cy, r, fill, stroke, "stroke-width": sw });
-  }
-  if (shape === "diamond") {
-    const d = r * 1.25;
-    return svgEl("polygon", {
-      points: `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`,
-      fill,
-      stroke,
-      "stroke-width": sw,
-    });
-  }
-  if (shape === "square") {
-    return svgEl("rect", {
-      x: cx - r,
-      y: cy - r,
-      width: r * 2,
-      height: r * 2,
-      fill,
-      stroke,
-      "stroke-width": sw,
-    });
-  }
-  if (shape === "triangle") {
-    const h = r * 1.25;
-    return svgEl("polygon", {
-      points: `${cx},${cy - h} ${cx + h},${cy + h * 0.85} ${cx - h},${cy + h * 0.85}`,
-      fill,
-      stroke,
-      "stroke-width": sw,
-    });
-  }
-  // "x"
-  const g = svgEl("g", {
-    stroke,
-    "stroke-width": open ? 1.5 : 2.1,
-    "stroke-linecap": "round",
+  return svgEl("rect", {
+    x: cx - r,
+    y: cy - r,
+    width: r * 2,
+    height: r * 2,
+    fill: open ? OPEN_FILL : color,
+    stroke: color,
+    "stroke-width": open ? 1.7 : 1.1,
   });
-  const d = r * 0.95;
-  g.append(
-    svgEl("line", { x1: cx - d, y1: cy - d, x2: cx + d, y2: cy + d }),
-    svgEl("line", { x1: cx - d, y1: cy + d, x2: cx + d, y2: cy - d }),
-  );
-  return g;
+}
+
+let activeTipHide: (() => void) | null = null;
+let activeTipHost: HTMLElement | null = null;
+let tipDismissBound = false;
+
+function ensureTipDismiss() {
+  if (tipDismissBound) return;
+  tipDismissBound = true;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeTipHide) activeTipHide();
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!activeTipHide || !activeTipHost) return;
+    if (!activeTipHost.contains(e.target as Node)) activeTipHide();
+  });
 }
 
 function createTooltip(host: HTMLElement) {
+  ensureTipDismiss();
   const tip = document.createElement("div");
   tip.className = "dash-tip";
   tip.hidden = true;
   host.appendChild(tip);
 
+  const hide = () => {
+    tip.hidden = true;
+    if (activeTipHide === hide) {
+      activeTipHide = null;
+      activeTipHost = null;
+    }
+  };
+
   const show = (html: string, clientX: number, clientY: number) => {
+    if (activeTipHide && activeTipHide !== hide) activeTipHide();
     tip.innerHTML = html;
     tip.hidden = false;
+    activeTipHide = hide;
+    activeTipHost = host;
     const rect = host.getBoundingClientRect();
     const tw = tip.offsetWidth;
     const th = tip.offsetHeight;
@@ -193,12 +188,9 @@ function createTooltip(host: HTMLElement) {
     if (left + tw > rect.width - 8) left = clientX - rect.left - tw - 12;
     if (left < 8) left = 8;
     if (top < 8) top = clientY - rect.top + 14;
+    if (top + th > rect.height - 8) top = Math.max(8, rect.height - th - 8);
     tip.style.left = `${left}px`;
     tip.style.top = `${top}px`;
-  };
-
-  const hide = () => {
-    tip.hidden = true;
   };
 
   return { show, hide };
@@ -210,6 +202,7 @@ function attachHit(
   cy: number,
   html: string,
   tip: ReturnType<typeof createTooltip>,
+  ariaLabel: string,
 ) {
   const hit = svgEl("circle", {
     cx,
@@ -218,6 +211,7 @@ function attachHit(
     fill: "transparent",
     class: "dash-hit",
     tabindex: "0",
+    "aria-label": ariaLabel,
   });
   hit.addEventListener("pointerenter", (e) => tip.show(html, e.clientX, e.clientY));
   hit.addEventListener("pointermove", (e) => tip.show(html, e.clientX, e.clientY));
@@ -230,17 +224,19 @@ function attachHit(
   parent.appendChild(hit);
 }
 
-function renderLegend(items: { label: string; color: string; shape: Shape }[]): HTMLElement {
+function renderLegend(items: { label: string; color: string }[]): HTMLElement {
   const wrap = document.createElement("div");
   wrap.className = "dash-legend";
   for (const item of items) {
     const el = document.createElement("span");
     el.className = "dash-legend-item";
-    const icon = svgEl("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" });
-    icon.appendChild(markerPath(item.shape, 7, 7, 4, item.color, false));
+    const swatch = document.createElement("span");
+    swatch.className = "dash-legend-swatch";
+    swatch.style.background = item.color;
+    swatch.setAttribute("aria-hidden", "true");
     const txt = document.createElement("span");
     txt.textContent = item.label;
-    el.append(icon, txt);
+    el.append(swatch, txt);
     wrap.appendChild(el);
   }
   return wrap;
@@ -268,23 +264,21 @@ function renderCalibrationChart(
   const host = document.createElement("div");
   host.className = "dash-chart-host";
 
-  const legendItems = [
-    ...series.map((s) => ({
+  const legend = renderLegend(
+    series.map((s) => ({
       label: s.entity,
       color: colorFor(s.entity),
-      shape: symbolFor(s.entity),
     })),
-  ];
-  const legend = renderLegend(legendItems);
+  );
   const diagItem = document.createElement("span");
-  diagItem.className = "dash-legend-item dash-legend-ref";
+  diagItem.className = "dash-legend-item";
   diagItem.innerHTML = `<span class="dash-legend-line" aria-hidden="true"></span><span>perfect calibration</span>`;
   legend.prepend(diagItem);
   host.appendChild(legend);
 
   const W = 500;
-  const H = 460;
-  const pad = { l: 56, r: 22, t: 16, b: 48 };
+  const H = 408;
+  const pad = { l: 54, r: 18, t: 14, b: 44 };
   const plot = Math.min(W - pad.l - pad.r, H - pad.t - pad.b);
   const x0 = pad.l + (W - pad.l - pad.r - plot) / 2;
   const y0 = pad.t;
@@ -311,16 +305,16 @@ function renderCalibrationChart(
       x: gx,
       y: y0 + plot + 18,
       fill: AXIS_TEXT,
-      "font-size": 13.5,
+      "font-size": 13,
       "text-anchor": "middle",
       "font-family": "var(--serif)",
     });
     tx.textContent = t.toFixed(1);
     const ty = svgEl("text", {
-      x: x0 - 10,
+      x: x0 - 9,
       y: gy + 4,
       fill: AXIS_TEXT,
-      "font-size": 13.5,
+      "font-size": 13,
       "text-anchor": "end",
       "font-family": "var(--serif)",
     });
@@ -328,16 +322,10 @@ function renderCalibrationChart(
     svg.append(tx, ty);
   }
 
-  // Border & perfect calibration diagonal
+  // Open bottom/left axes + diagonal
   svg.append(
-    svgEl("rect", {
-      x: x0,
-      y: y0,
-      width: plot,
-      height: plot,
-      fill: "none",
-      stroke: BORDER_COLOR,
-    }),
+    svgEl("line", { x1: x0, y1: y0 + plot, x2: x0 + plot, y2: y0 + plot, stroke: BORDER_COLOR }),
+    svgEl("line", { x1: x0, y1: y0, x2: x0, y2: y0 + plot, stroke: BORDER_COLOR }),
     svgEl("line", {
       x1: sx(0),
       y1: sy(0),
@@ -349,12 +337,11 @@ function renderCalibrationChart(
     }),
   );
 
-  // Axis titles
   const xTitle = svgEl("text", {
     x: x0 + plot / 2,
-    y: y0 + plot + 40,
+    y: y0 + plot + 38,
     fill: AXIS_TEXT,
-    "font-size": 14,
+    "font-size": 13.5,
     "text-anchor": "middle",
     "font-family": "var(--serif)",
   });
@@ -363,7 +350,7 @@ function renderCalibrationChart(
     x: 16,
     y: y0 + plot / 2,
     fill: AXIS_TEXT,
-    "font-size": 14,
+    "font-size": 13.5,
     "text-anchor": "middle",
     "font-family": "var(--serif)",
     transform: `rotate(-90 16 ${y0 + plot / 2})`,
@@ -373,14 +360,12 @@ function renderCalibrationChart(
 
   host.appendChild(svg);
   const tip = createTooltip(host);
-
   const hitLayer = svgEl("g");
 
   for (const s of series) {
     const pts = [...s.points].sort((a, b) => a.mean_price - b.mean_price);
     if (pts.length === 0) continue;
     const c = colorFor(s.entity);
-    const shape = symbolFor(s.entity);
 
     const pathData = pts
       .map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.mean_price).toFixed(2)},${sy(p.win_rate).toFixed(2)}`)
@@ -390,7 +375,7 @@ function renderCalibrationChart(
         d: pathData,
         fill: "none",
         stroke: c,
-        "stroke-width": 2,
+        "stroke-width": 1.9,
         opacity: 0.9,
       }),
     );
@@ -405,25 +390,32 @@ function renderCalibrationChart(
         const yLo = sy(Math.max(-0.02, p.lo));
         const yHi = sy(Math.min(1.02, p.hi));
         svg.append(
-          svgEl("line", { x1: cx, y1: yLo, x2: cx, y2: yHi, stroke: c, "stroke-width": 1.3, opacity: 0.8 }),
-          svgEl("line", { x1: cx - 3, y1: yLo, x2: cx + 3, y2: yLo, stroke: c, "stroke-width": 1.3, opacity: 0.8 }),
-          svgEl("line", { x1: cx - 3, y1: yHi, x2: cx + 3, y2: yHi, stroke: c, "stroke-width": 1.3, opacity: 0.8 }),
+          svgEl("line", { x1: cx, y1: yLo, x2: cx, y2: yHi, stroke: c, "stroke-width": 1.25, opacity: 0.8 }),
+          svgEl("line", { x1: cx - 3, y1: yLo, x2: cx + 3, y2: yLo, stroke: c, "stroke-width": 1.25, opacity: 0.8 }),
+          svgEl("line", { x1: cx - 3, y1: yHi, x2: cx + 3, y2: yHi, stroke: c, "stroke-width": 1.25, opacity: 0.8 }),
         );
       }
 
-      svg.appendChild(markerPath(shape, cx, cy, 4.5, c, open));
+      svg.appendChild(squareMark(cx, cy, 4.1, c, open));
 
-      const ciLine = showCi
-        ? `<div>95% CI: ${noCi ? "n/a" : `[${p.lo!.toFixed(3)}, ${p.hi!.toFixed(3)}]`}</div>`
-        : "";
+      const ciVal = noCi ? "n/a" : `[${p.lo!.toFixed(3)}, ${p.hi!.toFixed(3)}]`;
       const html = `
-        <strong>${s.entity}</strong>
-        <div>mean price: ${p.mean_price.toFixed(3)}</div>
-        <div>win rate: ${p.win_rate.toFixed(3)}</div>
-        ${ciLine}
-        <div>${fmtInt(p.n)} markets</div>
+        <div class="dash-tip__title">${s.entity}</div>
+        <div class="dash-tip__grid">
+          <span class="dash-tip__k">Mean price</span><span class="dash-tip__v">${p.mean_price.toFixed(3)}</span>
+          <span class="dash-tip__k">Win rate</span><span class="dash-tip__v">${p.win_rate.toFixed(3)}</span>
+          ${showCi ? `<span class="dash-tip__k">95% CI</span><span class="dash-tip__v">${ciVal}</span>` : ""}
+          <span class="dash-tip__k">Markets</span><span class="dash-tip__v">${fmtInt(p.n)}</span>
+        </div>
       `;
-      attachHit(hitLayer, cx, cy, html, tip);
+      attachHit(
+        hitLayer,
+        cx,
+        cy,
+        html,
+        tip,
+        `${s.entity}, mean price ${p.mean_price.toFixed(3)}, win rate ${p.win_rate.toFixed(3)}, ${fmtInt(p.n)} markets`,
+      );
     }
   }
 
@@ -489,7 +481,6 @@ function renderForestChart(
     svg.appendChild(lbl);
   }
 
-  // Zero reference line
   svg.appendChild(
     svgEl("line", {
       x1: sx(zero),
@@ -501,7 +492,6 @@ function renderForestChart(
     }),
   );
 
-  // Bottom axis baseline
   svg.appendChild(
     svgEl("line", {
       x1: pad.l,
@@ -534,7 +524,6 @@ function renderForestChart(
     const xLo = sx(r.lo);
     const xHi = sx(r.hi);
 
-    // Subtle row stripe
     if (idx % 2 === 1) {
       svg.appendChild(
         svgEl("rect", {
@@ -551,8 +540,8 @@ function renderForestChart(
       x: pad.l - 10,
       y: cy + 4,
       fill: r.primary ? LABEL_PRI : LABEL_SEC,
-      "font-size": 13.5,
-      "font-weight": r.primary ? "600" : "400",
+      "font-size": 13.2,
+      "font-weight": 400,
       "text-anchor": "end",
       "font-family": "var(--serif)",
     });
@@ -564,13 +553,23 @@ function renderForestChart(
       svgEl("line", { x1: xLo, y1: cy - 3.5, x2: xLo, y2: cy + 3.5, stroke: c, "stroke-width": 1.4 }),
       svgEl("line", { x1: xHi, y1: cy - 3.5, x2: xHi, y2: cy + 3.5, stroke: c, "stroke-width": 1.4 }),
     );
-    svg.appendChild(markerPath(r.primary ? "diamond" : "circle", xEst, cy, r.primary ? 4.8 : 3.8, c, false));
+    svg.appendChild(squareMark(xEst, cy, r.primary ? 4.3 : 3.5, c, !r.primary));
 
     const html = `
-      <strong>${r.label}</strong>
-      <div>${r.est.toFixed(4)} [${r.lo.toFixed(4)}, ${r.hi.toFixed(4)}]</div>
+      <div class="dash-tip__title">${r.label}</div>
+      <div class="dash-tip__grid">
+        <span class="dash-tip__k">Estimate</span><span class="dash-tip__v">${r.est.toFixed(4)}</span>
+        <span class="dash-tip__k">95% CI</span><span class="dash-tip__v">[${r.lo.toFixed(4)}, ${r.hi.toFixed(4)}]</span>
+      </div>
     `;
-    attachHit(hitLayer, xEst, cy, html, tip);
+    attachHit(
+      hitLayer,
+      xEst,
+      cy,
+      html,
+      tip,
+      `${r.label}, estimate ${r.est.toFixed(4)}, CI ${r.lo.toFixed(4)} to ${r.hi.toFixed(4)}`,
+    );
   });
 
   svg.appendChild(hitLayer);
@@ -600,14 +599,12 @@ function renderDotChart(
 
   const presentGroups = Object.keys(SLOT).filter((g) => points.some((p) => p.group === g));
   host.appendChild(
-    renderLegend(
-      presentGroups.map((g) => ({ label: g, color: colorFor(g), shape: symbolFor(g) })),
-    ),
+    renderLegend(presentGroups.map((g) => ({ label: g, color: colorFor(g) }))),
   );
 
   const W = 760;
-  const H = 370;
-  const pad = { l: 64, r: 22, t: 16, b: 42 };
+  const H = 352;
+  const pad = { l: 64, r: 22, t: 14, b: 40 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
@@ -646,7 +643,6 @@ function renderDotChart(
     svg.appendChild(lbl);
   }
 
-  // Zero reference line
   svg.appendChild(
     svgEl("line", {
       x1: pad.l,
@@ -675,7 +671,7 @@ function renderDotChart(
       x: cx,
       y: pad.t + plotH + 20,
       fill: AXIS_TEXT,
-      "font-size": 14,
+      "font-size": 13.5,
       "text-anchor": "middle",
       "font-family": "var(--serif)",
     });
@@ -687,7 +683,7 @@ function renderDotChart(
     x: 16,
     y: pad.t + plotH / 2,
     fill: AXIS_TEXT,
-    "font-size": 14,
+    "font-size": 13.5,
     "text-anchor": "middle",
     "font-family": "var(--serif)",
     transform: `rotate(-90 16 ${pad.t + plotH / 2})`,
@@ -702,7 +698,6 @@ function renderDotChart(
   const width = 0.62 / Math.max(presentGroups.length, 1);
   presentGroups.forEach((g, gi) => {
     const c = colorFor(g);
-    const shape = symbolFor(g);
     const offset = (gi - (presentGroups.length - 1) / 2) * width;
     for (const p of points.filter((pt) => pt.group === g)) {
       const idx = order.indexOf(p.xKey);
@@ -720,15 +715,25 @@ function renderDotChart(
           svgEl("line", { x1: cx - 3, y1: yHi, x2: cx + 3, y2: yHi, stroke: c, "stroke-width": 1.4 }),
         );
       }
-      svg.appendChild(markerPath(shape, cx, cy, 4.8, c, noCi));
+      svg.appendChild(squareMark(cx, cy, 4.3, c, noCi));
 
       const ciTxt = noCi ? "n/a" : `[${p.lo!.toFixed(ciDigits)}, ${p.hi!.toFixed(ciDigits)}]`;
       const html = `
-        <strong>${g}</strong> · ${p.xKey}
-        <div>${formatVal(p.y)} ${ciTxt}</div>
-        <div>${fmtInt(p.n)} snapshots</div>
+        <div class="dash-tip__title">${g} (${p.xKey})</div>
+        <div class="dash-tip__grid">
+          <span class="dash-tip__k">Bias</span><span class="dash-tip__v">${formatVal(p.y)}</span>
+          <span class="dash-tip__k">95% CI</span><span class="dash-tip__v">${ciTxt}</span>
+          <span class="dash-tip__k">Snapshots</span><span class="dash-tip__v">${fmtInt(p.n)}</span>
+        </div>
       `;
-      attachHit(hitLayer, cx, cy, html, tip);
+      attachHit(
+        hitLayer,
+        cx,
+        cy,
+        html,
+        tip,
+        `${g}, ${p.xKey}, ${formatVal(p.y)}, ${fmtInt(p.n)} snapshots`,
+      );
     }
   });
 
@@ -781,7 +786,7 @@ function initDashboard() {
   const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-tab]"));
   const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-panel]"));
 
-  function activateTab(id: string, updateHash = true, moveFocus = false) {
+  function activateTab(id: string, updateUrl = true, moveFocus = false) {
     const valid = tabBtns.some((b) => b.dataset.tab === id) ? id : "overview";
     for (const b of tabBtns) {
       const active = b.dataset.tab === valid;
@@ -793,8 +798,8 @@ function initDashboard() {
     for (const p of panels) {
       p.hidden = p.dataset.panel !== valid;
     }
-    if (updateHash) {
-      history.replaceState(null, "", `#${valid}`);
+    if (updateUrl) {
+      syncParam("tab", valid, "overview");
     }
   }
 
@@ -813,11 +818,12 @@ function initDashboard() {
     });
   }
 
-  const initialHash = window.location.hash.replace(/^#/, "");
-  activateTab(initialHash || "overview", false);
+  const initialTab = readParam("tab") || window.location.hash.replace(/^#/, "") || "overview";
+  activateTab(initialTab, false);
 
   // --- Overview: pooled calibration chart ---
-  let ovHorizon = "1d";
+  const ovHParam = readParam("ovh");
+  let ovHorizon = ovHParam === "1w" || ovHParam === "1d" || ovHParam === "1h" ? ovHParam : "1d";
   const ovHorizonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-ov-h]"));
   const ovChartEl = document.getElementById("ov-cal-chart")!;
   const ovTableEl = document.getElementById("ov-cal-table")!;
@@ -880,16 +886,21 @@ function initDashboard() {
   for (const b of ovHorizonBtns) {
     b.addEventListener("click", () => {
       ovHorizon = b.dataset.ovH!;
+      syncParam("ovh", ovHorizon, "1d");
       renderOverviewChart();
     });
   }
   renderOverviewChart();
 
   // --- RQ1 ---
-  let rq1Horizon = "1d";
-  let rq1Format = "event";
-  let rq1View: "registered" | "subject" = "registered";
-  let rq1Sym = false;
+  const hParam = readParam("h");
+  let rq1Horizon = hParam === "1w" || hParam === "1d" || hParam === "1h" ? hParam : "1d";
+  const fParam = readParam("f");
+  let rq1Format = fParam === "event" || fParam === "template" ? fParam : "event";
+  const vParam = readParam("v");
+  let rq1View: "registered" | "subject" =
+    vParam === "registered" || vParam === "subject" ? vParam : "registered";
+  let rq1Sym = readParam("sym") === "1";
   const rq1Subjects = new Set<string>(SUBJECTS);
 
   const rq1HorizonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-rq1-h]"));
@@ -897,12 +908,13 @@ function initDashboard() {
   const rq1ViewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-rq1-v]"));
   const rq1SymWrap = document.getElementById("rq1-sym-wrap")!;
   const rq1SymCheck = document.getElementById("rq1-sym") as HTMLInputElement;
+  rq1SymCheck.checked = rq1Sym;
   const rq1SubjWrap = document.getElementById("rq1-subj-wrap")!;
   const rq1SubjBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-rq1-subj]"));
 
   const rq1CalChart = document.getElementById("rq1-cal-chart")!;
   const rq1CalTable = document.getElementById("rq1-cal-table")!;
-  const rq1CalCaption = document.getElementById("rq1-cal-caption")!;
+  const rq1CalCaption = document.getElementById("rq1-cal-caption");
   const rq1CellTitle = document.getElementById("rq1-cell-title")!;
   const rq1RightBody = document.getElementById("rq1-right-body")!;
   const rq1DescTable = document.getElementById("rq1-desc-table")!;
@@ -927,7 +939,6 @@ function initDashboard() {
     rq1SymWrap.hidden = rq1View !== "registered";
     rq1SubjWrap.hidden = rq1View !== "subject";
 
-    // Left: Calibration curves
     if (rq1View === "registered") {
       const src = rq1Sym ? data.rq1_curves_symmetrized : data.rq1_curves;
       const cell = src.filter((r) => r.horizon === rq1Horizon && r.format === rq1Format);
@@ -965,8 +976,6 @@ function initDashboard() {
           ci: r.lo === null || r.hi === null ? "n/a" : `[${r.lo.toFixed(4)}, ${r.hi.toFixed(4)}]`,
         })),
       );
-      rq1CalCaption.textContent =
-        "Ten equal-width price bins; cluster-bootstrap 95% CIs (notebook 01). Hollow markers: bins with fewer than 30 markets.";
     } else {
       const cell = data.calibration_by_subject.filter(
         (r) => r.horizon === rq1Horizon && r.format === rq1Format,
@@ -1019,58 +1028,41 @@ function initDashboard() {
               : `[${r.ci_low.toFixed(4)}, ${r.ci_high.toFixed(4)}]`,
         })),
       );
-      rq1CalCaption.textContent =
-        "Descriptive, not part of any test. Analytic CR1 cluster-robust 95% CIs (sql/04_dashboard). Hollow markers: bins with fewer than 30 markets. Cells with under 30 clusters (politics templates) have unreliable CIs.";
     }
 
-    // Right: Cell metrics & robustness forest plot
+    if (rq1CalCaption) rq1CalCaption.textContent = "";
+
     rq1CellTitle.textContent = `${HORIZON_LABEL[rq1Horizon]}, ${rq1Format} markets`;
     const t = data.rq1_tests.find((r) => r.horizon === rq1Horizon && r.format === rq1Format);
     rq1RightBody.innerHTML = "";
     if (!t || !t.estimable) {
-      const warn = document.createElement("div");
-      warn.className = "dash-callout dash-callout--warn";
-      warn.innerHTML =
-        "<strong>Not estimable.</strong> 97.6% of crypto prices in this cell are at or below 1¢ or at or above 99¢, so the logistic fit does not converge. This is a non-estimate, not a null, and the cell leaves the Holm family (D8 Part A).";
-      rq1RightBody.appendChild(warn);
+      const note = document.createElement("div");
+      note.className = "dash-note";
+      note.textContent =
+        "Not estimable: 97.6% of crypto prices sit at or below 1¢ or at or above 99¢, so the logistic fit does not converge.";
+      rq1RightBody.appendChild(note);
     } else {
-      const kpis = document.createElement("div");
-      kpis.className = "dash-kpis dash-kpis--3";
-      kpis.innerHTML = `
-        <div class="dash-kpi">
-          <span class="dash-kpi__label">slope, non-crypto</span>
-          <span class="dash-kpi__val">${t.slope_noncrypto!.toFixed(3)}</span>
-        </div>
-        <div class="dash-kpi">
-          <span class="dash-kpi__label">slope, crypto</span>
-          <span class="dash-kpi__val">${t.slope_crypto!.toFixed(3)}</span>
-        </div>
-        <div class="dash-kpi">
-          <span class="dash-kpi__label">Holm p</span>
-          <span class="dash-kpi__val">${t.p_holm!.toFixed(4)}</span>
-          <span class="dash-badge ${t.significant_holm ? "dash-badge--sig" : ""}">${
-            t.significant_holm ? "significant" : "not significant"
-          }</span>
-        </div>
+      const metrics = document.createElement("dl");
+      metrics.className = "dash-inline-metrics";
+      metrics.innerHTML = `
+        <div><dt>Non-crypto slope</dt><dd>${t.slope_noncrypto!.toFixed(3)}</dd></div>
+        <div><dt>Crypto slope</dt><dd>${t.slope_crypto!.toFixed(3)}</dd></div>
+        <div><dt>Interaction</dt><dd>${fmtCi(t.interaction, t.ci_low, t.ci_high)}</dd></div>
+        <div><dt>Holm p</dt><dd>${t.p_holm!.toFixed(4)}${t.significant_holm ? ` <span class="dash-exception">Significant</span>` : ""}</dd></div>
+        <div><dt>Crypto markets</dt><dd>${fmtInt(t.n_crypto)}</dd></div>
+        <div><dt>Non-crypto markets</dt><dd>${fmtInt(t.n_noncrypto)}</dd></div>
       `;
-      const meta = document.createElement("p");
-      meta.className = "dash-meta";
-      meta.innerHTML = `Interaction (crypto − non-crypto): <strong>${fmtCi(
-        t.interaction,
-        t.ci_low,
-        t.ci_high,
-      )}</strong><br>${fmtInt(t.n_crypto)} crypto / ${fmtInt(t.n_noncrypto)} non-crypto markets`;
 
-      const sensHeading = document.createElement("p");
-      sensHeading.className = "dash-subhead";
-      sensHeading.textContent = "Robustness checks (interaction, 95% CI)";
+      const sensHeading = document.createElement("h3");
+      sensHeading.className = "dash-minor-title";
+      sensHeading.textContent = "Robustness checks";
 
       const sensChart = document.createElement("div");
       const sensDetails = document.createElement("details");
       sensDetails.className = "dash-details";
       sensDetails.innerHTML = `<summary>Show data</summary><div class="dash-details-body"></div>`;
 
-      rq1RightBody.append(kpis, meta, sensHeading, sensChart, sensDetails);
+      rq1RightBody.append(metrics, sensHeading, sensChart, sensDetails);
 
       const sensRows: ForestRow[] = [
         {
@@ -1117,7 +1109,6 @@ function initDashboard() {
       );
     }
 
-    // Scores by subject
     const desc = data.rq1_descriptives.filter(
       (r) => r.horizon === rq1Horizon && r.format === rq1Format,
     );
@@ -1145,23 +1136,27 @@ function initDashboard() {
   for (const b of rq1HorizonBtns) {
     b.addEventListener("click", () => {
       rq1Horizon = b.dataset.rq1H!;
+      syncParam("h", rq1Horizon, "1d");
       renderRq1();
     });
   }
   for (const b of rq1FormatBtns) {
     b.addEventListener("click", () => {
       rq1Format = b.dataset.rq1F!;
+      syncParam("f", rq1Format, "event");
       renderRq1();
     });
   }
   for (const b of rq1ViewBtns) {
     b.addEventListener("click", () => {
       rq1View = b.dataset.rq1V as "registered" | "subject";
+      syncParam("v", rq1View, "registered");
       renderRq1();
     });
   }
   rq1SymCheck.addEventListener("change", () => {
     rq1Sym = rq1SymCheck.checked;
+    syncParam("sym", rq1Sym ? "1" : "0", "0");
     renderRq1();
   });
   for (const b of rq1SubjBtns) {
@@ -1178,8 +1173,12 @@ function initDashboard() {
   renderRq1();
 
   // --- RQ2 ---
-  let rq2Split: "format" | "subject" = "format";
-  let rq2Measure: "pct" | "cents" = "pct";
+  const splitParam = readParam("split");
+  let rq2Split: "format" | "subject" =
+    splitParam === "format" || splitParam === "subject" ? splitParam : "format";
+  const mParam = readParam("m");
+  let rq2Measure: "pct" | "cents" =
+    mParam === "pct" || mParam === "cents" ? mParam : "pct";
 
   const rq2SplitBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-rq2-split]"));
   const rq2MeasureBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-rq2-m]"));
@@ -1271,18 +1270,19 @@ function initDashboard() {
   for (const b of rq2SplitBtns) {
     b.addEventListener("click", () => {
       rq2Split = b.dataset.rq2Split as "format" | "subject";
+      syncParam("split", rq2Split, "format");
       renderRq2Bands();
     });
   }
   for (const b of rq2MeasureBtns) {
     b.addEventListener("click", () => {
       rq2Measure = b.dataset.rq2M as "pct" | "cents";
+      syncParam("m", rq2Measure, "pct");
       renderRq2Bands();
     });
   }
   renderRq2Bands();
 
-  // RQ2 liquidity quintiles + H2a robustness
   const qRows: ForestRow[] = data.rq2_liquidity_quintiles.map((q) => ({
     label: `Q${q.liq_quintile} (median $${fmtInt(q.median_liq_usd)})`,
     est: q.mean_resid * 100,
@@ -1349,7 +1349,7 @@ function initDashboard() {
 
   // --- RQ3 ---
   const binRows: ForestRow[] = data.rq3_signal_bins.map((b) => ({
-    label: `${b.signal_bin} · ${fmtInt(b.markets)}`,
+    label: `${b.signal_bin} (${fmtInt(b.markets)})`,
     est: b.resid * 100,
     lo: b.ci_low * 100,
     hi: b.ci_high * 100,
