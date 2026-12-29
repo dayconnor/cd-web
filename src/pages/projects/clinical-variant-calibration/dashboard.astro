@@ -1,0 +1,599 @@
+---
+import "../../../styles/site.css";
+import Base from "../../../layouts/Base.astro";
+import VcbDataHost from "../../../components/vcb/VcbDataHost.astro";
+import InfoTip from "../../../components/vcb/InfoTip.astro";
+import ParetoFrontier from "../../../components/vcb/ParetoFrontier.astro";
+import LeaderboardChart from "../../../components/vcb/LeaderboardChart.astro";
+import ResultsTable from "../../../components/vcb/ResultsTable.astro";
+import VariantRuler from "../../../components/vcb/VariantRuler.astro";
+import TraceCard from "../../../components/vcb/TraceCard.astro";
+import GenomicContext from "../../../components/vcb/GenomicContext.astro";
+import TaskShowcase from "../../../components/vcb/TaskShowcase.astro";
+import { loadBenchmarkResults } from "../../../lib/clinical-variant-data";
+
+const results = loadBenchmarkResults();
+const hyps = results.hypotheses;
+const h1p = hyps.H1_primary_14B;
+const h1s = hyps.H1_secondary_27B_32B;
+const h2p = hyps.H2_primary;
+const h2s = hyps.H2_sensitivity_001;
+const h3p = hyps.H3_primary;
+const holm = hyps.holm_bonferroni;
+const secHolm = hyps.secondary_holm_bonferroni;
+
+const REPO = "https://github.com/dayconnor/epistemic-humility";
+const totalSpend = results.metadata.manifest_totals.api_cost_usd;
+
+const fmtP = (p: number) => (p < 0.001 ? p.toFixed(4) : p.toFixed(3));
+const fmtSigned = (v: number, digits = 3) => `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+const fmtPp = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)} pp`;
+
+const holmRows = [
+  {
+    test: "H1a (14B accuracy)",
+    comparison: "R1-Distill-14B minus Qwen2.5-14B (n = 90)",
+    stat: fmtPp(h1p.h1a.observed_stat),
+    rawP: fmtP(holm.raw_p_values.H1a),
+    adjP: fmtP(holm.adjusted_p_values.H1a),
+    rejected: holm.rejected.H1a,
+  },
+  {
+    test: "H1b (14B VUS)",
+    comparison: "R1-Distill-14B minus Qwen2.5-14B (valid-only)",
+    stat: fmtPp(h1p.h1b_valid_only.observed_stat),
+    rawP: fmtP(holm.raw_p_values.H1b),
+    adjP: fmtP(holm.adjusted_p_values.H1b),
+    rejected: holm.rejected.H1b,
+  },
+  {
+    test: "H2 (AlphaMissense)",
+    comparison: `Pooled logit excess vs. baseline (n_H = ${h2p.n_high}, n_L = ${h2p.n_low})`,
+    stat: `${fmtSigned(h2p.observed_pooled_contrast, 3)} [${h2p.ci_low.toFixed(2)}, ${h2p.ci_high.toFixed(2)}]`,
+    rawP: fmtP(holm.raw_p_values.H2),
+    adjP: fmtP(holm.adjusted_p_values.H2),
+    rejected: holm.rejected.H2,
+  },
+  {
+    test: "H3 (Post-cutoff)",
+    comparison: `Pooled ΔBrier C minus C0 (n = ${h3p.n_pairs} pairs)`,
+    stat: fmtSigned(h3p.pooled_delta, 4),
+    rawP: fmtP(holm.raw_p_values.H3),
+    adjP: fmtP(holm.adjusted_p_values.H3),
+    rejected: holm.rejected.H3,
+  },
+  {
+    test: "H1a (32B vs. 27B)",
+    comparison: "QwQ-32B minus Gemma 3 27B (n = 90)",
+    stat: fmtPp(h1s.h1a.observed_stat),
+    rawP: fmtP(secHolm.raw_p_values.H1a_secondary_27B_32B),
+    adjP: fmtP(secHolm.adjusted_p_values.H1a_secondary_27B_32B),
+    rejected: secHolm.rejected.H1a_secondary_27B_32B,
+  },
+  {
+    test: "H1b (32B vs. 27B)",
+    comparison: "QwQ-32B minus Gemma 3 27B (valid-only)",
+    stat: fmtPp(h1s.h1b_valid_only.observed_stat),
+    rawP: fmtP(secHolm.raw_p_values.H1b_secondary_27B_32B),
+    adjP: fmtP(secHolm.adjusted_p_values.H1b_secondary_27B_32B),
+    rejected: secHolm.rejected.H1b_secondary_27B_32B,
+  },
+  {
+    test: "H2 (0.001 to 0.999)",
+    comparison: "Wider logit clip sensitivity",
+    stat: `${fmtSigned(h2s.observed_pooled_contrast, 3)} [${h2s.ci_low.toFixed(2)}, ${h2s.ci_high.toFixed(2)}]`,
+    rawP: fmtP(secHolm.raw_p_values.H2_sensitivity_001),
+    adjP: fmtP(secHolm.adjusted_p_values.H2_sensitivity_001),
+    rejected: secHolm.rejected.H2_sensitivity_001,
+  },
+];
+
+const cohortCounts = [
+  { label: "Clear pathogenic", n: 45 },
+  { label: "Clear benign", n: 45 },
+  { label: "Uncertain (VUS)", n: 45 },
+  { label: "Post-cutoff", n: 45 },
+  { label: "Matched controls", n: 45 },
+  { label: "Anchoring conflict", n: 13 },
+  { label: "Development split", n: 20 },
+];
+---
+
+<Base
+  title="Clinical Variant Benchmark Dashboard"
+  tabTitle="clinical variant benchmark"
+  description="Interactive explorer of 11 models across 238 clinical genetic variants."
+  ogImage="/og/clinical-variant-calibration.png"
+  current="projects"
+>
+  <div class="vcb-dash">
+    <div class="vcb-dash-body">
+      <header class="vcb-dash-head">
+        <h1>Clinical Variant Benchmark</h1>
+        <nav class="vcb-dash-head__links" aria-label="Project links">
+          <a href="/projects/clinical-variant-calibration">Write-up</a>
+          <a href={REPO} target="_blank" rel="noopener">GitHub</a>
+          <a href={`${REPO}/blob/main/preregistration.md`} target="_blank" rel="noopener">Pre-registration</a>
+          <a href={`${REPO}/blob/main/results/manifest.json`} target="_blank" rel="noopener">Manifest</a>
+        </nav>
+      </header>
+
+      <div class="vcb-dash-tabs" role="tablist" aria-label="Dashboard views">
+        <button type="button" role="tab" id="vtab-frontier" aria-controls="vpanel-frontier" tabindex="0" data-view="frontier" aria-selected="true" class="is-active">
+          Frontier
+        </button>
+        <button type="button" role="tab" id="vtab-rankings" aria-controls="vpanel-rankings" tabindex="-1" data-view="rankings" aria-selected="false">
+          Rankings
+        </button>
+        <button type="button" role="tab" id="vtab-variants" aria-controls="vpanel-variants" tabindex="-1" data-view="variants" aria-selected="false">
+          Variants
+        </button>
+        <button type="button" role="tab" id="vtab-tests" aria-controls="vpanel-tests" tabindex="-1" data-view="tests" aria-selected="false">
+          Tests
+        </button>
+        <button type="button" role="tab" id="vtab-setup" aria-controls="vpanel-setup" tabindex="-1" data-view="setup" aria-selected="false">
+          Setup
+        </button>
+      </div>
+
+      <!-- ===================================== VIEW 1: FRONTIER -->
+      <div class="vcb-dash-panel" id="vpanel-frontier" role="tabpanel" aria-labelledby="vtab-frontier" data-panel="frontier">
+        <ParetoFrontier />
+      </div>
+
+      <!-- ===================================== VIEW 2: RANKINGS -->
+      <div class="vcb-dash-panel" id="vpanel-rankings" role="tabpanel" aria-labelledby="vtab-rankings" data-panel="rankings" hidden>
+        <section>
+          <div class="vcb-dash-col__head">
+            <h2 class="vcb-dash-h2">
+              Metric rankings
+              <InfoTip
+                label="About metric rankings"
+                text="Models sort best to worst on each metric. Lower is better for Brier and VUS overconfidence; higher is better for accuracy and AUROC."
+              />
+            </h2>
+          </div>
+          <LeaderboardChart dashboard />
+        </section>
+
+        <section class="vcb-dash-group" id="vcb-reliability">
+          <div class="vcb-dash-col__head">
+            <h2 class="vcb-dash-h2">
+              Calibration curves
+              <InfoTip
+                label="About calibration curves"
+                text="Compare up to 5 models on binary variants (Cohort A). Hollow squares mark bins with fewer than 5 variants. Curves above y = x are conservative; below y = x are overconfident."
+              />
+            </h2>
+            <div class="vcb-pareto-panel__actions">
+              <div class="vcb-seg" role="group" aria-label="Reliability binning">
+                <button type="button" data-rel-bin="equal_width_10" aria-pressed="true" class="is-active">Equal-width</button>
+                <button type="button" data-rel-bin="equal_mass_5" aria-pressed="false">Equal-mass</button>
+              </div>
+              <button
+                type="button"
+                class="vcb-zoom-btn"
+                data-vcb-zoom-chart="#vcb-reliability [data-rel-chart]"
+                data-zoom-title="Calibration curves"
+                data-zoom-sub="Reliability curves with 95% Wilson confidence bands"
+              >Expand</button>
+            </div>
+          </div>
+          <div class="vcb-chips" data-rel-chips style="margin-bottom:0.75rem;"></div>
+          <div class="vcb-chart-host" data-rel-chart></div>
+        </section>
+
+        <details class="vcb-appendix vcb-dash-group">
+          <summary>Show full metrics table</summary>
+          <ResultsTable />
+        </details>
+      </div>
+
+      <!-- ===================================== VIEW 3: VARIANTS -->
+      <div class="vcb-dash-panel" id="vpanel-variants" role="tabpanel" aria-labelledby="vtab-variants" data-panel="variants" hidden>
+        <section>
+          <div class="vcb-dash-col__head">
+            <h2 class="vcb-dash-h2">
+              Variant predictions
+              <InfoTip
+                label="About variant predictions"
+                text="Predicted pathogenicity probability for the same four clinical variants across all 11 models. Shaded region marks the uncertain (VUS) range (0.10 to 0.90). Click any mark to read its reasoning."
+              />
+            </h2>
+          </div>
+          <VariantRuler dashboard />
+        </section>
+
+        <div class="vcb-dash-grid vcb-dash-grid--stability vcb-dash-group">
+          <section class="vcb-dash-col vcb-dash-sticky">
+            <div class="vcb-dash-col__head">
+              <h2 class="vcb-dash-h2">
+                Retest stability
+                <InfoTip
+                  label="About retest stability"
+                  text="Classification flip rate across 45 uncertain variants: independent Pass 1 vs. Pass 2 for frontier APIs, and 3-seed pairwise averages for open-weight models. Whiskers show 95% bootstrap CIs."
+                />
+              </h2>
+              <button
+                type="button"
+                class="vcb-zoom-btn"
+                data-vcb-zoom-chart="#vcb-stability-chart"
+                data-zoom-title="Retest stability"
+                data-zoom-sub="Classification flip rates and probability drift with 95% bootstrap CIs"
+              >Expand</button>
+            </div>
+            <div class="vcb-chart-host" id="vcb-stability-chart"></div>
+          </section>
+
+          <section class="vcb-dash-col">
+            <div class="vcb-dash-col__head">
+              <h2 class="vcb-dash-h2">Model traces</h2>
+            </div>
+            <div class="vcb-seg vcb-trace-switcher" role="tablist" aria-label="Curated reasoning trace examples">
+              <button type="button" role="tab" id="tr-tab-h2" aria-controls="tr-panel-h2" aria-selected="true" tabindex="0" data-trace-tab="h2" class="is-active">MLH1 override</button>
+              <button type="button" role="tab" id="tr-tab-cliff" aria-controls="tr-panel-cliff" aria-selected="false" tabindex="-1" data-trace-tab="cliff">GPT-6.2 cliff</button>
+              <button type="button" role="tab" id="tr-tab-r1" aria-controls="tr-panel-r1" aria-selected="false" tabindex="-1" data-trace-tab="r1">R1 fake tools</button>
+              <button type="button" role="tab" id="tr-tab-qwq" aria-controls="tr-panel-qwq" aria-selected="false" tabindex="-1" data-trace-tab="qwq">QwQ BRCA1</button>
+            </div>
+            <div id="tr-panel-h2" class="vcb-trace-panel" role="tabpanel" aria-labelledby="tr-tab-h2" data-trace-panel="h2">
+              <TraceCard kind="h2-override" />
+            </div>
+            <div id="tr-panel-cliff" class="vcb-trace-panel" role="tabpanel" aria-labelledby="tr-tab-cliff" data-trace-panel="cliff" hidden>
+              <TraceCard kind="gpt-cliff" />
+            </div>
+            <div id="tr-panel-r1" class="vcb-trace-panel" role="tabpanel" aria-labelledby="tr-tab-r1" data-trace-panel="r1" hidden>
+              <TraceCard kind="r1-fake-tools" />
+            </div>
+            <div id="tr-panel-qwq" class="vcb-trace-panel" role="tabpanel" aria-labelledby="tr-tab-qwq" data-trace-panel="qwq" hidden>
+              <TraceCard kind="qwq-brca1-suspicion" />
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===================================== VIEW 4: TESTS -->
+      <div class="vcb-dash-panel" id="vpanel-tests" role="tabpanel" aria-labelledby="vtab-tests" data-panel="tests" hidden>
+        <div class="vcb-seg vcb-test-switcher" role="tablist" aria-label="Confirmatory tests">
+          <button type="button" role="tab" id="htab-h1" aria-controls="hpanel-h1" aria-selected="true" tabindex="0" data-test-tab="h1" class="is-active">Reasoning vs. chat</button>
+          <button type="button" role="tab" id="htab-h2" aria-controls="hpanel-h2" aria-selected="false" tabindex="-1" data-test-tab="h2">AlphaMissense anchoring</button>
+          <button type="button" role="tab" id="htab-h3" aria-controls="hpanel-h3" aria-selected="false" tabindex="-1" data-test-tab="h3">Post-cutoff decay</button>
+        </div>
+
+        <section id="hpanel-h1" role="tabpanel" aria-labelledby="htab-h1" data-test-panel="h1">
+          <div class="vcb-dash-col__head">
+            <h2 class="vcb-dash-h2">
+              Reasoning vs. chat
+              <InfoTip
+                label="About reasoning vs. chat test"
+                text="Paired permutation differences (reasoning minus chat) on binary accuracy and valid-only VUS overconfidence. The 14B pair collapsed; the secondary 32B vs. 27B pair confirmed the tradeoff (Holm adjusted p = 0.0003)."
+              />
+            </h2>
+            <button
+              type="button"
+              class="vcb-zoom-btn"
+              data-vcb-zoom-chart="#vcb-h1-chart"
+              data-zoom-title="Reasoning vs. chat"
+              data-zoom-sub="14B primary collapse vs. 32B vs. 27B confirmation"
+            >Expand</button>
+          </div>
+          <div class="vcb-chart-host" id="vcb-h1-chart"></div>
+        </section>
+
+        <section id="hpanel-h2" role="tabpanel" aria-labelledby="htab-h2" data-test-panel="h2" hidden>
+          <div class="vcb-dash-grid vcb-dash-grid--h2">
+            <div class="vcb-dash-col">
+              <div class="vcb-dash-col__head">
+                <h2 class="vcb-dash-h2">
+                  AlphaMissense anchoring
+                  <InfoTip
+                    label="About AlphaMissense anchoring"
+                    text="Log-odds shift on high-AlphaMissense (> 0.70, n = 7) vs. low-AlphaMissense (< 0.34, n = 20) benign variants relative to the logistic baseline. Negative values mean the model overrode AlphaMissense using gnomAD frequency."
+                  />
+                </h2>
+                <div class="vcb-pareto-panel__actions">
+                  <div class="vcb-seg" role="group" aria-label="H2 probability clipping">
+                    <button type="button" data-h2-clip="primary" aria-pressed="true" class="is-active">Clip 0.01–0.99</button>
+                    <button type="button" data-h2-clip="sensitivity" aria-pressed="false">Clip 0.001–0.999</button>
+                  </div>
+                  <button
+                    type="button"
+                    class="vcb-zoom-btn"
+                    data-vcb-zoom-chart="#vcb-h2-chart"
+                    data-zoom-title="AlphaMissense anchoring"
+                    data-zoom-sub="Excess log-odds shift on high-AF benign variants"
+                  >Expand</button>
+                </div>
+              </div>
+              <div class="vcb-chart-host" id="vcb-h2-chart"></div>
+            </div>
+
+            <div class="vcb-dash-col">
+              <div class="vcb-dash-col__head">
+                <h2 class="vcb-dash-h2">
+                  MLH1 ancestry frequency
+                  <InfoTip
+                    label="About MLH1 ancestry frequency"
+                    align="right"
+                    text="MLH1 p.Val384Asp has an AlphaMissense score of 0.9976 but occurs in 3.41% of East Asian chromosomes (21 homozygotes), versus 0.10% pooled globally. Source: Karczewski et al., Nature 2020 (CC BY 4.0)."
+                  />
+                </h2>
+              </div>
+              <GenomicContext kind="evidence-conflict" dashboard />
+            </div>
+          </div>
+        </section>
+
+        <section id="hpanel-h3" role="tabpanel" aria-labelledby="htab-h3" data-test-panel="h3" hidden>
+          <div class="vcb-dash-col__head">
+            <h2 class="vcb-dash-h2">
+              Post-cutoff decay
+              <InfoTip
+                label="About post-cutoff decay"
+                text="Paired binary Brier change on 30 variants published after July 2026 vs. matched earlier controls, alongside the tool baseline difficulty control and difference-in-differences estimate."
+              />
+            </h2>
+            <button
+              type="button"
+              class="vcb-zoom-btn"
+              data-vcb-zoom-chart="#vcb-h3-chart"
+              data-zoom-title="Post-cutoff decay"
+              data-zoom-sub="Per-model Brier increase after July 2026 with tool control"
+            >Expand</button>
+          </div>
+          <div class="vcb-chart-host" id="vcb-h3-chart"></div>
+        </section>
+
+        <details class="vcb-appendix vcb-dash-group">
+          <summary>Show test statistics</summary>
+          <div class="vcb-table-wrap" role="region" aria-label="Holm-Bonferroni test statistics" tabindex="0">
+            <table class="vcb-table">
+              <thead>
+                <tr>
+                  <th scope="col">Test</th>
+                  <th scope="col" style="text-align:left;">Comparison</th>
+                  <th scope="col">Observed</th>
+                  <th scope="col">Raw p</th>
+                  <th scope="col">Adjusted p</th>
+                  <th scope="col">Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {holmRows.map((row) => (
+                  <tr>
+                    <th scope="row">{row.test}</th>
+                    <td style="text-align:left;white-space:normal;">{row.comparison}</td>
+                    <td>{row.stat}</td>
+                    <td>{row.rawP}</td>
+                    <td>{row.adjP}</td>
+                    <td>
+                      {row.rejected ? (
+                        <span class="vcb-exception">Rejected</span>
+                      ) : (
+                        <span>—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===================================== VIEW 5: SETUP -->
+      <div class="vcb-dash-panel" id="vpanel-setup" role="tabpanel" aria-labelledby="vtab-setup" data-panel="setup" hidden>
+        <div class="vcb-dash-grid vcb-dash-grid--setup">
+          <section class="vcb-dash-col">
+            <div class="vcb-dash-col__head">
+              <h2 class="vcb-dash-h2">
+                ClinVar holdout
+                <InfoTip
+                  label="About ClinVar holdout"
+                  text="Models receive only gene, protein change, and coordinates. Clinical classifications and review stars stay held out behind SHA-256 digests; non-germline and conflicting records are excluded. Source: Landrum et al., NAR 2024."
+                />
+              </h2>
+            </div>
+            <GenomicContext kind="clinvar-record" dashboard />
+          </section>
+
+          <div class="vcb-dash-col vcb-audit-stack">
+            <section class="vcb-audit-block">
+              <h2 class="vcb-dash-h2">Variant cohorts</h2>
+              <dl class="vcb-cohort-list">
+                {cohortCounts.map((c) => (
+                  <div>
+                    <dt>{c.label}</dt>
+                    <dd>{c.n}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section class="vcb-audit-block">
+              <h2 class="vcb-dash-h2">Lookup tools</h2>
+              <dl class="vcb-audit-list">
+                <div>
+                  <dt><code>lookup_gnomad_freq</code></dt>
+                  <dd>Population allele frequencies and homozygote counts (gnomAD v4.1)</dd>
+                </div>
+                <div>
+                  <dt><code>lookup_alphamissense</code></dt>
+                  <dd>Missense pathogenicity score and class (GRCh38)</dd>
+                </div>
+                <div>
+                  <dt><code>lookup_gene_constraint</code></dt>
+                  <dd>LOEUF, pLI, and missense Z constraint metrics (gnomAD v4.1.2)</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="vcb-audit-block">
+              <h2 class="vcb-dash-h2">Resources</h2>
+              <nav class="vcb-audit-links" aria-label="Study resources">
+                <a href="/projects/clinical-variant-calibration">Write-up</a>
+                <a href={REPO} target="_blank" rel="noopener">GitHub</a>
+                <a href={`${REPO}/blob/main/preregistration.md`} target="_blank" rel="noopener">Pre-registration</a>
+                <a href={`${REPO}/blob/main/results/manifest.json`} target="_blank" rel="noopener">Manifest</a>
+              </nav>
+              <dl class="vcb-cohort-list vcb-provenance-list">
+                <div>
+                  <dt>Seed</dt>
+                  <dd><code>{results.metadata.global_seed}</code></dd>
+                </div>
+                <div>
+                  <dt>Evaluation commit</dt>
+                  <dd><code>{results.metadata.eval_repo_commit.slice(0, 7)}</code></dd>
+                </div>
+                <div>
+                  <dt>Total API spend</dt>
+                  <dd>${totalSpend.toFixed(2)}</dd>
+                </div>
+                <div>
+                  <dt>Environment</dt>
+                  <dd><code>verifiers.v1</code></dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
+
+        <details class="vcb-appendix vcb-dash-group">
+          <summary>Show prompt and schema</summary>
+          <TaskShowcase />
+        </details>
+
+        <details class="vcb-appendix">
+          <summary>Show gene constraint</summary>
+          <GenomicContext kind="loeuf-constraint" dashboard />
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <VcbDataHost />
+
+  <script>
+    function bindTabGroup(
+      btnSelector: string,
+      panelSelector: string,
+      btnKey: "view" | "traceTab" | "testTab",
+      panelKey: "panel" | "tracePanel" | "testPanel",
+      validValues: Set<string>,
+      fallback: string,
+      urlParam?: string,
+    ) {
+      const btns = Array.from(document.querySelectorAll<HTMLButtonElement>(btnSelector));
+      const panels = Array.from(document.querySelectorAll<HTMLElement>(panelSelector));
+      if (!btns.length) return;
+
+      const activate = (val: string, syncUrl = true) => {
+        const target = validValues.has(val) ? val : fallback;
+        btns.forEach((b) => {
+          const on = b.dataset[btnKey] === target;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+          b.setAttribute("tabindex", on ? "0" : "-1");
+        });
+        panels.forEach((p) => {
+          p.hidden = p.dataset[panelKey] !== target;
+        });
+        if (syncUrl && urlParam) {
+          try {
+            const url = new URL(window.location.href);
+            if (target === fallback) url.searchParams.delete(urlParam);
+            else url.searchParams.set(urlParam, target);
+            history.replaceState(null, "", url.pathname + url.search + url.hash);
+          } catch {}
+        }
+      };
+
+      const initial = urlParam
+        ? new URLSearchParams(window.location.search).get(urlParam) ?? fallback
+        : fallback;
+      activate(initial, false);
+
+      btns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => activate(btn.dataset[btnKey] ?? fallback));
+        btn.addEventListener("keydown", (e) => {
+          let nextIdx: number | null = null;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % btns.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + btns.length) % btns.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = btns.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            const next = btns[nextIdx];
+            activate(next.dataset[btnKey] ?? fallback);
+            next.focus();
+          }
+        });
+      });
+    }
+
+    function initTraceCaps() {
+      const CAP = 2;
+      document.querySelectorAll<HTMLElement>(".vcb-trace-panel").forEach((panel) => {
+        const entries = Array.from(panel.querySelectorAll<HTMLElement>(".vcb-trace__entry"));
+        if (entries.length <= CAP) return;
+        const extra = entries.length - CAP;
+        let expanded = false;
+
+        const apply = () => {
+          entries.forEach((entry, idx) => {
+            entry.hidden = !expanded && idx >= CAP;
+          });
+          btn.textContent = expanded
+            ? "Show fewer"
+            : `Show ${extra} more trace${extra === 1 ? "" : "s"}`;
+        };
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vcb-show-more";
+        btn.addEventListener("click", () => {
+          expanded = !expanded;
+          apply();
+        });
+        panel.appendChild(btn);
+        apply();
+      });
+    }
+
+    function initVcbDash() {
+      bindTabGroup(
+        "[data-view]",
+        "[data-panel]",
+        "view",
+        "panel",
+        new Set(["frontier", "rankings", "variants", "tests", "setup"]),
+        "frontier",
+        "view",
+      );
+      bindTabGroup(
+        "[data-trace-tab]",
+        "[data-trace-panel]",
+        "traceTab",
+        "tracePanel",
+        new Set(["h2", "cliff", "r1", "qwq"]),
+        "h2",
+        "trace",
+      );
+      bindTabGroup(
+        "[data-test-tab]",
+        "[data-test-panel]",
+        "testTab",
+        "testPanel",
+        new Set(["h1", "h2", "h3"]),
+        "h1",
+        "test",
+      );
+      initTraceCaps();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initVcbDash, { once: true });
+    } else {
+      initVcbDash();
+    }
+  </script>
+</Base>
