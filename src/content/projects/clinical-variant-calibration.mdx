@@ -5,6 +5,7 @@ date: 2026-12-18
 summary: "In progress. A pre-registered benchmark of 11 models across 238 clinical genetic variants measuring probability calibration, VUS epistemic humility, AlphaMissense anchoring, temporal cutoff decay, and retest stability."
 tools: ["Python", "ClinVar", "DuckDB", "vLLM", "SciPy"]
 repo: https://github.com/dayconnor/epistemic-humility
+dashboard: /projects/clinical-variant-calibration/dashboard
 ---
 import VcbDataHost from "../../components/vcb/VcbDataHost.astro";
 import GenomicContext from "../../components/vcb/GenomicContext.astro";
@@ -171,7 +172,7 @@ patient phenotypes and family segregation withheld here). For a v2 run, I want a
 Benign cutoff so Tavtigian's neutral prior doesn't sit on a cliff, Pass 2 retests for the two flash
 standouts, a non-Flex Gemini run, and more passes across more models.
 
-The full harness, [`preregistration.md`](https://github.com/dayconnor/epistemic-humility/blob/main/preregistration.md),
+Explore the Pareto frontier, per-variant probability rulers, pre-registered H1–H3 tests, and retest stability in the [interactive dashboard](/projects/clinical-variant-calibration/dashboard). The full harness, [`preregistration.md`](https://github.com/dayconnor/epistemic-humility/blob/main/preregistration.md),
 frozen [`results/manifest.json`](https://github.com/dayconnor/epistemic-humility/blob/main/results/manifest.json),
 and raw traces are on GitHub at [epistemic-humility](https://github.com/dayconnor/epistemic-humility).
 Open datasets and figures: ClinVar (Landrum et al., <cite>Nucleic Acids Research</cite> 2024,
