@@ -84,8 +84,12 @@ const { label, text, align = "left" } = Astro.props;
   @media (max-width: 560px) {
     .vcb-info__pop,
     .vcb-info__pop--right {
-      left: auto;
-      right: -1rem;
+      position: fixed;
+      top: auto;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      width: auto;
     }
   }
 </style>
