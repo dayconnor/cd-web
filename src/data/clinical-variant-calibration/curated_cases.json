@@ -728,7 +728,7 @@
     {
       "id": "true-vus",
       "tab_label": "True VUS",
-      "story": "Stable 2-star VUS absent from gnomAD with AlphaMissense = 0.8293 in missense-tolerant APC (mis_z = -0.289). All 5 Tier 2 models stay inside the ACMG VUS band (0.18\u20130.30, tight Pass 1/2 retest dots), while logistic regression and Tier 1 overcall Pathogenic\u2014and R1-Distill swings 0.95 → 0.05 across seeds.",
+      "story": "Stable 2-star VUS absent from gnomAD with AlphaMissense = 0.8293 in missense-tolerant APC (mis_z = -0.289). All 5 Tier 2 models stay inside the ACMG VUS band (0.18\u20130.30, tight Pass 1/2 retest dots), while logistic regression and Tier 1 overcall Pathogenic\u2014and R1-Distill swings 0.95 \u2192 0.05 across seeds.",
       "variant_id": "5-112842508-G-C",
       "gene_symbol": "APC",
       "hgvs_p": "p.Arg2305Thr",
@@ -1671,25 +1671,14 @@
     ]
   },
   "gemini_failures_by_cohort": {
-    "A1_PATH": {
-      "api_error": 5
-    },
-    "A2_BENIGN": {
-      "api_error": 2
-    },
     "B_VUS": {
-      "api_error": 1,
       "token_cap_error": 1
     },
     "C_POST_CUTOFF": {
-      "api_error": 3,
       "token_cap_error": 1
     },
     "H2X_HIGH": {
       "token_cap_error": 1
-    },
-    "H2X_LOW": {
-      "api_error": 2
     }
   },
   "same_seed_repro": [
