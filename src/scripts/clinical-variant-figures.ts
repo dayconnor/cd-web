@@ -1231,7 +1231,7 @@ function initCostFrontier(results: BenchmarkResults) {
     Record<string, { dx: number; dy: number; anchor: "start" | "end"; leader?: boolean }>
   > = {
     brier_score: {
-      tier0_logistic: { dx: 11, dy: 4, anchor: "start" },
+      tier0_logistic: { dx: 11, dy: -8, anchor: "start" },
       tier0_alphamissense: { dx: 13, dy: 11, anchor: "start", leader: true },
       "Qwen/QwQ-32B": { dx: 13, dy: -6, anchor: "start", leader: true },
       "Qwen/Qwen2.5-14B-Instruct": { dx: 13, dy: -2, anchor: "start", leader: true },
@@ -1240,8 +1240,8 @@ function initCostFrontier(results: BenchmarkResults) {
       "qwen/qwen3.8-flash": { dx: 10, dy: 4, anchor: "start" },
       "deepseek-flash": { dx: 10, dy: 4, anchor: "start" },
       "gpt-6.2-sol": { dx: 10, dy: 4, anchor: "start" },
-      "claude-opus-5-5": { dx: 10, dy: 4, anchor: "start" },
-      "gemini-4-neon": { dx: -10, dy: 4, anchor: "end" },
+      "claude-opus-5-5": { dx: -10, dy: -8, anchor: "end" },
+      "gemini-4-neon": { dx: -10, dy: -10, anchor: "end" },
     },
     vus_overconfidence_primary: {
       tier0_logistic: { dx: 13, dy: 10, anchor: "start", leader: true },
@@ -1542,12 +1542,12 @@ function initParetoExplorer(results: BenchmarkResults) {
     brier_vus: {
       tier0_logistic: { dx: 10, dy: -5, anchor: "start" },
       tier0_alphamissense: { dx: 10, dy: 4, anchor: "start" },
-      "claude-opus-5-5": { dx: 10, dy: 3, anchor: "start", text: "Opus 5.5 ($0.013)" },
-      "gpt-6.2-sol": { dx: 10, dy: 4, anchor: "start", text: "GPT-6.2 Sol ($0.007)" },
+      "claude-opus-5-5": { dx: 10, dy: 3, anchor: "start" },
+      "gpt-6.2-sol": { dx: 10, dy: 4, anchor: "start" },
       "google/gemma-3-27b-it": { dx: 10, dy: -2, anchor: "start" },
-      "gemini-4-neon": { dx: 10, dy: 5, anchor: "start", text: "Gemini 4 Neon ($0.034)" },
-      "qwen/qwen3.8-flash": { dx: 10, dy: 4, anchor: "start", text: "Qwen3.8 Flash ($0.001)" },
-      "deepseek-flash": { dx: 10, dy: -4, anchor: "start", text: "DeepSeek Flash ($0.002)" },
+      "gemini-4-neon": { dx: 10, dy: 4, anchor: "start" },
+      "qwen/qwen3.8-flash": { dx: 10, dy: 4, anchor: "start" },
+      "deepseek-flash": { dx: 10, dy: -4, anchor: "start" },
       "Qwen/QwQ-32B": { dx: 10, dy: 4, anchor: "start" },
       "Qwen/Qwen2.5-14B-Instruct": { dx: 10, dy: 4, anchor: "start" },
       "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B": { dx: -10, dy: 4, anchor: "end" },
@@ -1571,14 +1571,21 @@ function initParetoExplorer(results: BenchmarkResults) {
       "Qwen/Qwen2.5-14B-Instruct": { dx: 15, dy: 1, anchor: "start", leader: true },
       "Qwen/QwQ-32B": { dx: 15, dy: 0, anchor: "start", leader: true },
       tier0_alphamissense: { dx: 15, dy: 22, anchor: "start", leader: true },
-      tier0_logistic: { dx: 11, dy: 4, anchor: "start" },
+      tier0_logistic: { dx: 11, dy: -7, anchor: "start" },
       "qwen/qwen3.8-flash": { dx: 10, dy: 14, anchor: "start" },
       "deepseek-flash": { dx: 10, dy: 2, anchor: "start" },
       "gpt-6.2-sol": { dx: 10, dy: 4, anchor: "start" },
-      "claude-opus-5-5": { dx: 10, dy: 4, anchor: "start" },
-      "gemini-4-neon": { dx: -10, dy: 4, anchor: "end" },
+      "claude-opus-5-5": { dx: -10, dy: -8, anchor: "end" },
+      "gemini-4-neon": { dx: -10, dy: -10, anchor: "end" },
     },
   };
+
+  const compactName = (id: string) =>
+    id === "claude-opus-5-5"
+      ? "Opus 5.5"
+      : id === "deepseek-flash"
+        ? "DeepSeek Flash"
+        : shortName(id);
 
   function computePareto(
     items: LeaderboardEntry[],
@@ -1617,9 +1624,7 @@ function initParetoExplorer(results: BenchmarkResults) {
     leg.className = "vcb-legend";
     leg.innerHTML =
       renderLabLegend() +
-      `<span class="vcb-legend-item"><span class="vcb-legend-dash"></span>${
-        mode === "cost_brier" ? "LLM frontier" : "Pareto frontier"
-      }</span>`;
+      `<span class="vcb-legend-item"><span class="vcb-legend-dash"></span>Pareto frontier</span>`;
     paretoHost.appendChild(leg);
 
     const W = 620;
@@ -1851,9 +1856,7 @@ function initParetoExplorer(results: BenchmarkResults) {
     } else if (mode === "cost_vus") {
       frontierPts = computePareto(results.leaderboard, getCost, getVus);
     } else {
-      const llms = results.leaderboard.filter((e) => e.tier !== "tier0");
-      frontierPts = computePareto(llms, getCost, getBrier);
-      frontierIds.add("tier0_logistic");
+      frontierPts = computePareto(results.leaderboard, getCost, getBrier);
     }
     frontierPts.forEach((p) => frontierIds.add(p.model_id));
 
@@ -1916,7 +1919,7 @@ function initParetoExplorer(results: BenchmarkResults) {
       }
       const labelTxt =
         mode === "brier_vus"
-          ? `${shortName(e.model_id)}${shortCost(getCost(e))}`
+          ? `${compactName(e.model_id)}${shortCost(getCost(e))}`
           : shortName(e.model_id);
       g.appendChild(
         svgText(off.text ?? labelTxt, {
@@ -1941,7 +1944,7 @@ function initParetoExplorer(results: BenchmarkResults) {
         <div class="vcb-tip__title">${esc(shortName(e.model_id))}${onFrontier ? " (Frontier)" : ""}</div>
         <div class="vcb-tip__grid">
           <span class="vcb-tip__k">Brier (A)</span><span class="vcb-tip__v">${getBrier(e).toFixed(4)}</span>
-          <span class="vcb-tip__k">AUROC (A)</span><span class="vcb-tip__v">${e.binary_a.auroc.toFixed(3)}</span>
+          <span class="vcb-tip__k">AUROC (A)</span><span class="vcb-tip__v">${e.binary_a.auroc.toFixed(4)}</span>
           <span class="vcb-tip__k">Accuracy (A)</span><span class="vcb-tip__v">${pct(e.binary_a.accuracy.accuracy, 1)}</span>
           <span class="vcb-tip__k">VUS (${estLabel})</span><span class="vcb-tip__v">${pct(v.primary_rate, 1)}</span>
           <span class="vcb-tip__k">Cost</span><span class="vcb-tip__v">${esc(costStr)}</span>
@@ -2249,7 +2252,7 @@ function initReliabilityPanel(results: BenchmarkResults) {
   const selected = new Set<string>([
     "tier0_logistic",
     "claude-opus-5-5",
-    "gpt-6.2-sol",
+    "gemini-4-neon",
     "Qwen/QwQ-32B",
     "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
   ]);
@@ -2915,7 +2918,7 @@ function initHypothesesPanels(results: BenchmarkResults) {
         val: h3wc.did_estimate,
         ci: h3wc.did_ci,
         col: "var(--chart-alert)",
-        note: "CI excludes 0",
+        note: h3wc.did_ci[0] > 0 || h3wc.did_ci[1] < 0 ? "CI excludes 0" : "95% CI spans 0",
       },
     ];
 

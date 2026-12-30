@@ -1,4 +1,9 @@
 ---
+import { loadBenchmarkResults } from "../../lib/clinical-variant-data";
+
+const results = loadBenchmarkResults();
+const adj = results.hypotheses.holm_bonferroni.adjusted_p_values;
+const fmtAdj = (p: number) => p.toFixed(3);
 ---
 
 <figure class="vcb-plate" id="vcb-calibration-bundle">
@@ -127,7 +132,7 @@
   <figcaption class="vcb-plate__caption">
     All hypothesis CIs and p-values come from frozen 10,000-draw permutation and stratified bootstrap resamples
     (global seed <code>20261203</code>). Primary 4-test Holm–Bonferroni family: <code>0 / 4</code> rejected
-    (<code>H1a p_adj = 1.0</code>, <code>H1b p_adj = 1.0</code>, <code>H2 p_adj = 1.0</code>, <code>H3 p_adj = 0.651</code>);
+    (<code>H1a p_adj = {fmtAdj(adj.H1a)}</code>, <code>H1b p_adj = {fmtAdj(adj.H1b)}</code>, <code>H2 p_adj = {fmtAdj(adj.H2)}</code>, <code>H3 p_adj = {fmtAdj(adj.H3)}</code>);
     secondary 32B/27B H1 pair rejected both <code>H1a</code> and <code>H1b</code> at <code>p_adj = 0.0003</code>.
   </figcaption>
 </figure>
