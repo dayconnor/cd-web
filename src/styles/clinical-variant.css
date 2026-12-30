@@ -49,39 +49,19 @@
 /* ------------------------------------------- First-Draft WIP Banner -- */
 
 .vcb-wip-banner {
-  margin: 0 0 2.5rem;
-  padding: 1.15rem 0;
+  margin: 0 0 2rem;
+  padding: 0.9rem 0;
   border-top: 1px solid var(--accent);
   border-bottom: 1px solid var(--rule);
   border-left: 0;
   background: transparent;
 }
 
-.vcb-wip-banner__kicker {
-  display: block;
-  font-family: var(--serif);
-  font-size: 0.94rem;
-  font-weight: 400;
-  font-variant-caps: normal;
-  letter-spacing: 0.02em;
-  color: var(--accent-soft);
-}
-
-.vcb-wip-banner__title {
-  margin: 0.14rem 0 0.35rem;
-  font-family: var(--display);
-  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
-
-.vcb-wip-banner__note {
+.vcb-wip-banner .vcb-wip-banner__note {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.02rem;
-  line-height: 1.54;
+  font-size: 1rem;
+  line-height: 1.56;
   color: var(--ink-soft);
 }
 
