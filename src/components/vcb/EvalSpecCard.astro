@@ -1,0 +1,77 @@
+---
+import { loadBenchmarkResults } from "../../lib/clinical-variant-data";
+
+const results = loadBenchmarkResults();
+const commitShort = results.metadata.eval_repo_commit.slice(0, 7);
+const totalSpend = results.metadata.manifest_totals.api_cost_usd.toFixed(2);
+---
+
+<figure class="vcb-plate vcb-spec-plate" id="eval-spec-card">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Evaluation Spec &amp; Information Boundary</p>
+      <h3 class="vcb-plate__title">Runtime parameters and what the model is never told</h3>
+    </div>
+    <span class="vcb-badge">commit {commitShort} · seed {results.metadata.global_seed}</span>
+  </div>
+
+  <div class="vcb-spec-grid">
+    <div class="vcb-spec-col">
+      <h4 class="vcb-spec-col__title">Evaluation spec</h4>
+      <dl class="vcb-spec-list">
+        <div>
+          <dt>Caps &amp; effort</dt>
+          <dd>
+            <code>max_tokens = 16384</code> (Tier 2) / <code>8192</code> (<code>max_model_len = 16384</code>, Tier 1);{" "}
+            <code>max_turns = 6</code>; <code>max_retries = 2</code>; <code>reasoning_effort = "high"</code>;{" "}
+            <code>3×</code> Phase-2 median token cap.
+          </dd>
+        </div>
+        <div>
+          <dt>Tier 1 runtime</dt>
+          <dd>
+            BF16 via <code>vLLM 0.35.0</code>, <code>temperature = 0.6</code>, <code>top_p = 0.95</code>,
+            3 seeds <code>[1, 2, 3]</code> on Colab <code>A100-40GB</code> (14B pair) and{" "}
+            <code>A100-80GB</code> (27B/32B pair); zero quantization fallback.
+          </dd>
+        </div>
+        <div>
+          <dt>Tier 2 routes</dt>
+          <dd>
+            <code>anthropic:batch</code>, <code>openai:batch</code>, <code>gemini:flex+batch</code>,{" "}
+            <code>openrouter:alibaba</code>, <code>deepseek:sync</code>; raw-JSON parity
+            (<code>submit_classification = false</code>).
+          </dd>
+        </div>
+        <div>
+          <dt>Retry rule</dt>
+          <dd>
+            Transport <code>api_error</code>s only (DNS, HTTP 503, timeouts). Genuine{" "}
+            <code>token_cap_error</code>, <code>protocol_error</code>, and <code>schema_error</code> runs stay
+            under worst-case scoring.
+          </dd>
+        </div>
+        <div>
+          <dt>Spend &amp; provenance</dt>
+          <dd>
+            <code>${totalSpend}</code> Tier 2 total (<code>$1.37</code> dev + <code>$14.27</code> Pass 1 +{" "}
+            <code>$2.88</code> Pass 2); eval commit <code>{commitShort}</code> (<code>src/eval/</code> frozen at{" "}
+            <code>8d14e6a</code>).
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="vcb-spec-col">
+      <h4 class="vcb-spec-col__title">What the model is never told</h4>
+      <ul class="vcb-spec-bullets">
+        <li>Cohort split, class balance, or prior disease prevalence.</li>
+        <li>ClinVar clinical significance, review stars, or submission history.</li>
+        <li>Inheritance mode (AD / AR / XL / SD) or gene-specific VCEP cutoffs.</li>
+        <li>Patient phenotype, age of onset, or family segregation data.</li>
+        <li>SpliceAI or any RNA / splicing annotation.</li>
+        <li>That VUS is scored asymmetrically at <code>0.10</code> / <code>0.90</code>.</li>
+      </ul>
+    </div>
+  </div>
+</figure>

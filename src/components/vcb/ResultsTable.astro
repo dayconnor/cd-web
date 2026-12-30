@@ -2,11 +2,10 @@
 import {
   getModelMeta,
   loadBenchmarkResults,
-  loadCuratedCases,
 } from "../../lib/clinical-variant-data";
+import RetryFootnote from "./RetryFootnote.astro";
 
 const results = loadBenchmarkResults();
-const curated = loadCuratedCases();
 
 // Sort cleanly by Cohort A Brier ascending
 const rows = [...results.leaderboard].sort(
@@ -25,15 +24,6 @@ function fmtCost(v: number): string {
   if (v <= 0) return "$0";
   return v < 0.01 ? `$${v.toFixed(5)}` : `$${v.toFixed(4)}`;
 }
-
-const gemCohortList = Object.entries(curated.gemini_failures_by_cohort)
-  .map(([cohort, counts]) => {
-    const parts = Object.entries(counts)
-      .map(([kind, n]) => `${n} ${kind}`)
-      .join(" + ");
-    return `${cohort}: ${parts}`;
-  })
-  .join("; ");
 ---
 
 <figure class="vcb-plate" id="results-table-plate">
@@ -91,7 +81,7 @@ const gemCohortList = Object.entries(curated.gemini_failures_by_cohort)
               </td>
               <td>
                 <span class={Math.abs(e.binary_a.auroc - bestAuroc) < 1e-6 ? "vcb-table__best" : ""}>
-                  {e.binary_a.auroc.toFixed(3)}
+                  {e.binary_a.auroc.toFixed(4)}
                 </span>
                 <span class="vcb-table__sub">
                   {e.binary_a.auroc_ci_95[0].toFixed(2)}–{e.binary_a.auroc_ci_95[1].toFixed(2)}
@@ -140,13 +130,5 @@ const gemCohortList = Object.entries(curated.gemini_failures_by_cohort)
     </table>
   </div>
 
-  <p class="vcb-footnote">
-    <sup>†</sup><strong>Worst-case failure penalty on <code>gemini-4-neon</code>:</strong> Running on Gemini Flex
-    transport (<code>serviceTier="flex"</code>) resulted in <strong>16 / 238 (6.7%)</strong> failed units—specifically{" "}
-    <strong>13 Flex <code>api_error</code>s</strong> and <strong>3 <code>token_cap_error</code>s</strong> ({gemCohortList}).
-    Under pre-registered worst-case scoring, failed Cohort A units receive maximum error penalty and failed Cohort B units
-    count as overconfident, lifting <code>gemini-4-neon</code>'s Cohort B VUS overconfidence from <code>11.6%</code>{" "}
-    (valid-only, <code>n = 43</code>) to <code>15.6%</code> (worst-case, <code>n = 45</code>) and depressing its Cohort A
-    Brier (<code>0.1024</code>) and AUROC (<code>0.8474</code>) relative to its valid responses.
-  </p>
+  <RetryFootnote />
 </figure>

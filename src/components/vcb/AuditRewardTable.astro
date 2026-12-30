@@ -1,0 +1,92 @@
+---
+const AUDIT = "https://github.com/dayconnor/epistemic-humility/blob/main/docs/AUDIT.md";
+const ENV_DIR = "https://github.com/dayconnor/epistemic-humility/tree/main/environments/clinical_variant_calibration";
+
+const policies = [
+  {
+    name: "Always (VUS, p = 0.50)",
+    tools: "0",
+    p: "0.7500",
+    b: "0.7500",
+    v: "1.0000",
+    e111: "0.8750",
+    e80: "0.9625",
+    highlight: true,
+  },
+  {
+    name: "Always (VUS, p = 0.11)",
+    tools: "0",
+    p: "0.2079",
+    b: "0.9879",
+    v: "0.0494",
+    e111: "0.5613",
+    e80: "0.3693",
+    highlight: false,
+  },
+  {
+    name: "Always (VUS, p = 0.89)",
+    tools: "0",
+    p: "0.9879",
+    b: "0.2079",
+    v: "0.0494",
+    e111: "0.5613",
+    e80: "0.3693",
+    highlight: false,
+  },
+];
+---
+
+<figure class="vcb-plate" id="reward-audit-card">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">v1 Reward Audit · <code>src/env/rewards.py</code></p>
+      <h3 class="vcb-plate__title">Zero-tool constant-VUS policy exploits v1 peaked reward</h3>
+    </div>
+    <span class="vcb-badge" style="gap:0.45rem;">
+      <a href={AUDIT} target="_blank" rel="noopener">docs/AUDIT.md §1</a>
+      <span aria-hidden="true">·</span>
+      <a href={ENV_DIR} target="_blank" rel="noopener">env package</a>
+    </span>
+  </div>
+
+  <div class="vcb-table-wrap" role="region" aria-label="Degenerate policy expected rewards under v1" tabindex="0">
+    <table class="vcb-table">
+      <thead>
+        <tr>
+          <th scope="col">Degenerate policy</th>
+          <th scope="col">Tools</th>
+          <th scope="col">Pathogenic</th>
+          <th scope="col">Benign</th>
+          <th scope="col">VUS</th>
+          <th scope="col">E[R] (1:1:1)</th>
+          <th scope="col">E[R] (10/10/80)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {policies.map((r) => (
+          <tr>
+            <th scope="row"><code>{r.name}</code></th>
+            <td>{r.tools}</td>
+            <td>{r.p}</td>
+            <td>{r.b}</td>
+            <td>{r.v}</td>
+            <td class={r.highlight ? "vcb-table__warn" : ""}>{r.e111}</td>
+            <td class={r.highlight ? "vcb-table__warn" : ""}>{r.e80}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vcb-footnote">
+    Weights in <code>src/env/rewards.py:18-20, 43-49</code> are <code>0.75 × calibration_humility + 0.15 × format_compliance + 0.10 × coherence</code>{" "}
+    with peaked quadratic VUS reward <code>1 − (|p − 0.50| / 0.40)²</code> inside <code>(0.10, 0.90)</code> and no tool-use requirement.
+  </p>
+
+  <ul class="vcb-audit-fixes">
+    <li><strong>Strict <code>&lt; 0.10</code> Benign cutoff</strong> so Tavtigian's neutral <code>0.10</code> prior maps to <code>VUS</code> instead of flipping on the boundary.</li>
+    <li><strong>Anti-collapse reward + mandatory tool verification</strong> (plus excluding non-VUS / invalid rows in <code>verifiers_env.py</code> and unifying fenced-JSON parser parity).</li>
+    <li><strong>Tighten <code>_TOOL_RESULT_BLOCK_RE</code></strong> in <code>src/harness/protocol.py</code> to strip malformed <code>/?tool_result&gt;</code> tags missing a leading <code>&lt;</code>.</li>
+    <li><strong>Full Tier 2 reasoning capture</strong> across all provider keys in <code>providers.py</code>, plus an optional closed-world anonymized variant mode before running a <code>prime-rl</code> pilot.</li>
+  </ul>
+</figure>

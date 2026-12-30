@@ -1,0 +1,73 @@
+---
+const AUDIT = "https://github.com/dayconnor/epistemic-humility/blob/main/docs/AUDIT.md";
+
+const rows = [
+  { model: "QwQ-32B", tier: "Tier 1", pass1: "Full verbatim <think> + output", diag: "—" },
+  { model: "R1-Distill-14B", tier: "Tier 1", pass1: "Full verbatim <think> + output", diag: "—" },
+  { model: "Qwen2.5-14B", tier: "Tier 1", pass1: "Full verbatim output (non-thinking)", diag: "—" },
+  { model: "Gemma 3 27B", tier: "Tier 1", pass1: "Full verbatim output (non-thinking)", diag: "—" },
+  {
+    model: "DeepSeek V4.1 Flash",
+    tier: "Tier 2B",
+    pass1: "Thinking dropped in saved JSONL",
+    diag: "Raw reasoning_content (44/46 turns)",
+  },
+  {
+    model: "Qwen3.8 Flash",
+    tier: "Tier 2B",
+    pass1: "Thinking dropped in saved JSONL",
+    diag: "Raw reasoning + reasoning_details (44/44 turns)",
+  },
+  {
+    model: "Claude Opus 5.5",
+    tier: "Tier 2A",
+    pass1: "Thinking dropped in saved JSONL",
+    diag: "Provider-summarized thinking (22/43 turns)",
+  },
+  {
+    model: "Gemini 4 Neon",
+    tier: "Tier 2A",
+    pass1: "Thinking dropped in saved JSONL",
+    diag: "Provider-summarized thought (40/40 turns)",
+  },
+  {
+    model: "GPT-6.2 Sol",
+    tier: "Tier 2A",
+    pass1: "Thinking dropped in saved JSONL",
+    diag: '0/40 summaries despite summary="detailed"',
+  },
+];
+---
+
+<figure class="vcb-plate" id="observability-ledger">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Trace Observability Ledger · 9 LLMs</p>
+      <h3 class="vcb-plate__title">What reasoning text was saved across test and diagnostic runs</h3>
+    </div>
+    <a class="vcb-badge" href={AUDIT} target="_blank" rel="noopener">docs/AUDIT.md §2</a>
+  </div>
+
+  <div class="vcb-table-wrap" role="region" aria-label="Trace observability ledger" tabindex="0">
+    <table class="vcb-table">
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col" style="text-align:left;">Tier</th>
+          <th scope="col" style="text-align:left;">Pass 1 (<code>results/traces/</code>)</th>
+          <th scope="col" style="text-align:left;"><code>dev_diag_reasoning</code> (20 dev variants)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <th scope="row"><strong>{r.model}</strong></th>
+            <td style="text-align:left;">{r.tier}</td>
+            <td style="text-align:left;white-space:normal;">{r.pass1}</td>
+            <td style="text-align:left;white-space:normal;">{r.diag}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</figure>

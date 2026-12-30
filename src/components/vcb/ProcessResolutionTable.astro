@@ -1,0 +1,118 @@
+---
+import { getModelMeta, loadBenchmarkResults } from "../../lib/clinical-variant-data";
+
+const results = loadBenchmarkResults();
+
+const PROCESS_NOTES: Record<string, { medOut: string; meanTools: string; notes: string }> = {
+  "gemini-4-neon": {
+    medOut: "3,651",
+    meanTools: "3.02",
+    notes: "52 unique p; 31 in (0.10, 0.15]; 3/238 token_cap_error",
+  },
+  tier0_logistic: {
+    medOut: "—",
+    meanTools: "0.00",
+    notes: "Continuous (195 unique p); 4-feature L2 model",
+  },
+  "claude-opus-5-5": {
+    medOut: "1,108",
+    meanTools: "2.45",
+    notes: "43 unique p; skipped lookup_gene_constraint on 136/238 (57%)",
+  },
+  "qwen/qwen3.8-flash": {
+    medOut: "1,905",
+    meanTools: "3.05",
+    notes: "49 unique p; probed adjacent coords (pos ± 1) on dev",
+  },
+  tier0_alphamissense: {
+    medOut: "—",
+    meanTools: "0.00",
+    notes: "Continuous (227 unique p); raw tool score",
+  },
+  "deepseek-flash": {
+    medOut: "1,882",
+    meanTools: "3.51",
+    notes: "97/238 duplicate Turn-1 tool calls; 29 variants clustered in (0.10, 0.15]",
+  },
+  "Qwen/QwQ-32B": {
+    medOut: "2,192",
+    meanTools: "3.00",
+    notes: "94 unique p; 198/714 wait ≥ 12 loops; 0.95 (180×)",
+  },
+  "Qwen/Qwen2.5-14B-Instruct": {
+    medOut: "219",
+    meanTools: "3.01",
+    notes: "73 unique p; 0.05 (242×), 0.95 (90×)",
+  },
+  "gpt-6.2-sol": {
+    medOut: "942",
+    meanTools: "3.03",
+    notes: "97.7% within ±0.005 of Tavtigian discrete lattice (28 unique p)",
+  },
+  "google/gemma-3-27b-it": {
+    medOut: "418",
+    meanTools: "3.00",
+    notes: "22 unique p; 0.35 (208×), 0.45 (118×); 10/714 invented codes",
+  },
+  "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B": {
+    medOut: "2,047",
+    meanTools: "1.72",
+    notes: "288/656 valid 0-tool runs (/tool_result> bypass); 0.95 (306×)",
+  },
+};
+
+const rows = [...results.leaderboard].sort(
+  (a, b) => a.binary_a.brier.brier_score - b.binary_a.brier.brier_score,
+);
+
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+---
+
+<figure class="vcb-plate" id="process-resolution-table">
+  <div class="vcb-plate__head">
+    <div>
+      <p class="vcb-plate__kicker">Table 2 · Process &amp; Probability Resolution</p>
+      <h3 class="vcb-plate__title">Output length, tool usage, primary vs. strict VUS overconfidence, and probability clustering</h3>
+    </div>
+  </div>
+
+  <div class="vcb-table-wrap" role="region" aria-label="Process and probability resolution table" tabindex="0">
+    <table class="vcb-table">
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Med. Out Tok</th>
+          <th scope="col">Mean Tools</th>
+          <th scope="col">VUS OC: Primary → Strict</th>
+          <th scope="col" style="text-align:left;">Probability Resolution &amp; Process Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((e) => {
+          const meta = getModelMeta(e.model_id);
+          const info = PROCESS_NOTES[e.model_id] ?? { medOut: "—", meanTools: "—", notes: "" };
+          const vwc = e.vus_b.worst_case;
+          return (
+            <tr>
+              <th scope="row">
+                <strong>{meta.short}</strong>
+                {e.model_id === "gemini-4-neon" && <sup>†</sup>}
+                <span class="vcb-table__tier">{meta.tierLabel}</span>
+              </th>
+              <td>{info.medOut}</td>
+              <td>{info.meanTools}</td>
+              <td>{pct(vwc.primary_rate)} → {pct(vwc.strict_rate)}</td>
+              <td style="text-align:left;white-space:normal;">{info.notes}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vcb-footnote">
+    Primary Cohort B VUS overconfidence scores outside <code>(0.10, 0.90)</code> (worst-case); Strict tightens the
+    uncertainty band to <code>(0.20, 0.80)</code>. <sup>†</sup>See transport-retry accounting note above for{" "}
+    <code>gemini-4-neon</code>.
+  </p>
+</figure>

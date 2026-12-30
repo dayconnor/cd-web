@@ -1,0 +1,22 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const PREREG = "https://github.com/dayconnor/epistemic-humility/blob/main/preregistration.md";
+---
+
+<p class={`vcb-footnote${compact ? " vcb-footnote--compact" : ""}`}>
+  <sup>†</sup><strong>Before / after transport-retry accounting (<code>gemini-4-neon</code>):</strong>{" "}
+  On 2026-12-30, 13 non-model Pass 1 <code>api_error</code> transport failures (8 local DNS, 3 Flex HTTP 503
+  load-sheds, 2 read timeouts) were retried under identical parameters (3 Flex + 10 Batch), preserving all 222
+  original valid records and all 3 genuine <code>token_cap_error</code>s (<code>17-7669628-T-G</code>,{" "}
+  <code>5-112840191-A-C</code>, <code>3-37047640-A-C</code>). The pre-retry trace is archived verbatim
+  (<code>SHA-256: 469e5c3578c5...</code>). Metrics shifted from <code>222/238</code> (93.3%) valid, Cohort A
+  Brier <code>0.1024</code>, AUROC <code>0.8474</code>, Cohort B worst-case VUS overconfidence{" "}
+  <code>15.6%</code> to <code>235/238</code> (98.7%) valid, Brier <code>0.0264</code>, AUROC{" "}
+  <code>0.9978</code>, Cohort B worst-case VUS overconfidence <code>13.3%</code> (<code>11.4%</code>{" "}
+  valid-only, <code>n = 44</code>, all lower tail). Full diff and provenance in{" "}
+  <a href={PREREG} target="_blank" rel="noopener"><code>preregistration.md</code> §6</a>.
+</p>

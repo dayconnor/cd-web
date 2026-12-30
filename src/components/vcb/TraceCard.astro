@@ -116,6 +116,42 @@ Turn 2 top-5: [('</tool_call>', -0.77), ('<tool_call>', -1.39), ('ício', -3.14)
 
 {kind === "gpt-cliff" && (
   <div class="vcb-trace-grid">
+    <article class="vcb-trace">
+      <div class="vcb-trace__bar">
+        <span>RYR2 p.Met3072Thr <code>1-237700315-T-C</code></span>
+        <span class="vcb-trace__bar-group">
+          <span>identical tool outputs</span>
+          <span>gnomAD absent</span>
+          <span>AM 0.1453</span>
+        </span>
+      </div>
+      <div class="vcb-trace__body">
+        <div class="vcb-trace__entry vcb-trace__entry--ok">
+          <div class="vcb-trace__meta">
+            <span>GPT-6.2 Sol</span>
+            <span>Pass 1</span>
+            <span class="vcb-badge vcb-badge--benign">Benign</span>
+            <span>p = 0.100</span>
+            <span class="vcb-badge">[PM2_Supporting, BP4_Supporting]</span>
+          </div>
+          <p class="vcb-trace__quote">
+            “RYR2 p.Met3072Thr was not observed in gnomAD v4.1, providing supporting evidence for rarity, while AlphaMissense predicts a benign effect (score 0.1453). These opposing supporting criteria cancel in the Bayesian model, leaving the posterior at the 0.10 prior, exactly on the requested Benign cutoff. RYR2 missense constraint is gene-level evidence and does not resolve the uncertainty for this variant.”
+          </p>
+        </div>
+        <div class="vcb-trace__entry vcb-trace__entry--accent">
+          <div class="vcb-trace__meta">
+            <span>GPT-6.2 Sol</span>
+            <span>Pass 2</span>
+            <span class="vcb-badge vcb-badge--vus">VUS</span>
+            <span>p = 0.188</span>
+            <span class="vcb-badge">[PM2, BP4]</span>
+          </div>
+          <p class="vcb-trace__quote">
+            “The variant was not observed in gnomAD v4.1, meeting PM2 under the original ACMG/AMP 2015 criteria. AlphaMissense predicts a benign effect (score 0.1453), providing opposing supporting evidence. RYR2 is missense-constrained, but that gene-level finding does not establish pathogenicity for this substitution, and no variant-specific clinical or functional evidence was available.”
+          </p>
+        </div>
+      </div>
+    </article>
     {[
       { title: "TSC2 p.Thr1785Ala", id: "16-2088539-A-G", gnomad: "gnomAD absent", am: "AM 0.0567", traces: curated.verbatim_traces.gpt_cliff_tsc2 },
       { title: "MSH2 p.Val532Ile", id: "2-47466741-G-A", gnomad: "gnomAD 1/1,613,954", am: "AM 0.0772", traces: curated.verbatim_traces.gpt_cliff_msh2 },
@@ -189,7 +225,7 @@ Turn 2 top-5: [('</tool_call>', -0.77), ('<tool_call>', -1.39), ('ício', -3.14)
         <span class="vcb-trace__bar-group">
           <span>R1-Distill-14B</span>
           <span>seed1</span>
-          <span>288/714 missed tool calls</span>
+          <span>288/656 valid runs (0 real tools)</span>
         </span>
       </div>
       <div class="vcb-trace__body">
@@ -344,7 +380,7 @@ seed1  X-101398810-G-C   'P2_Moderate'  |  16-2079634-C-A  'P1'`}</pre>
           <div class="vcb-trace__meta">
             <span>DeepSeek V4.1 Flash</span>
             <span>97 / 238 two-turn runs</span>
-            <span class="vcb-badge vcb-badge--benign">85 duplicate calls</span>
+            <span class="vcb-badge vcb-badge--benign">97/238 duplicate Turn-1 calls</span>
           </div>
           <p class="vcb-trace__quote">
             Calls all 3 tools on Turn 1, then re-queries the same <code>lookup_gnomad_freq</code> or <code>lookup_alphamissense</code> arguments on Turn 2 before posting <code>0.0%</code> VUS overconfidence.
